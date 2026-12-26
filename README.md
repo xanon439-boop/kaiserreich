@@ -55,11 +55,12 @@ python scripts/extract_hoi4.py \
 
 更多参数详见 [scripts/README.md](scripts/README.md)。
 
-## 测试与构建
+## 测试、构建与打包 Android APK
 
 ```bash
 npm test                                                    # 14 项 Vitest 引擎与解耦单元测试
 npm run lint                                                # oxlint 静态检查
 npm run build                                               # TypeScript 严格检查与 Vite 生产打包
 python3 -m unittest discover -s scripts -p "test_*.py" -v   # HOI4 提取脚本端到端测试
+python3 scripts/build_apk.py                                # 打包签名 Android APK 至 release/
 ```

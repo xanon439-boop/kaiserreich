@@ -175,11 +175,22 @@ export function ManagementModals() {
 
   const handleDownloadJson = () => {
     const json = gameEngine.exportSaveJson();
+    const filename = `kr_europe_${country.tag}_${world.clock.year}-${String(world.clock.month).padStart(2, '0')}-${String(world.clock.day).padStart(2, '0')}.json`;
+    const bridge = (
+      window as unknown as {
+        AndroidBridge?: { saveTextFile?: (name: string, content: string) => boolean };
+      }
+    ).AndroidBridge;
+    if (bridge?.saveTextFile) {
+      bridge.saveTextFile(filename, json);
+      showToast('正在打开系统保存窗口…');
+      return;
+    }
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kr_europe_${country.tag}_${world.clock.year}-${String(world.clock.month).padStart(2, '0')}-${String(world.clock.day).padStart(2, '0')}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
     showToast('已导出 JSON 存档文件');

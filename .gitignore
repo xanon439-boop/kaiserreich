@@ -15,6 +15,11 @@ dist-ssr
 # Extracted copyrighted HOI4 local assets (never commit to Git)
 public/assets/hoi4/
 
+# Android APK build intermediates & signing keystore
+.android-build/
+.android-keystore/
+release/*.apk
+
 # Python artifacts
 __pycache__/
 *.pyc
