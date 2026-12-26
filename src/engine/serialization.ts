@@ -1,6 +1,6 @@
 import type { GameWorldState, SaveGamePayload } from './types';
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 export function serializeGameState(world: GameWorldState): string {
   const payload: SaveGamePayload = {
@@ -11,6 +11,10 @@ export function serializeGameState(world: GameWorldState): string {
   return JSON.stringify(payload, null, 2);
 }
 
+/**
+ * Deserialize v2 (and seamlessly migrate legacy v1) JSON save payloads with
+ * strict structural validation.
+ */
 export function deserializeGameState(rawJson: string): GameWorldState {
   let parsed: unknown;
   try {
@@ -24,9 +28,9 @@ export function deserializeGameState(rawJson: string): GameWorldState {
   }
 
   const candidate = parsed as Partial<SaveGamePayload>;
-  if (candidate.schemaVersion !== SAVE_SCHEMA_VERSION) {
+  if (candidate.schemaVersion !== SAVE_SCHEMA_VERSION && candidate.schemaVersion !== 1) {
     throw new Error(
-      `不支持的存档版本：期望 v${SAVE_SCHEMA_VERSION}，收到 v${String(candidate.schemaVersion)}。`,
+      `不支持的存档版本：期望 v1/v${SAVE_SCHEMA_VERSION}，收到 v${String(candidate.schemaVersion)}。`,
     );
   }
 
@@ -48,6 +52,31 @@ export function deserializeGameState(rawJson: string): GameWorldState {
     throw new Error(`存档玩家国家 ${world.playerTag} 不存在。`);
   }
 
-  // Deep clone via JSON round-trip to guarantee complete isolation from caller references
-  return JSON.parse(JSON.stringify(world)) as GameWorldState;
+  const cloned = JSON.parse(JSON.stringify(world)) as GameWorldState;
+
+  // Migrate any v1 defaults cleanly
+  cloned.schemaVersion = SAVE_SCHEMA_VERSION;
+  cloned.borders ??= [];
+  cloned.pendingEvent ??= null;
+  cloned.triggeredEventIds ??= [];
+
+  for (const st of Object.values(cloned.states)) {
+    st.fortLevel ??= 0;
+  }
+  for (const c of Object.values(cloned.countries)) {
+    c.faction ??= null;
+    c.conscriptionLaw ??= 'limited';
+    c.economyLaw ??= 'early_mob';
+    c.armyXp ??= 10;
+    c.templateUpgrades ??= { infantry: [], armor: [], motorized: [], mountain: [] };
+    c.constructionQueue ??= [];
+    c.battlePlans ??= [];
+  }
+  for (const b of Object.values(cloned.battles)) {
+    b.originStateIds ??= [b.originStateId];
+    b.flankingBonusPct ??= 0;
+    b.fortPenaltyPct ??= 0;
+  }
+
+  return cloned;
 }

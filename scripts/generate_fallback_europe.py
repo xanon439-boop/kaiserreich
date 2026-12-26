@@ -27,17 +27,15 @@ from extract_hoi4 import (
     UI_ICON_CANDIDATES,
     WORLD_HEIGHT,
     WORLD_WIDTH,
-    _polygon_signed_area,
-    _trace_state_rings,
-    simplify_ring,
+    build_smoothed_watertight_geometry,
 )
 
 # Geographic projection bounds (Europe + Western USSR)
 LON_MIN, LON_MAX = -11.0, 44.0
 LAT_MIN, LAT_MAX = 35.2, 62.8
 
-GRID_W = 480
-GRID_H = 320
+GRID_W = 720
+GRID_H = 480
 
 
 def geo_to_grid(lon: float, lat: float) -> Tuple[float, float]:
@@ -362,6 +360,29 @@ def generate_fallback_map() -> Dict[str, Any]:
     off_x = (WORLD_WIDTH - GRID_W * scale) * 0.5
     off_y = (WORLD_HEIGHT - GRID_H * scale) * 0.5
 
+    active_ids = set(range(1, len(STATE_SEEDS) + 1))
+    polygons_by_state, shared_borders = build_smoothed_watertight_geometry(
+        state_grid=state_grid,
+        grid_w=GRID_W,
+        grid_h=GRID_H,
+        state_pixels=state_pixels,
+        active_states=active_ids,
+        offset_x=off_x,
+        offset_y=off_y,
+        scale=scale,
+        epsilon=0.65,
+        smooth_iters=4,
+    )
+
+    fort_levels: Dict[str, int] = {
+        "fra_alsace": 4,       # Maginot Line
+        "swi_alps": 3,         # Swiss Alpine Redoubt
+        "cze_bohemia": 2,      # Sudetenland Border Forts
+        "sov_leningrad": 1,    # Karelian / Stalin Line
+        "sov_minsk": 1,        # Stalin Line
+        "eng_london": 1,       # Coastal Defense
+    }
+
     states_out: List[Dict[str, Any]] = []
     present_countries: Set[str] = set()
 
@@ -371,17 +392,9 @@ def generate_fallback_map() -> Dict[str, Any]:
         if not pxs:
             raise RuntimeError(f"State {st['id']} got 0 pixels!")
 
-        rings = _trace_state_rings(pxs)
-        primary_area = abs(_polygon_signed_area(rings[0]))
-        polys: List[List[List[float]]] = []
-        for ring in rings:
-            area = abs(_polygon_signed_area(ring))
-            if area < max(5.0, primary_area * 0.06):
-                continue
-            world_ring = [(off_x + p[0] * scale, off_y + p[1] * scale) for p in ring]
-            simp = simplify_ring(world_ring, epsilon=1.55)
-            if len(simp) >= 3:
-                polys.append([[round(p[0], 1), round(p[1], 1)] for p in simp])
+        polys = polygons_by_state.get(sid, [])
+        if not polys:
+            raise RuntimeError(f"State {st['id']} got 0 polygons!")
 
         # Visual anchor inside primary ring
         avg_x = sum(p[0] for p in pxs) / len(pxs)
@@ -409,6 +422,7 @@ def generate_fallback_map() -> Dict[str, Any]:
                 "infrastructure": st["infra"],
                 "civFactories": st["civ"],
                 "milFactories": st["mil"],
+                "fortLevel": fort_levels.get(st["id"], 0),
                 "manpower": st["manpower"],
                 "victoryPoints": st["vp"],
                 "isCoastal": is_coastal,
@@ -418,6 +432,23 @@ def generate_fallback_map() -> Dict[str, Any]:
                 "initialDivisions": st["units"],
             }
         )
+
+    borders_out: List[Dict[str, Any]] = []
+    for (a, b), segments in sorted(shared_borders.items()):
+        borders_out.append(
+            {
+                "a": STATE_SEEDS[a - 1]["id"],
+                "b": STATE_SEEDS[b - 1]["id"],
+                "segments": segments,
+            }
+        )
+
+    starting_factions: Dict[str, str] = {
+        "ENG": "allies",
+        "FRA": "allies",
+        "GER": "axis",
+        "SOV": "comintern",
+    }
 
     countries_out: Dict[str, Dict[str, Any]] = {}
     for tag in sorted(present_countries):
@@ -437,6 +468,7 @@ def generate_fallback_map() -> Dict[str, Any]:
             "stability": 0.72 if tag in ("ENG", "SWI", "SWE") else 0.62,
             "warSupport": 0.65 if tag in ("GER", "ITA") else (0.55 if tag == "SOV" else 0.35),
             "playable": tag in ("GER", "SOV", "ENG", "FRA", "ITA", "POL", "SPR"),
+            "faction": starting_factions.get(tag),
         }
 
     return {
@@ -447,6 +479,7 @@ def generate_fallback_map() -> Dict[str, Any]:
         "worldWidth": WORLD_WIDTH,
         "worldHeight": WORLD_HEIGHT,
         "straitLinks": [[a, b] for a, b in STRAIT_LINKS],
+        "borders": borders_out,
         "countries": countries_out,
         "states": states_out,
     }

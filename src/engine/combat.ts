@@ -1,10 +1,13 @@
 import {
   DIVISION_TEMPLATES,
   DirtyFlags,
+  SUPPORT_COMPANIES,
   TERRAIN_MODIFIERS,
 } from './types';
 import type {
+  CountryState,
   Division,
+  DivisionArchetype,
   GameWorldState,
   LandBattle,
   StateRuntime,
@@ -12,6 +15,60 @@ import type {
 
 export interface HourlyTickResult {
   dirty: number;
+}
+
+export interface EffectiveDivisionStats {
+  maxOrg: number;
+  softAttack: number;
+  hardAttack: number;
+  defense: number;
+  breakthrough: number;
+  speed: number;
+  maxEntrenchment: number;
+  fortBusterRatio: number;
+}
+
+/**
+ * Compute effective division stats including the country's unlocked support
+ * companies for this template archetype.
+ */
+export function getEffectiveDivisionStats(
+  country: CountryState | undefined,
+  archetype: DivisionArchetype,
+): EffectiveDivisionStats {
+  const base = DIVISION_TEMPLATES[archetype];
+  const upgrades = country?.templateUpgrades?.[archetype] ?? [];
+
+  let softAttack = base.softAttack;
+  let hardAttack = base.hardAttack;
+  let defense = base.defense;
+  let breakthrough = base.breakthrough;
+  let speed = base.speed;
+  let maxEntrenchment = 20;
+  let fortBusterRatio = 0;
+
+  for (const supId of upgrades) {
+    const sup = SUPPORT_COMPANIES[supId];
+    if (!sup) continue;
+    softAttack += sup.softAttackBonus;
+    hardAttack += sup.hardAttackBonus;
+    defense += sup.defenseBonus;
+    breakthrough += sup.breakthroughBonus;
+    speed += sup.speedBonus;
+    maxEntrenchment += sup.entrenchBonus;
+    fortBusterRatio = Math.min(0.65, fortBusterRatio + sup.fortBusterRatio);
+  }
+
+  return {
+    maxOrg: base.maxOrg,
+    softAttack,
+    hardAttack,
+    defense,
+    breakthrough,
+    speed,
+    maxEntrenchment,
+    fortBusterRatio,
+  };
 }
 
 export function formatClockDate(world: GameWorldState): string {
@@ -34,15 +91,11 @@ export function pushLog(
     category,
     message,
   });
-  if (world.logs.length > 60) {
-    world.logs.length = 60;
+  if (world.logs.length > 80) {
+    world.logs.length = 80;
   }
 }
 
-/**
- * Recompute per-state supply level (0..100) based on infrastructure,
- * terrain supply cap, and friendly division density.
- */
 export function recomputeStateSupply(world: GameWorldState): void {
   const countsByState: Record<string, number> = {};
   for (const div of Object.values(world.divisions)) {
@@ -119,6 +172,15 @@ function findBattleForTarget(
   );
 }
 
+function releaseBattleDivisions(world: GameWorldState, battle: LandBattle): void {
+  for (const id of [...battle.attackerDivisionIds, ...battle.defenderDivisionIds]) {
+    const d = world.divisions[id];
+    if (d && d.inBattleId === battle.id) {
+      d.inBattleId = null;
+    }
+  }
+}
+
 function captureState(
   world: GameWorldState,
   state: StateRuntime,
@@ -132,7 +194,6 @@ function captureState(
   const attackerName = world.countries[newController]?.name ?? newController;
   pushLog(world, 'combat', `${attackerName} 占领了 ${state.name}！`);
 
-  // Check if previous controller capitulated (lost >= 75% of original victory points or capital + most VPs)
   const victim = world.countries[prevController];
   if (victim && !victim.capitulated) {
     let totalCoreVp = 0;
@@ -155,13 +216,11 @@ function captureState(
         'war',
         `${victim.name} 丧失核心抵抗能力，向 ${attackerName} 宣告投降！`,
       );
-      // Transfer all remaining controlled states of victim to victor
       for (const st of Object.values(world.states)) {
         if (st.controller === prevController) {
           st.controller = newController;
         }
       }
-      // Disband remaining victim divisions and end battles involving them
       for (const divId of Object.keys(world.divisions)) {
         if (world.divisions[divId].owner === prevController) {
           delete world.divisions[divId];
@@ -174,25 +233,16 @@ function captureState(
           delete world.battles[bId];
         }
       }
-      // Close war flag if victim had no allies remaining
       for (const c of Object.values(world.countries)) {
         c.atWarWith = c.atWarWith.filter((t) => t !== prevController);
       }
       victim.atWarWith = [];
+      victim.battlePlans = [];
       dirty |= DirtyFlags.UNITS | DirtyFlags.COMBAT | DirtyFlags.DIPLOMACY;
     }
   }
 
   return dirty;
-}
-
-function releaseBattleDivisions(world: GameWorldState, battle: LandBattle): void {
-  for (const id of [...battle.attackerDivisionIds, ...battle.defenderDivisionIds]) {
-    const d = world.divisions[id];
-    if (d && d.inBattleId === battle.id) {
-      d.inBattleId = null;
-    }
-  }
 }
 
 function findRetreatState(
@@ -218,10 +268,10 @@ function findRetreatState(
 
 /**
  * Hourly simulation step:
- *  1. Movement progression for marching divisions
- *  2. Battle initiation on hostile borders
- *  3. Active land battle hourly combat resolution
- *  4. Organization recovery & entrenchment for idle divisions
+ *  1. Movement progression (with support company speed & entrenchment cap)
+ *  2. Multi-direction flanking battle initiation & joining
+ *  3. Active battle combat with forts, engineers, flanking, terrain & Army XP
+ *  4. Org recovery & entrenchment
  */
 export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickResult {
   let dirty: number = DirtyFlags.NONE;
@@ -231,37 +281,35 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
     if (div.inBattleId) {
       continue;
     }
+    const ownerCountry = world.countries[div.owner];
+    const effStats = getEffectiveDivisionStats(ownerCountry, div.archetype);
+
     if (!div.order || div.order.path.length === 0) {
-      // Idle division: recover org and dig in
-      const tmpl = DIVISION_TEMPLATES[div.archetype];
       const st = world.states[div.stateId];
       const supplyFactor = st ? Math.max(0.35, st.supplyLevel / 100) : 1.0;
       const orgGain = 0.65 * supplyFactor;
-      if (div.org < tmpl.maxOrg) {
-        div.org = Math.min(tmpl.maxOrg, div.org + orgGain);
+      if (div.org < effStats.maxOrg) {
+        div.org = Math.min(effStats.maxOrg, div.org + orgGain);
         dirty |= DirtyFlags.UNITS;
       }
-      if (div.entrenchment < 20) {
-        div.entrenchment = Math.min(20, div.entrenchment + 0.35);
+      if (div.entrenchment < effStats.maxEntrenchment) {
+        div.entrenchment = Math.min(effStats.maxEntrenchment, div.entrenchment + 0.35);
       }
       continue;
     }
 
-    // Moving breaks entrenchment
     div.entrenchment = 0;
 
     const nextStateId = div.order.path[0];
     const nextState = world.states[nextStateId];
     const currentState = world.states[div.stateId];
 
-    // Validate adjacency and access
     if (!nextState || !currentState || !currentState.neighbors.includes(nextStateId)) {
       div.order = null;
       dirty |= DirtyFlags.UNITS;
       continue;
     }
 
-    const ownerCountry = world.countries[div.owner];
     const isFriendlyTarget = nextState.controller === div.owner;
     const isAtWarWithTarget = Boolean(
       ownerCountry && ownerCountry.atWarWith.includes(nextState.controller),
@@ -273,15 +321,13 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       continue;
     }
 
-    // Minimum organization to initiate or sustain offensive into hostile territory
-    const tmpl = DIVISION_TEMPLATES[div.archetype];
-    if (!isFriendlyTarget && div.org < tmpl.maxOrg * 0.15) {
+    if (!isFriendlyTarget && div.org < effStats.maxOrg * 0.15) {
       div.order = null;
       dirty |= DirtyFlags.UNITS;
       continue;
     }
 
-    // If entering hostile territory with defenders present -> initiate / join LandBattle
+    // Hostile entry with defenders -> start or join LandBattle (supporting multi-direction flanking!)
     if (!isFriendlyTarget) {
       const defenders = getDivisionsInState(world, nextStateId, nextState.controller).filter(
         (d) => d.org > 0.5,
@@ -296,6 +342,7 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
             attackerTag: div.owner,
             defenderTag: nextState.controller,
             originStateId: div.stateId,
+            originStateIds: [div.stateId],
             targetStateId: nextStateId,
             attackerDivisionIds: [],
             defenderDivisionIds: defenders.map((d) => d.id),
@@ -303,6 +350,8 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
             hoursElapsed: 0,
             attackerDamageDealt: 0,
             defenderDamageDealt: 0,
+            flankingBonusPct: 0,
+            fortPenaltyPct: Math.round(nextState.fortLevel * 12),
           };
           for (const def of defenders) {
             def.inBattleId = battleId;
@@ -316,6 +365,9 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
           dirty |= DirtyFlags.LOGS;
         }
 
+        if (!battle.originStateIds.includes(div.stateId)) {
+          battle.originStateIds.push(div.stateId);
+        }
         if (!battle.attackerDivisionIds.includes(div.id)) {
           battle.attackerDivisionIds.push(div.id);
         }
@@ -325,14 +377,15 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       }
     }
 
-    // March forward freely (friendly territory or undefended enemy state)
+    // March freely across friendly or undefended hostile state
+    const tmpl = DIVISION_TEMPLATES[div.archetype];
     const terrain = TERRAIN_MODIFIERS[nextState.terrain] ?? TERRAIN_MODIFIERS.plains;
     const infraMult = 0.72 + nextState.infrastructure * 0.05;
     const supplyMult = Math.max(0.45, currentState.supplyLevel / 100);
     const mountainFactor =
       nextState.terrain === 'mountain' && tmpl.mountainBonus ? tmpl.mountainBonus : 1.0;
 
-    const hourlyStep = tmpl.speed * terrain.moveMult * infraMult * supplyMult * mountainFactor;
+    const hourlyStep = effStats.speed * terrain.moveMult * infraMult * supplyMult * mountainFactor;
     div.order.progress += hourlyStep;
     dirty |= DirtyFlags.UNITS;
 
@@ -356,25 +409,35 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
     if (!battle) continue;
 
     const targetState = world.states[battle.targetStateId];
-    const originState = world.states[battle.originStateId];
-    if (!targetState || !originState) {
+    if (!targetState) {
       releaseBattleDivisions(world, battle);
       delete world.battles[battleId];
       dirty |= DirtyFlags.COMBAT;
       continue;
     }
 
-    // Filter out divisions that no longer exist or lost organization
+    // Keep attackers still alive in any adjacent state to targetState
     battle.attackerDivisionIds = battle.attackerDivisionIds.filter((id) => {
       const d = world.divisions[id];
-      return Boolean(d && d.org > 0.5 && d.stateId === battle.originStateId);
+      return Boolean(d && d.org > 0.5 && targetState.neighbors.includes(d.stateId));
     });
     battle.defenderDivisionIds = battle.defenderDivisionIds.filter((id) => {
       const d = world.divisions[id];
       return Boolean(d && d.org > 0.5 && d.stateId === battle.targetStateId);
     });
 
-    // Pull in any newly arrived defenders in targetState
+    // Recompute active origin states for multi-direction flanking
+    const activeOrigins = Array.from(
+      new Set(
+        battle.attackerDivisionIds
+          .map((id) => world.divisions[id]?.stateId)
+          .filter((sid): sid is string => Boolean(sid)),
+      ),
+    );
+    battle.originStateIds = activeOrigins.length > 0 ? activeOrigins : [battle.originStateId];
+    battle.originStateId = battle.originStateIds[0];
+
+    // Pull newly arrived defenders into active battle
     for (const def of getDivisionsInState(world, battle.targetStateId, battle.defenderTag)) {
       if (def.org > 1 && !battle.defenderDivisionIds.includes(def.id)) {
         battle.defenderDivisionIds.push(def.id);
@@ -383,7 +446,6 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
     }
 
     if (battle.attackerDivisionIds.length === 0) {
-      // Attacker defeated or canceled
       releaseBattleDivisions(world, battle);
       delete world.battles[battleId];
       dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS;
@@ -391,7 +453,6 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
     }
 
     if (battle.defenderDivisionIds.length === 0) {
-      // Defenders wiped / already routed -> attackers advance & occupy
       const survivingAttackers = battle.attackerDivisionIds
         .map((id) => world.divisions[id])
         .filter((d): d is Division => Boolean(d));
@@ -402,9 +463,7 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       for (const att of survivingAttackers) {
         att.stateId = battle.targetStateId;
         if (att.order) {
-          if (att.order.path[0] === battle.targetStateId) {
-            att.order.path.shift();
-          }
+          if (att.order.path[0] === battle.targetStateId) att.order.path.shift();
           att.order.progress = 0;
           if (att.order.path.length === 0) att.order = null;
         }
@@ -414,45 +473,88 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       continue;
     }
 
-    // Compute hourly combat power
     const terrain = TERRAIN_MODIFIERS[targetState.terrain] ?? TERRAIN_MODIFIERS.plains;
     const attCountry = world.countries[battle.attackerTag];
     const defCountry = world.countries[battle.defenderTag];
     const attCountryMult = 1 + (attCountry?.armyAttackBonus ?? 0);
     const defCountryMult = 1 + (defCountry?.armyDefenseBonus ?? 0);
-    const attSupplyMult = Math.max(0.45, originState.supplyLevel / 100);
     const defSupplyMult = Math.max(0.45, targetState.supplyLevel / 100);
+
+    // Multi-direction flanking bonus (+15% per extra direction, up to +45%)
+    const extraDirections = Math.max(0, battle.originStateIds.length - 1);
+    const flankingMult = 1 + Math.min(0.45, extraDirections * 0.15);
+    battle.flankingBonusPct = Math.round((flankingMult - 1) * 100);
+
+    // Compute average engineer fort-buster ratio across attacking divisions
+    let fortBusterAvg = 0;
+    for (const id of battle.attackerDivisionIds) {
+      const d = world.divisions[id];
+      fortBusterAvg += getEffectiveDivisionStats(attCountry, d.archetype).fortBusterRatio;
+    }
+    fortBusterAvg /= battle.attackerDivisionIds.length;
+
+    // Land fort penalty on attackers (mitigated by Engineer support company!)
+    const rawFortPenalty = Math.min(0.6, targetState.fortLevel * 0.12);
+    const effectiveFortPenalty = rawFortPenalty * (1 - fortBusterAvg);
+    const fortAttMult = Math.max(0.38, 1 - effectiveFortPenalty);
+    const fortDefMult = 1 + targetState.fortLevel * 0.1;
+    battle.fortPenaltyPct = Math.round(effectiveFortPenalty * 100);
 
     let totalAttPower = 0;
     let totalAttBreakthrough = 0;
     for (const id of battle.attackerDivisionIds) {
       const d = world.divisions[id];
       const tmpl = DIVISION_TEMPLATES[d.archetype];
+      const eff = getEffectiveDivisionStats(attCountry, d.archetype);
+      const originSt = world.states[d.stateId];
+      const attSupplyMult = originSt ? Math.max(0.45, originSt.supplyLevel / 100) : 1.0;
       const strRatio = Math.max(0.25, d.strength / 100);
       const mtnMult = targetState.terrain === 'mountain' && tmpl.mountainBonus ? tmpl.mountainBonus : 1.0;
-      totalAttPower += (tmpl.softAttack + tmpl.hardAttack * 0.45) * strRatio * terrain.attackMult * mtnMult * attCountryMult * attSupplyMult;
-      totalAttBreakthrough += tmpl.breakthrough * strRatio;
+
+      totalAttPower +=
+        (eff.softAttack + eff.hardAttack * 0.45) *
+        strRatio *
+        terrain.attackMult *
+        mtnMult *
+        attCountryMult *
+        attSupplyMult *
+        flankingMult *
+        fortAttMult;
+      totalAttBreakthrough += eff.breakthrough * strRatio;
     }
 
     let totalDefPower = 0;
     let totalDefDefense = 0;
     for (const id of battle.defenderDivisionIds) {
       const d = world.divisions[id];
-      const tmpl = DIVISION_TEMPLATES[d.archetype];
+      const eff = getEffectiveDivisionStats(defCountry, d.archetype);
       const strRatio = Math.max(0.25, d.strength / 100);
       const entrenchMult = 1 + d.entrenchment / 100;
-      totalDefPower += (tmpl.softAttack * 0.9 + tmpl.hardAttack * 0.4) * strRatio * terrain.defenseMult * entrenchMult * defCountryMult * defSupplyMult;
-      totalDefDefense += tmpl.defense * strRatio * terrain.defenseMult * entrenchMult;
+
+      totalDefPower +=
+        (eff.softAttack * 0.9 + eff.hardAttack * 0.4) *
+        strRatio *
+        terrain.defenseMult *
+        entrenchMult *
+        defCountryMult *
+        defSupplyMult *
+        fortDefMult;
+      totalDefDefense += eff.defense * strRatio * terrain.defenseMult * entrenchMult * fortDefMult;
     }
 
-    // Damage mitigation via defense / breakthrough
-    const attMitigation = totalDefDefense > 0 ? Math.min(1.65, Math.max(0.45, totalAttPower / totalDefDefense)) : 1.5;
-    const defMitigation = totalAttBreakthrough > 0 ? Math.min(1.65, Math.max(0.45, totalDefPower / totalAttBreakthrough)) : 1.5;
+    const attMitigation =
+      totalDefDefense > 0 ? Math.min(1.65, Math.max(0.45, totalAttPower / totalDefDefense)) : 1.5;
+    const defMitigation =
+      totalAttBreakthrough > 0
+        ? Math.min(1.65, Math.max(0.45, totalDefPower / totalAttBreakthrough))
+        : 1.5;
 
-    const orgDmgToDefenders = (totalAttPower * attMitigation * 0.045) / battle.defenderDivisionIds.length;
+    const orgDmgToDefenders =
+      (totalAttPower * attMitigation * 0.045) / battle.defenderDivisionIds.length;
     const strDmgToDefenders = orgDmgToDefenders * 0.16;
 
-    const orgDmgToAttackers = (totalDefPower * defMitigation * 0.042) / battle.attackerDivisionIds.length;
+    const orgDmgToAttackers =
+      (totalDefPower * defMitigation * 0.042) / battle.attackerDivisionIds.length;
     const strDmgToAttackers = orgDmgToAttackers * 0.15;
 
     let defOrgSum = 0;
@@ -475,6 +577,10 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       attMaxOrgSum += DIVISION_TEMPLATES[d.archetype].maxOrg;
     }
 
+    // Award hourly combat Army Experience
+    if (attCountry) attCountry.armyXp = Math.min(500, Math.round((attCountry.armyXp + 0.25) * 100) / 100);
+    if (defCountry) defCountry.armyXp = Math.min(500, Math.round((defCountry.armyXp + 0.25) * 100) / 100);
+
     battle.hoursElapsed += 1;
     battle.attackerDamageDealt += orgDmgToDefenders * battle.defenderDivisionIds.length;
     battle.defenderDamageDealt += orgDmgToAttackers * battle.attackerDivisionIds.length;
@@ -485,12 +591,10 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
     const rawProgress = denom > 0 ? (attRatio / denom) * 100 : 50;
     battle.progress = Math.max(5, Math.min(95, Math.round(rawProgress)));
 
-    // Check rout conditions
     const anyDefStanding = battle.defenderDivisionIds.some((id) => world.divisions[id].org > 0.5);
     const anyAttStanding = battle.attackerDivisionIds.some((id) => world.divisions[id].org > 0.5);
 
     if (!anyDefStanding) {
-      // Defenders routed! Retreat or overrun
       const retreatTo = findRetreatState(world, battle.defenderTag, battle.targetStateId);
       let encircledCount = 0;
       for (const id of battle.defenderDivisionIds) {
@@ -525,17 +629,14 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       for (const att of survivingAttackers) {
         att.stateId = battle.targetStateId;
         if (att.order) {
-          if (att.order.path[0] === battle.targetStateId) {
-            att.order.path.shift();
-          }
+          if (att.order.path[0] === battle.targetStateId) att.order.path.shift();
           att.order.progress = 0;
           if (att.order.path.length === 0) att.order = null;
         }
       }
       recomputeStateSupply(world);
-      dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS | DirtyFlags.MAP | DirtyFlags.LOGS;
+      dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS | DirtyFlags.MAP | DirtyFlags.LOGS | DirtyFlags.COUNTRY;
     } else if (!anyAttStanding) {
-      // Attack repulsed
       for (const id of battle.attackerDivisionIds) {
         const d = world.divisions[id];
         if (d) {
@@ -552,7 +653,7 @@ export function stepHourlyMovementAndCombat(world: GameWorldState): HourlyTickRe
       delete world.battles[battleId];
       dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS | DirtyFlags.LOGS;
     } else {
-      dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS;
+      dirty |= DirtyFlags.COMBAT | DirtyFlags.UNITS | DirtyFlags.COUNTRY;
     }
   }
 

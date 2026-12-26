@@ -57,13 +57,18 @@ const GER_FOCUSES: NationalFocusDef[] = [
   {
     id: 'ger_westwall',
     name: '齐格菲防线',
-    description: '加固西部边境要塞，提升全军防守韧性。',
+    description: '加固莱茵兰西部要塞至 3 级并提升全军防守韧性。',
     iconKey: 'focus_fortress',
     days: 24,
     prerequisites: ['ger_rhineland'],
     row: 1,
     col: 2,
-    effect: { armyDefenseBonus: 0.12, addMil: 2 },
+    effect: {
+      armyDefenseBonus: 0.12,
+      addMil: 2,
+      addFortStateId: 'ger_rhineland',
+      addFortLevels: 3,
+    },
   },
   {
     id: 'ger_danzig_or_war',
@@ -77,7 +82,24 @@ const GER_FOCUSES: NationalFocusDef[] = [
     effect: {
       warGoalAgainst: 'POL',
       worldTension: 15,
+      armyXp: 15,
       spawnDivisions: [{ archetype: 'infantry', count: 2 }],
+    },
+  },
+  {
+    id: 'ger_pact_of_steel',
+    name: '钢铁条约',
+    description: '正式邀请意大利加入轴心国阵营，南北夹击西欧防线。',
+    iconKey: 'focus_diplomacy',
+    days: 22,
+    prerequisites: ['ger_anschluss'],
+    row: 2,
+    col: 1,
+    effect: {
+      inviteFactionTag: 'ITA',
+      politicalPower: 60,
+      armyXp: 10,
+      worldTension: 8,
     },
   },
 ];

@@ -728,9 +728,35 @@ class StateHistory:
     infrastructure: int = 4
     civ_factories: int = 2
     mil_factories: int = 1
+    fort_level: int = 0
     victory_points: int = 1
     provinces: List[int] = field(default_factory=list)
     cores: List[str] = field(default_factory=list)
+
+
+def parse_state_localisation(hoi4_dir: Path) -> Dict[str, str]:
+    """Read localised state names (Simplified Chinese preferred, English fallback)."""
+    names: Dict[str, str] = {}
+    candidates = [
+        "localisation/english/state_names_l_english.yml",
+        "localisation/state_names_l_english.yml",
+        "localisation/simp_chinese/state_names_l_simp_chinese.yml",
+        "localisation/state_names_l_simp_chinese.yml",
+    ]
+    line_rx = re.compile(r'^\s*(STATE_\d+):\d*\s+"([^"]+)"')
+    for rel in candidates:
+        path = _resolve_case_insensitive(hoi4_dir, rel)
+        if not path:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8-sig", errors="ignore")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            m = line_rx.match(line)
+            if m:
+                names[m.group(1)] = m.group(2).strip()
+    return names
 
 
 def parse_definition_csv(hoi4_dir: Path) -> Tuple[Dict[Tuple[int, int, int], ProvinceDef], Dict[int, ProvinceDef]]:
@@ -773,6 +799,7 @@ def _as_int(val: Any, default: int = 0) -> int:
 
 def parse_states(hoi4_dir: Path) -> Dict[int, StateHistory]:
     states: Dict[int, StateHistory] = {}
+    loc_names = parse_state_localisation(hoi4_dir)
     states_dir = hoi4_dir / "history" / "states"
     for path in sorted(states_dir.glob("*.txt")):
         parsed = parse_clausewitz(path.read_text(encoding="utf-8", errors="ignore"))
@@ -784,9 +811,14 @@ def parse_states(hoi4_dir: Path) -> Dict[int, StateHistory]:
             continue
 
         raw_name = str(state_block.get("name", f"State {state_id}"))
-        # Extract readable fallback name from filename e.g. "64-Brandenburg.txt"
+        # Prefer localised Chinese/English name, then filename label, then raw key
         file_label = re.sub(r"^\d+\s*[-_]\s*", "", path.stem).replace("_", " ").strip()
-        display_name = file_label if raw_name.startswith("STATE_") and file_label else raw_name
+        if raw_name in loc_names:
+            display_name = loc_names[raw_name]
+        elif raw_name.startswith("STATE_") and file_label:
+            display_name = file_label
+        else:
+            display_name = raw_name
 
         history = state_block.get("history", {})
         if not isinstance(history, dict):
@@ -801,6 +833,15 @@ def parse_states(hoi4_dir: Path) -> Dict[int, StateHistory]:
         infra = max(1, min(10, _as_int(buildings.get("infrastructure"), 4)))
         civ = max(0, _as_int(buildings.get("industrial_complex"), 0))
         mil = max(0, _as_int(buildings.get("arms_factory"), 0))
+
+        # Extract max province land bunker level inside buildings = { <prov_id> = { bunker = N } }
+        max_bunker = 0
+        for bkey, bval in buildings.items():
+            if isinstance(bval, dict) and bkey.isdigit():
+                bunker = _as_int(bval.get("bunker"), 0)
+                if bunker > max_bunker:
+                    max_bunker = bunker
+        fort_level = max(0, min(5, math.ceil(max_bunker / 2))) if max_bunker > 0 else 0
 
         # Victory points can be a list [prov, vp] or list of lists
         vp_total = 0
@@ -834,6 +875,7 @@ def parse_states(hoi4_dir: Path) -> Dict[int, StateHistory]:
             infrastructure=infra,
             civ_factories=civ,
             mil_factories=mil,
+            fort_level=fort_level,
             victory_points=max(1, vp_total),
             provinces=provinces,
             cores=cores or [owner],
@@ -913,7 +955,6 @@ def douglas_peucker(points: List[Tuple[float, float]], epsilon: float) -> List[T
 def simplify_ring(ring: List[Tuple[float, float]], epsilon: float) -> List[Tuple[float, float]]:
     if len(ring) < 4:
         return ring
-    # Drop duplicate closing point, simplify two halves to preserve closed loop topology
     pts = ring[:-1] if ring[0] == ring[-1] else ring
     if len(pts) <= 4:
         return pts
@@ -936,10 +977,10 @@ def _polygon_signed_area(ring: Sequence[Tuple[float, float]]) -> float:
     return 0.5 * area
 
 
-def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, float]]]:
+def _trace_state_rings_int(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[int, int]]]:
     """
-    Extract exact closed outer boundary polygons from a 2D pixel grid set
-    using directed half-edge chaining.
+    Extract exact closed outer boundary rings (uncompacted integer grid vertices)
+    so shared junction vertices remain aligned across adjacent states.
     """
     if not pixels:
         return []
@@ -947,20 +988,16 @@ def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, f
     outgoing: Dict[Tuple[int, int], List[Tuple[int, int]]] = defaultdict(list)
 
     for x, y in pixels:
-        # Top edge (interior below -> left-to-right)
         if (x, y - 1) not in pixels:
             outgoing[(x, y)].append((x + 1, y))
-        # Right edge (interior left -> top-to-bottom)
         if (x + 1, y) not in pixels:
             outgoing[(x + 1, y)].append((x + 1, y + 1))
-        # Bottom edge (interior above -> right-to-left)
         if (x, y + 1) not in pixels:
             outgoing[(x + 1, y + 1)].append((x, y + 1))
-        # Left edge (interior right -> bottom-to-top)
         if (x - 1, y) not in pixels:
             outgoing[(x, y + 1)].append((x, y))
 
-    rings: List[List[Tuple[float, float]]] = []
+    rings: List[List[Tuple[int, int]]] = []
     while outgoing:
         start = next(iter(outgoing))
         ring_int: List[Tuple[int, int]] = [start]
@@ -974,7 +1011,6 @@ def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, f
             if len(nxt_list) == 1 or prev_dir is None:
                 nxt = nxt_list.pop(0)
             else:
-                # Prefer right-most turn to avoid self-crossing figure-8 vertices
                 dx_p, dy_p = prev_dir
                 best_idx = 0
                 best_score = -999
@@ -982,7 +1018,7 @@ def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, f
                     dx, dy = cand[0] - curr[0], cand[1] - curr[1]
                     cross = dx_p * dy - dy_p * dx
                     dot = dx_p * dx + dy_p * dy
-                    score = (2 if cross > 0 else (1 if dot > 0 else 0))
+                    score = 2 if cross > 0 else (1 if dot > 0 else 0)
                     if score > best_score:
                         best_score = score
                         best_idx = idx
@@ -998,36 +1034,221 @@ def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, f
                 break
 
         if len(ring_int) >= 4:
-            # Remove collinear intermediate vertices before simplification
-            compact: List[Tuple[float, float]] = []
-            pts = ring_int[:-1]
-            m = len(pts)
-            for i in range(m):
-                p0 = pts[(i - 1) % m]
-                p1 = pts[i]
-                p2 = pts[(i + 1) % m]
-                if (p1[0] - p0[0]) * (p2[1] - p1[1]) != (p1[1] - p0[1]) * (p2[0] - p1[0]):
-                    compact.append((float(p1[0]), float(p1[1])))
-            if len(compact) >= 3:
-                # Keep positive-area outer rings (ignore interior holes for clean mobile polygons)
-                if _polygon_signed_area(compact) > 0:
-                    rings.append(compact)
+            open_pts = ring_int[:-1]
+            if _polygon_signed_area([(float(p[0]), float(p[1])) for p in open_pts]) > 0:
+                rings.append(open_pts)
 
-    rings.sort(key=lambda r: abs(_polygon_signed_area(r)), reverse=True)
+    rings.sort(
+        key=lambda r: abs(_polygon_signed_area([(float(p[0]), float(p[1])) for p in r])),
+        reverse=True,
+    )
     return rings
+
+
+def _trace_state_rings(pixels: Set[Tuple[int, int]]) -> List[List[Tuple[float, float]]]:
+    """Legacy wrapper returning compacted float rings."""
+    out: List[List[Tuple[float, float]]] = []
+    for pts in _trace_state_rings_int(pixels):
+        compact: List[Tuple[float, float]] = []
+        m = len(pts)
+        for i in range(m):
+            p0 = pts[(i - 1) % m]
+            p1 = pts[i]
+            p2 = pts[(i + 1) % m]
+            if (p1[0] - p0[0]) * (p2[1] - p1[1]) != (p1[1] - p0[1]) * (p2[0] - p1[0]):
+                compact.append((float(p1[0]), float(p1[1])))
+        if len(compact) >= 3:
+            out.append(compact)
+    return out
+
+
+def _smooth_open_arc(pts: List[Tuple[float, float]], iterations: int = 3) -> List[Tuple[float, float]]:
+    if len(pts) <= 2 or iterations <= 0:
+        return pts
+    cur = list(pts)
+    for _ in range(iterations):
+        nxt = [cur[0]]
+        for i in range(1, len(cur) - 1):
+            px, py = cur[i - 1]
+            cx, cy = cur[i]
+            nx, ny = cur[i + 1]
+            nxt.append((0.5 * cx + 0.25 * (px + nx), 0.5 * cy + 0.25 * (py + ny)))
+        nxt.append(cur[-1])
+        cur = nxt
+    return cur
+
+
+def _smooth_closed_ring(pts: List[Tuple[float, float]], iterations: int = 3) -> List[Tuple[float, float]]:
+    if len(pts) <= 3 or iterations <= 0:
+        return pts
+    cur = list(pts)
+    n = len(cur)
+    for _ in range(iterations):
+        nxt: List[Tuple[float, float]] = []
+        for i in range(n):
+            px, py = cur[(i - 1) % n]
+            cx, cy = cur[i]
+            nx, ny = cur[(i + 1) % n]
+            nxt.append((0.5 * cx + 0.25 * (px + nx), 0.5 * cy + 0.25 * (py + ny)))
+        cur = nxt
+    return cur
+
+
+def build_smoothed_watertight_geometry(
+    state_grid: Sequence[int],
+    grid_w: int,
+    grid_h: int,
+    state_pixels: Dict[int, Set[Tuple[int, int]]],
+    active_states: Set[int],
+    offset_x: float,
+    offset_y: float,
+    scale: float,
+    epsilon: float = 1.4,
+    smooth_iters: int = 3,
+) -> Tuple[Dict[int, List[List[List[float]]]], Dict[Tuple[int, int], List[List[List[float]]]]]:
+    """
+    Build topology-preserving, smoothly curved, 100% watertight state polygons AND
+    shared border polylines between every pair of adjacent land states.
+
+    Triple-junction vertices (where >= 3 regions meet) stay pinned while shared
+    arcs between states are smoothed & simplified identically for both sides.
+    """
+    def cell_label(gx: int, gy: int) -> int:
+        if gx < 0 or gy < 0 or gx >= grid_w or gy >= grid_h:
+            return 0
+        lbl = state_grid[gy * grid_w + gx]
+        return lbl if lbl in active_states else 0
+
+    def is_junction(vx: int, vy: int) -> bool:
+        labels = {
+            cell_label(vx - 1, vy - 1),
+            cell_label(vx, vy - 1),
+            cell_label(vx - 1, vy),
+            cell_label(vx, vy),
+        }
+        return len(labels) >= 3
+
+    def edge_outside_label(p0: Tuple[int, int], p1: Tuple[int, int]) -> int:
+        # Interior is always to the RIGHT of directed segment p0 -> p1 (y grows downward)
+        x0, y0 = p0
+        x1, y1 = p1
+        dx, dy = x1 - x0, y1 - y0
+        if dx == 1 and dy == 0:  # top edge moving right -> outside is above
+            return cell_label(x0, y0 - 1)
+        if dx == 0 and dy == 1:  # right edge moving down -> outside is right
+            return cell_label(x0, y0)
+        if dx == -1 and dy == 0:  # bottom edge moving left -> outside is below
+            return cell_label(x1, y0)
+        # left edge moving up -> outside is left
+        return cell_label(x0 - 1, y1)
+
+    canonical_arc_cache: Dict[Tuple[Tuple[int, int], ...], List[List[float]]] = {}
+    shared_borders: Dict[Tuple[int, int], List[List[List[float]]]] = defaultdict(list)
+    seen_border_arcs: Set[Tuple[int, int, Tuple[Tuple[int, int], ...]]] = set()
+    polygons_by_state: Dict[int, List[List[List[float]]]] = {}
+
+    for sid in sorted(active_states):
+        rings_int = _trace_state_rings_int(state_pixels[sid])
+        if not rings_int:
+            continue
+
+        primary_area = abs(_polygon_signed_area([(float(p[0]), float(p[1])) for p in rings_int[0]]))
+        state_polys: List[List[List[float]]] = []
+
+        for ring in rings_int:
+            area = abs(_polygon_signed_area([(float(p[0]), float(p[1])) for p in ring]))
+            if area < max(4.0, primary_area * 0.06):
+                continue
+
+            m = len(ring)
+            j_indices = [i for i, pt in enumerate(ring) if is_junction(pt[0], pt[1])]
+
+            if len(j_indices) == 0:
+                # Self-contained island ring (no junctions with other states)
+                world_pts = [(offset_x + p[0] * scale, offset_y + p[1] * scale) for p in ring]
+                smoothed = _smooth_closed_ring(world_pts, smooth_iters)
+                simp = simplify_ring(smoothed, epsilon)
+                if len(simp) >= 3:
+                    state_polys.append([[round(p[0], 1), round(p[1], 1)] for p in simp])
+                continue
+
+            # Split ring into arcs between consecutive junctions
+            assembled: List[List[float]] = []
+            num_j = len(j_indices)
+            for k in range(num_j):
+                i_start = j_indices[k]
+                i_end = j_indices[(k + 1) % num_j]
+                arc: List[Tuple[int, int]] = []
+                idx = i_start
+                while True:
+                    arc.append(ring[idx])
+                    if idx == i_end and len(arc) > 1:
+                        break
+                    idx = (idx + 1) % m
+
+                # Identify neighbor label along this arc (from first segment)
+                outside = edge_outside_label(arc[0], arc[1]) if len(arc) >= 2 else 0
+
+                fwd = tuple(arc)
+                rev = tuple(reversed(arc))
+                if fwd <= rev:
+                    canonical = fwd
+                    reversed_flag = False
+                else:
+                    canonical = rev
+                    reversed_flag = True
+
+                cached = canonical_arc_cache.get(canonical)
+                if cached is None:
+                    world_arc = [(offset_x + p[0] * scale, offset_y + p[1] * scale) for p in canonical]
+                    if canonical[0] == canonical[-1] and len(world_arc) > 4:
+                        sm = _smooth_closed_ring(world_arc[:-1], smooth_iters)
+                        simp = simplify_ring(sm, epsilon)
+                        cached = [[round(p[0], 1), round(p[1], 1)] for p in simp] + [
+                            [round(simp[0][0], 1), round(simp[0][1], 1)]
+                        ]
+                    else:
+                        sm = _smooth_open_arc(world_arc, smooth_iters)
+                        simp = douglas_peucker(sm, epsilon)
+                        cached = [[round(p[0], 1), round(p[1], 1)] for p in simp]
+                    canonical_arc_cache[canonical] = cached
+
+                oriented = list(reversed(cached)) if reversed_flag else cached
+                if assembled and oriented and assembled[-1] == oriented[0]:
+                    assembled.extend(oriented[1:])
+                else:
+                    assembled.extend(oriented)
+
+                # Save shared land border polyline once per canonical arc
+                if outside > 0 and outside != sid:
+                    pair = (sid, outside) if sid < outside else (outside, sid)
+                    bkey = (pair[0], pair[1], canonical)
+                    if bkey not in seen_border_arcs and len(cached) >= 2:
+                        seen_border_arcs.add(bkey)
+                        shared_borders[pair].append(cached)
+
+            if len(assembled) > 1 and assembled[0] == assembled[-1]:
+                assembled.pop()
+            if len(assembled) >= 3:
+                state_polys.append(assembled)
+
+        if state_polys:
+            polygons_by_state[sid] = state_polys
+
+    return polygons_by_state, shared_borders
 
 
 def extract_europe_map(
     hoi4_dir: Path,
     bbox: Optional[Tuple[int, int, int, int]] = None,
     stride: Optional[int] = None,
-    epsilon: float = 1.6,
+    epsilon: float = 1.4,
     min_state_pixels: int = 8,
 ) -> Dict[str, Any]:
     """
     Parse real HOI4 provinces.bmp + definition.csv + states + colors.txt,
-    merge provinces into State-level simplified polygons, and produce the
-    mobile game map JSON structure.
+    merge provinces into smooth watertight State-level polygons + shared border
+    polylines, and produce the mobile game map JSON structure.
     """
     rgb_map, prov_id_map = parse_definition_csv(hoi4_dir)
     state_histories = parse_states(hoi4_dir)
@@ -1045,7 +1266,6 @@ def extract_europe_map(
         rgb_img = bmp.convert("RGB")
         full_w, full_h = rgb_img.size
 
-        # Auto-select Europe bbox for vanilla 5632x2048 map, or full image for smaller/synthetic maps
         if bbox is None:
             if full_w >= 4000 and full_h >= 1500:
                 x0, y0, x1, y1 = DEFAULT_EUROPE_BBOX
@@ -1071,7 +1291,6 @@ def extract_europe_map(
 
         raw_bytes = cropped.tobytes()
 
-    # Build 2D state grid and collect state pixel sets
     state_grid: List[int] = [0] * (grid_w * grid_h)
     state_pixels: Dict[int, Set[Tuple[int, int]]] = defaultdict(set)
     state_terrains: Dict[int, Counter[str]] = defaultdict(Counter)
@@ -1092,7 +1311,6 @@ def extract_europe_map(
             state_pixels[sid].add((gx, gy))
             state_terrains[sid][pdef.terrain] += 1
 
-    # Filter tiny clipped edge states
     active_states = {sid for sid, pxs in state_pixels.items() if len(pxs) >= min_state_pixels}
 
     # Compute symmetric state adjacency via shared pixel borders
@@ -1121,7 +1339,6 @@ def extract_europe_map(
             adjacency[a].add(b)
             adjacency[b].add(a)
 
-    # Coordinate normalization to fit WORLD_WIDTH x WORLD_HEIGHT preserving aspect ratio
     pad = 24.0
     scale = min((WORLD_WIDTH - pad * 2) / grid_w, (WORLD_HEIGHT - pad * 2) / grid_h)
     offset_x = (WORLD_WIDTH - grid_w * scale) * 0.5
@@ -1133,32 +1350,29 @@ def extract_europe_map(
             round(offset_y + pt[1] * scale, 1),
         ]
 
-    # Assemble states and countries JSON
+    polygons_by_state, shared_borders = build_smoothed_watertight_geometry(
+        state_grid=state_grid,
+        grid_w=grid_w,
+        grid_h=grid_h,
+        state_pixels=state_pixels,
+        active_states=active_states,
+        offset_x=offset_x,
+        offset_y=offset_y,
+        scale=scale,
+        epsilon=epsilon,
+        smooth_iters=3 if grid_w >= 80 else 1,
+    )
+
     states_out: List[Dict[str, Any]] = []
     present_countries: Set[str] = set()
 
     for sid in sorted(active_states):
         st = state_histories[sid]
         pxs = state_pixels[sid]
-        rings = _trace_state_rings(pxs)
-        if not rings:
-            continue
-
-        simplified_polys: List[List[List[float]]] = []
-        primary_area = abs(_polygon_signed_area(rings[0]))
-        for ring in rings:
-            area = abs(_polygon_signed_area(ring))
-            if area < max(4.0, primary_area * 0.08):
-                continue
-            world_ring = [(offset_x + p[0] * scale, offset_y + p[1] * scale) for p in ring]
-            simp = simplify_ring(world_ring, epsilon)
-            if len(simp) >= 3:
-                simplified_polys.append([[round(p[0], 1), round(p[1], 1)] for p in simp])
-
+        simplified_polys = polygons_by_state.get(sid)
         if not simplified_polys:
             continue
 
-        # Visual center: mean of pixels inside the state (snap to nearest interior pixel)
         avg_x = sum(p[0] for p in pxs) / len(pxs)
         avg_y = sum(p[1] for p in pxs) / len(pxs)
         best_px = min(pxs, key=lambda p: (p[0] - avg_x) ** 2 + (p[1] - avg_y) ** 2)
@@ -1167,10 +1381,8 @@ def extract_europe_map(
         terrain = state_terrains[sid].most_common(1)[0][0] if state_terrains[sid] else "plains"
         present_countries.add(st.owner)
 
-        # Starting divisions from OOB or sensible factory/VP heuristic if OOB skipped
         oob_units = starting_oob.get(sid, [])
         if len(oob_units) > 6:
-            # Aggregate large OOB stacks for mobile readability
             step = max(1, len(oob_units) // 4)
             oob_units = oob_units[::step][:4]
 
@@ -1186,6 +1398,7 @@ def extract_europe_map(
                 "infrastructure": st.infrastructure,
                 "civFactories": st.civ_factories,
                 "milFactories": st.mil_factories,
+                "fortLevel": st.fort_level,
                 "manpower": st.manpower,
                 "victoryPoints": st.victory_points,
                 "isCoastal": any(prov_id_map[p].coastal for p in st.provinces if p in prov_id_map),
@@ -1196,7 +1409,16 @@ def extract_europe_map(
             }
         )
 
-    # Build country metadata
+    borders_out: List[Dict[str, Any]] = []
+    for (a, b), segments in sorted(shared_borders.items()):
+        borders_out.append(
+            {
+                "a": f"state_{a}",
+                "b": f"state_{b}",
+                "segments": segments,
+            }
+        )
+
     countries_out: Dict[str, Dict[str, Any]] = {}
     for tag in sorted(present_countries):
         meta = CORE_COUNTRIES.get(tag, {})
@@ -1215,6 +1437,7 @@ def extract_europe_map(
             "stability": 0.65,
             "warSupport": 0.55 if meta.get("ideology") == "fascism" else 0.35,
             "playable": tag in ("GER", "SOV", "ENG", "FRA", "ITA", "POL", "SPR"),
+            "faction": "allies" if tag in ("ENG", "FRA") else ("comintern" if tag == "SOV" else None),
         }
 
     return {
@@ -1224,6 +1447,7 @@ def extract_europe_map(
         "startDate": "1936-01-01T00:00:00Z",
         "worldWidth": WORLD_WIDTH,
         "worldHeight": WORLD_HEIGHT,
+        "borders": borders_out,
         "countries": countries_out,
         "states": states_out,
     }

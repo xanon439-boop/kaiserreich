@@ -3,6 +3,7 @@ import type { GameSpeed } from './engine';
 import { useGameStore } from './store/gameStore';
 import { BottomDrawer } from './ui/BottomDrawer';
 import { CountrySelectScreen } from './ui/CountrySelectScreen';
+import { EventModal } from './ui/EventModal';
 import { ManagementModals } from './ui/ManagementModals';
 import { MapCanvas } from './ui/MapCanvas';
 import type { MapCanvasHandle } from './ui/MapCanvas';
@@ -57,6 +58,7 @@ export function App() {
           <MapOverlayControls mapRef={mapRef} />
           <BottomDrawer />
           <ManagementModals />
+          <EventModal />
         </main>
       )}
     </div>

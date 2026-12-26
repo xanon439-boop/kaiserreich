@@ -37,7 +37,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
       const capId = world.countries[world.playerTag]?.capitalStateId;
       const cap = capId ? world.states[capId] : undefined;
       if (cap) {
-        cam.focusOn(cap.center[0], cap.center[1], Math.max(1.35, cam.zoom));
+        cam.animateFocusOn(cap.center[0], cap.center[1], Math.max(1.35, cam.zoom));
       } else {
         cam.fitWorld();
       }
@@ -70,7 +70,6 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
     };
 
     syncCanvasSize();
-    // Center on player's capital on initial open
     const capId = initialWorld.countries[initialWorld.playerTag]?.capitalStateId;
     const cap = capId ? initialWorld.states[capId] : undefined;
     if (cap) {
@@ -91,15 +90,12 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
       const hit = renderer.hitTest(sx, sy, camera, world);
 
       if (forceMoveOrder && store.selectedDivisionIds.length > 0) {
-        if (hit.kind === 'state') {
-          store.issueMoveOrder(hit.stateId);
-        } else if (hit.kind === 'unit_stack') {
+        if (hit.kind === 'state' || hit.kind === 'unit_stack') {
           store.issueMoveOrder(hit.stateId);
         }
         return;
       }
 
-      // If Move/Attack command mode is armed, tapping another state or enemy stack issues order directly!
       if (store.commandMoveArmed && store.selectedDivisionIds.length > 0) {
         if (hit.kind === 'state') {
           const allInSameState = store.selectedDivisionIds.every(
@@ -138,16 +134,25 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
 
     let rafId = 0;
     let lastTime = performance.now();
+    let handledFocusSeq = 0;
 
     const frame = (now: number) => {
       const dt = now - lastTime;
       lastTime = now;
 
-      // Advance simulation engine (layered hourly / daily 00:00 clock)
+      const ui = useGameStore.getState();
+      if (ui.cameraFocusReq && ui.cameraFocusReq.seq !== handledFocusSeq) {
+        handledFocusSeq = ui.cameraFocusReq.seq;
+        camera.animateFocusOn(
+          ui.cameraFocusReq.x,
+          ui.cameraFocusReq.y,
+          ui.cameraFocusReq.zoom ?? Math.max(1.4, camera.zoom),
+        );
+      }
+
+      camera.update(dt);
       gameEngine.advanceRealTime(dt);
 
-      // Render Canvas directly from live engine world (zero React diff overhead)
-      const ui = useGameStore.getState();
       renderer.render(
         ctx,
         camera,

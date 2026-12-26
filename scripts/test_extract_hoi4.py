@@ -142,7 +142,14 @@ POL = {
             px[x, y] = (200, 100, 120)  # prov 5 (POL)
     bmp.save(map_dir / "provinces.bmp", format="BMP")
 
-    # 6. history/states/*.txt
+    # 6. localisation + history/states/*.txt
+    loc_dir = root / "localisation" / "simp_chinese"
+    loc_dir.mkdir(parents=True, exist_ok=True)
+    (loc_dir / "state_names_l_simp_chinese.yml").write_text(
+        'l_simp_chinese:\n STATE_16:0 "法兰西岛"\n STATE_64:0 "勃兰登堡"\n',
+        encoding="utf-8-sig",
+    )
+
     states_dir = root / "history" / "states"
     states_dir.mkdir(parents=True, exist_ok=True)
     (states_dir / "16-Ile de France.txt").write_text(
@@ -158,6 +165,9 @@ state = {
             infrastructure = 7
             industrial_complex = 5
             arms_factory = 3
+            4 = {
+                bunker = 8
+            }
         }
         add_core_of = FRA
     }
@@ -278,34 +288,37 @@ class TestExtractHoi4(unittest.TestCase):
             self.assertTrue(manifest["icons"]["topbar_political_power"]["available"])
             self.assertTrue(manifest["icons"]["focus_rhineland"]["available"])
             self.assertTrue(manifest["leaders"]["GER"]["available"])
-            # Missing assets gracefully skipped & logged
             self.assertFalse(manifest["flags"]["USA"]["available"])
             self.assertGreater(len(manifest["missing"]), 0)
 
-            # Transcoded WebP actually readable by Pillow
             ger_flag = project_dir / "public" / "assets" / "hoi4" / "flags" / "GER.webp"
             self.assertTrue(ger_flag.is_file())
             with Image.open(ger_flag) as im:
                 self.assertEqual(im.format, "WEBP")
 
-            # Verify state-merged map output
+            # Verify state-merged map, localisation, bunker forts & shared borders
             map_path = project_dir / "src" / "data" / "map_europe_1936.json"
             self.assertTrue(map_path.is_file())
             map_data = json.loads(map_path.read_text(encoding="utf-8"))
             self.assertEqual(len(map_data["states"]), 3)
             self.assertEqual(set(map_data["countries"].keys()), {"FRA", "GER", "POL"})
             self.assertEqual(map_data["countries"]["GER"]["color"], "#5a6469")
-            # HSV color for FRA parsed properly
             self.assertTrue(map_data["countries"]["FRA"]["color"].startswith("#"))
 
             by_id = {s["id"]: s for s in map_data["states"]}
-            # GER state_64 merged prov 2 and prov 3 into a single contiguous polygon!
+            self.assertEqual(by_id["state_16"]["name"], "法兰西岛")
+            self.assertEqual(by_id["state_64"]["name"], "勃兰登堡")
+            self.assertEqual(by_id["state_10"]["name"], "Warszawa")
+            self.assertEqual(by_id["state_16"]["fortLevel"], 4)
             self.assertEqual(len(by_id["state_64"]["polygons"]), 1)
             self.assertEqual(sorted(by_id["state_64"]["neighbors"]), ["state_10", "state_16"])
             self.assertEqual(by_id["state_16"]["neighbors"], ["state_64"])
             self.assertEqual(by_id["state_10"]["neighbors"], ["state_64"])
-            # OOB divisions merged into state_64
             self.assertEqual(sorted(by_id["state_64"]["initialDivisions"]), ["armor", "infantry"])
+            # Shared border segments extracted for FRA-GER and GER-POL
+            border_pairs = {(b["a"], b["b"]) for b in map_data["borders"]}
+            self.assertIn(("state_16", "state_64"), border_pairs)
+            self.assertIn(("state_10", "state_64"), border_pairs)
 
     def test_refuses_to_write_inside_hoi4_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

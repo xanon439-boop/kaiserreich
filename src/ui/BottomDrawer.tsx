@@ -1,5 +1,6 @@
 import {
   Building2,
+  Castle,
   Factory,
   Navigation,
   OctagonX,
@@ -17,6 +18,7 @@ export function BottomDrawer() {
   useGameStore((s) => s.unitsRev);
   useGameStore((s) => s.combatRev);
   useGameStore((s) => s.countryRev);
+  useGameStore((s) => s.productionRev);
 
   const selectedStateId = useGameStore((s) => s.selectedStateId);
   const selectedDivisionIds = useGameStore((s) => s.selectedDivisionIds);
@@ -24,16 +26,17 @@ export function BottomDrawer() {
   const commandMoveArmed = useGameStore((s) => s.commandMoveArmed);
 
   const selectDivisions = useGameStore((s) => s.selectDivisions);
+  const toggleDivisionInSelection = useGameStore((s) => s.toggleDivisionInSelection);
   const setCommandMoveArmed = useGameStore((s) => s.setCommandMoveArmed);
   const haltSelectedDivisions = useGameStore((s) => s.haltSelectedDivisions);
-  const buildInState = useGameStore((s) => s.buildInState);
+  const queueConstruction = useGameStore((s) => s.queueConstruction);
   const declareWar = useGameStore((s) => s.declareWar);
   const clearSelection = useGameStore((s) => s.clearSelection);
 
   const world = gameEngine.getWorld();
   const playerCountry = world.countries[world.playerTag];
 
-  // Priority 1: Active Battle Inspector
+  // Priority 1: Active Battle Inspector (with flanking & fort breakdown!)
   if (selectedBattleId && world.battles[selectedBattleId]) {
     const battle = world.battles[selectedBattleId];
     const attCountry = world.countries[battle.attackerTag];
@@ -45,19 +48,29 @@ export function BottomDrawer() {
       <aside className="fixed bottom-2 inset-x-2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-20 pointer-events-auto">
         <div className="hoi-panel rounded-lg p-3">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#2b3745]">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Swords className="w-4 h-4 text-[#e05b5b]" />
               <h3 className="font-bold text-sm text-[#f4ecd8]">
                 {targetState?.name ?? battle.targetStateId} 战役
               </h3>
-              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#232d38] text-[#b8c0c8]">
-                {terrain.label} · 防守 +{Math.round((terrain.defenseMult - 1) * 100)}%
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#232d38] text-[#b8c0c8]">
+                {terrain.label}
               </span>
+              {battle.flankingBonusPct > 0 && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1d3829] text-[#7ae09d] border border-[#3e7d57]">
+                  多向包夹 +{battle.flankingBonusPct}%
+                </span>
+              )}
+              {battle.fortPenaltyPct > 0 && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#382a1a] text-[#f0be6a] border border-[#8a6530]">
+                  要塞 -{battle.fortPenaltyPct}%
+                </span>
+              )}
             </div>
             <button
               type="button"
               onClick={clearSelection}
-              className="p-1 rounded hover:bg-white/10 cursor-pointer"
+              className="p-1 rounded hover:bg-white/10 cursor-pointer shrink-0"
               aria-label="关闭战役面板"
             >
               <X className="w-4 h-4 text-[#9aa3ad]" />
@@ -70,7 +83,7 @@ export function BottomDrawer() {
               <div className="min-w-0">
                 <div className="font-semibold truncate">{attCountry?.name ?? battle.attackerTag}</div>
                 <div className="text-[11px] text-[#9aa3ad] tabular-nums">
-                  进攻 {battle.attackerDivisionIds.length} 师
+                  进攻 {battle.attackerDivisionIds.length} 师 ({battle.originStateIds.length}方向)
                 </div>
               </div>
             </div>
@@ -98,15 +111,15 @@ export function BottomDrawer() {
           </div>
 
           <div className="mt-1.5 flex justify-between text-[11px] text-[#8f98a3] tabular-nums">
-            <span>已激战 {battle.hoursElapsed} 小时</span>
-            <span>双方组织度耗尽即溃退或占领</span>
+            <span>已激战 {battle.hoursElapsed} 小时 · 陆军经验持续增长</span>
+            <span>要塞 {targetState?.fortLevel ?? 0} 级</span>
           </div>
         </div>
       </aside>
     );
   }
 
-  // Priority 2: Selected Player Divisions Command Bar
+  // Priority 2: Selected Player Divisions Command Bar (with interactive stack splitting!)
   if (selectedDivisionIds.length > 0) {
     const selectedDivs = selectedDivisionIds
       .map((id) => world.divisions[id])
@@ -114,6 +127,12 @@ export function BottomDrawer() {
 
     if (selectedDivs.length > 0) {
       const originState = world.states[selectedDivs[0].stateId];
+      const allInSameState = originState
+        ? Object.values(world.divisions).filter(
+            (d) => d.owner === world.playerTag && d.stateId === originState.id,
+          )
+        : selectedDivs;
+
       const avgOrgPct = Math.round(
         (selectedDivs.reduce((s, d) => s + d.org / DIVISION_TEMPLATES[d.archetype].maxOrg, 0) /
           selectedDivs.length) *
@@ -123,7 +142,9 @@ export function BottomDrawer() {
         selectedDivs.reduce((s, d) => s + d.strength, 0) / selectedDivs.length,
       );
       const activeOrder = selectedDivs.find((d) => d.order)?.order ?? null;
-      const destState = activeOrder ? world.states[activeOrder.path[activeOrder.path.length - 1]] : null;
+      const destState = activeOrder
+        ? world.states[activeOrder.path[activeOrder.path.length - 1]]
+        : null;
 
       return (
         <aside className="fixed bottom-2 inset-x-2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-20 pointer-events-auto">
@@ -138,7 +159,7 @@ export function BottomDrawer() {
                   <p className="text-[11px] text-[#98a1ab] truncate">
                     {destState
                       ? `正在前往 ${destState.name}（进度 ${Math.round(activeOrder?.progress ?? 0)}%）`
-                      : '待命驻防 · 战壕工事自动构筑中'}
+                      : '点击下方师团标签可分兵微操'}
                   </p>
                 </div>
               </div>
@@ -173,18 +194,28 @@ export function BottomDrawer() {
               </div>
             </div>
 
-            <div className="mt-2.5 flex flex-wrap gap-1.5 max-h-14 overflow-y-auto hoi-scroll">
-              {selectedDivs.map((div) => (
-                <span
-                  key={div.id}
-                  className="text-[11px] px-2 py-0.5 rounded bg-[#141c24] border border-[#2c3846] text-[#dcd6c8]"
-                >
-                  {div.name} ({DIVISION_TEMPLATES[div.archetype].shortCode})
-                </span>
-              ))}
+            {/* Interactive split-stack chips */}
+            <div className="mt-2 flex flex-wrap gap-1.5 max-h-16 overflow-y-auto hoi-scroll">
+              {allInSameState.map((div) => {
+                const isPicked = selectedDivisionIds.includes(div.id);
+                return (
+                  <button
+                    key={div.id}
+                    type="button"
+                    onClick={() => toggleDivisionInSelection(div.id)}
+                    className={`text-[11px] px-2 py-0.5 rounded border cursor-pointer transition ${
+                      isPicked
+                        ? 'bg-[#28362c] border-[#5ca876] text-[#e8f8ed]'
+                        : 'bg-[#121820] border-[#293440] text-[#848f9b]'
+                    }`}
+                  >
+                    {div.name} ({DIVISION_TEMPLATES[div.archetype].shortCode})
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-2.5 flex items-center gap-2">
               <button
                 id="btn-arm-move"
                 type="button"
@@ -213,7 +244,7 @@ export function BottomDrawer() {
     }
   }
 
-  // Priority 3: State Inspector
+  // Priority 3: State Inspector (with Fort Level & Civilian Construction Queueing!)
   if (selectedStateId && world.states[selectedStateId]) {
     const state = world.states[selectedStateId];
     const controller = world.countries[state.controller];
@@ -224,6 +255,7 @@ export function BottomDrawer() {
 
     const stateDivs = Object.values(world.divisions).filter((d) => d.stateId === state.id);
     const playerDivsHere = stateDivs.filter((d) => d.owner === world.playerTag);
+    const queuedCount = playerCountry.constructionQueue.filter((t) => t.stateId === state.id).length;
 
     return (
       <aside className="fixed bottom-2 inset-x-2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-20 pointer-events-auto">
@@ -232,13 +264,18 @@ export function BottomDrawer() {
             <div className="flex items-center gap-2 min-w-0">
               <FlagBadge tag={state.controller} color={controller?.color} width={30} height={19} />
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <h3 className="font-serif-military font-bold text-sm text-[#f4ecd8] truncate">
                     {state.name}
                   </h3>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#232d38] text-[#c8cfd6]">
                     {terrain.label}
                   </span>
+                  {queuedCount > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2a3322] text-[#a7e09b] border border-[#4e7a48]">
+                      施工中 {queuedCount}
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-[#98a1ab] truncate">
                   控制：{controller?.name ?? state.controller}
@@ -257,22 +294,25 @@ export function BottomDrawer() {
             </button>
           </div>
 
-          {/* Key State Metrics */}
-          <div className="mt-2 grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
+          <div className="mt-2 grid grid-cols-5 gap-1 text-center text-[11px] tabular-nums">
             <div className="bg-[#11171e] border border-[#26313d] rounded py-1">
-              <div className="text-[10px] text-[#87919c]">民用工厂</div>
+              <div className="text-[9px] text-[#87919c]">民厂</div>
               <div className="font-bold text-[#ece5d5]">{state.civFactories}</div>
             </div>
             <div className="bg-[#11171e] border border-[#26313d] rounded py-1">
-              <div className="text-[10px] text-[#87919c]">军用工厂</div>
+              <div className="text-[9px] text-[#87919c]">军厂</div>
               <div className="font-bold text-[#e6c473]">{state.milFactories}</div>
             </div>
             <div className="bg-[#11171e] border border-[#26313d] rounded py-1">
-              <div className="text-[10px] text-[#87919c]">基建</div>
+              <div className="text-[9px] text-[#87919c]">基建</div>
               <div className="font-bold text-[#9ac2e6]">{state.infrastructure}/10</div>
             </div>
             <div className="bg-[#11171e] border border-[#26313d] rounded py-1">
-              <div className="text-[10px] text-[#87919c] flex items-center justify-center gap-0.5">
+              <div className="text-[9px] text-[#87919c]">要塞</div>
+              <div className="font-bold text-[#e8be6b]">{state.fortLevel}/5</div>
+            </div>
+            <div className="bg-[#11171e] border border-[#26313d] rounded py-1">
+              <div className="text-[9px] text-[#87919c] flex items-center justify-center gap-0.5">
                 <Truck className="w-2.5 h-2.5" />
                 补给
               </div>
@@ -290,17 +330,16 @@ export function BottomDrawer() {
             </div>
           </div>
 
-          {/* Actions Row */}
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {playerDivsHere.length > 0 && (
               <button
                 id="btn-select-state-divisions"
                 type="button"
                 onClick={() => selectDivisions(playerDivsHere.map((d) => d.id), true)}
-                className="hoi-btn-brass py-1.5 px-3 rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="hoi-btn-brass py-1.5 px-2.5 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Navigation className="w-3.5 h-3.5" />
-                <span>指挥驻军 ({playerDivsHere.length} 师)</span>
+                <span>指挥驻军 ({playerDivsHere.length})</span>
               </button>
             )}
 
@@ -309,31 +348,39 @@ export function BottomDrawer() {
                 <button
                   id="btn-build-civ"
                   type="button"
-                  disabled={playerCountry.politicalPower < 55}
-                  onClick={() => buildInState(state.id, 'civ')}
-                  className="hoi-btn py-1.5 px-2.5 rounded text-xs flex items-center gap-1 cursor-pointer"
+                  onClick={() => queueConstruction(state.id, 'civ')}
+                  className="hoi-btn py-1.5 px-2 rounded text-[11px] flex items-center gap-1 cursor-pointer"
                 >
-                  <Building2 className="w-3.5 h-3.5 text-[#9ac2e6]" />
-                  <span>+民厂 55PP</span>
+                  <Building2 className="w-3 h-3 text-[#9ac2e6]" />
+                  <span>建民厂</span>
                 </button>
                 <button
                   id="btn-build-mil"
                   type="button"
-                  disabled={playerCountry.politicalPower < 55}
-                  onClick={() => buildInState(state.id, 'mil')}
-                  className="hoi-btn py-1.5 px-2.5 rounded text-xs flex items-center gap-1 cursor-pointer"
+                  onClick={() => queueConstruction(state.id, 'mil')}
+                  className="hoi-btn py-1.5 px-2 rounded text-[11px] flex items-center gap-1 cursor-pointer"
                 >
-                  <Factory className="w-3.5 h-3.5 text-[#e6c473]" />
-                  <span>+军厂 55PP</span>
+                  <Factory className="w-3 h-3 text-[#e6c473]" />
+                  <span>建军厂</span>
+                </button>
+                <button
+                  id="btn-build-fort"
+                  type="button"
+                  disabled={state.fortLevel >= 5}
+                  onClick={() => queueConstruction(state.id, 'fort')}
+                  className="hoi-btn py-1.5 px-2 rounded text-[11px] flex items-center gap-1 cursor-pointer"
+                >
+                  <Castle className="w-3 h-3 text-[#e8be6b]" />
+                  <span>修要塞</span>
                 </button>
                 <button
                   id="btn-build-infra"
                   type="button"
-                  disabled={playerCountry.politicalPower < 35 || state.infrastructure >= 10}
-                  onClick={() => buildInState(state.id, 'infra')}
-                  className="hoi-btn py-1.5 px-2.5 rounded text-xs cursor-pointer"
+                  disabled={state.infrastructure >= 10}
+                  onClick={() => queueConstruction(state.id, 'infra')}
+                  className="hoi-btn py-1.5 px-2 rounded text-[11px] cursor-pointer"
                 >
-                  +基建 35PP
+                  修基建
                 </button>
               </>
             ) : (

@@ -1,22 +1,38 @@
 import { runDailyAiDecisions } from './ai';
+import {
+  computeFrontlineStates,
+  stepBattlePlansForCountry,
+  syncAllBattlePlans,
+} from './battlePlan';
 import { pushLog, recomputeStateSupply, stepHourlyMovementAndCombat } from './combat';
+import { evaluateDailyEvents, resolvePendingEventChoice } from './events';
 import { getFocusById } from './focuses';
 import { findShortestStatePath } from './pathfinding';
-import { deserializeGameState, serializeGameState } from './serialization';
+import { SAVE_SCHEMA_VERSION, deserializeGameState, serializeGameState } from './serialization';
 import {
+  CONSCRIPTION_LAWS,
+  CONSTRUCTION_CATALOG,
   DIVISION_TEMPLATES,
   DirtyFlags,
+  ECONOMY_LAWS,
   EQUIPMENT_CATALOG,
+  FACTIONS_META,
+  SUPPORT_COMPANIES,
 } from './types';
 import type {
+  BattlePlanMode,
+  ConscriptionLawId,
+  ConstructionKind,
   CountryState,
   Division,
   DivisionArchetype,
+  EconomyLawId,
   EquipmentType,
   GameSpeed,
   GameWorldState,
   ScenarioMapData,
   StateRuntime,
+  SupportCompanyId,
 } from './types';
 
 export type EngineDirtyListener = (dirtyMask: number) => void;
@@ -50,6 +66,7 @@ function daysInMonth(year: number, month: number): number {
 export interface CountrySummary {
   tag: string;
   civFactories: number;
+  availableCiv: number;
   milFactories: number;
   assignedMil: number;
   freeMil: number;
@@ -62,9 +79,11 @@ export interface CountrySummary {
  * Pure TypeScript Grand Strategy Simulation Engine.
  *
  * Layered Clock Architecture:
- *  - Every in-game HOUR: marching progression, land combat resolution, org recovery.
- *  - Every in-game DAY at 00:00: factory production, equipment reinforcement,
- *    national focus progression, division training, and AI strategic decisions.
+ *  - Every in-game HOUR: marching progression, multi-direction flanking land combat,
+ *    fort defense, org recovery, entrenchment, and hourly Army XP gains.
+ *  - Every in-game DAY at 00:00: civilian factory construction queue, military factory
+ *    equipment production, reinforcement, national focus progression, division training,
+ *    battle plan execution, historical event checks, and AI strategic decisions.
  *
  * Zero React or DOM dependencies.
  */
@@ -97,6 +116,7 @@ export class GameEngine {
         infrastructure: s.infrastructure,
         civFactories: s.civFactories,
         milFactories: s.milFactories,
+        fortLevel: s.fortLevel ?? 0,
         manpower: s.manpower,
         victoryPoints: s.victoryPoints,
         isCoastal: s.isCoastal,
@@ -116,6 +136,13 @@ export class GameEngine {
       const tankMil = Math.round(totalMil * 0.2);
       const supMil = Math.max(0, totalMil - infMil - artMil - tankMil);
 
+      const defaultEconomy: EconomyLawId =
+        tag === 'GER' || tag === 'SOV' ? 'early_mob' : 'civilian';
+      const defaultConscription: ConscriptionLawId =
+        tag === 'GER' || tag === 'SOV' || tag === 'FRA' || tag === 'ITA' || tag === 'POL'
+          ? 'limited'
+          : 'volunteer';
+
       countries[tag] = {
         tag: c.tag,
         name: c.name,
@@ -125,19 +152,29 @@ export class GameEngine {
         capitalStateId: c.capitalStateId,
         playable: c.playable,
         capitulated: false,
+        faction: c.faction ?? null,
+        conscriptionLaw: defaultConscription,
+        economyLaw: defaultEconomy,
         politicalPower: c.startingPoliticalPower,
         manpower: c.startingManpower,
+        armyXp: tag === 'GER' || tag === 'SOV' || tag === 'FRA' ? 15 : 10,
         stability: c.stability,
         warSupport: c.warSupport,
         armyAttackBonus: 0,
         armyDefenseBonus: 0,
+        templateUpgrades: {
+          infantry: [],
+          armor: [],
+          motorized: [],
+          mountain: [],
+        },
         completedFocuses: [],
         activeFocus: null,
         stockpile: {
-          infantry_eq: 420,
-          artillery: 80,
-          medium_tank: tag === 'GER' || tag === 'SOV' || tag === 'FRA' || tag === 'ENG' ? 95 : 25,
-          support_eq: 90,
+          infantry_eq: 450,
+          artillery: 90,
+          medium_tank: tag === 'GER' || tag === 'SOV' || tag === 'FRA' || tag === 'ENG' ? 100 : 25,
+          support_eq: 100,
         },
         productionLines: [
           { equipment: 'infantry_eq', assignedMil: infMil, efficiency: 0.72 },
@@ -145,7 +182,9 @@ export class GameEngine {
           { equipment: 'medium_tank', assignedMil: tankMil, efficiency: 0.6 },
           { equipment: 'support_eq', assignedMil: supMil, efficiency: 0.68 },
         ],
+        constructionQueue: [],
         trainingQueue: [],
+        battlePlans: [],
         atWarWith: [],
         warGoalsAgainst: [],
       };
@@ -156,7 +195,8 @@ export class GameEngine {
     const divOrdinalByCountry: Record<string, number> = {};
 
     for (const s of scenario.states) {
-      const unitList = s.initialDivisions.length > 0 ? s.initialDivisions : ['infantry' as DivisionArchetype];
+      const unitList =
+        s.initialDivisions.length > 0 ? s.initialDivisions : ['infantry' as DivisionArchetype];
       for (const arch of unitList) {
         const tmpl = DIVISION_TEMPLATES[arch] ?? DIVISION_TEMPLATES.infantry;
         divOrdinalByCountry[s.controller] = (divOrdinalByCountry[s.controller] ?? 0) + 1;
@@ -178,11 +218,18 @@ export class GameEngine {
     }
 
     const world: GameWorldState = {
-      schemaVersion: 1,
+      schemaVersion: SAVE_SCHEMA_VERSION,
       scenario: scenario.scenario,
       worldWidth: scenario.worldWidth,
       worldHeight: scenario.worldHeight,
       straitLinks: scenario.straitLinks ? scenario.straitLinks.map(([a, b]) => [a, b]) : [],
+      borders: scenario.borders
+        ? scenario.borders.map((b) => ({
+            a: b.a,
+            b: b.b,
+            segments: b.segments.map((seg) => seg.map((pt) => [pt[0], pt[1]] as [number, number])),
+          }))
+        : [],
       playerTag: resolvedPlayer,
       worldTension: 8,
       clock: {
@@ -198,6 +245,8 @@ export class GameEngine {
       states,
       divisions,
       battles: {},
+      pendingEvent: null,
+      triggeredEventIds: [],
       logs: [],
       nextIdCounter: nextId + 10,
     };
@@ -206,7 +255,7 @@ export class GameEngine {
     pushLog(
       world,
       'system',
-      `1936 年欧洲剧本已就绪：你正统帅 ${countries[resolvedPlayer]?.name ?? resolvedPlayer}。点击部队并轻触相邻州下达行军或进攻指令。`,
+      `1936 年欧洲剧本已就绪：你正统帅 ${countries[resolvedPlayer]?.name ?? resolvedPlayer}。可点选兵牌单兵微操，或在开战后一键布置前线作战计划。`,
     );
 
     return world;
@@ -238,6 +287,8 @@ export class GameEngine {
 
   public setPaused(paused: boolean): void {
     if (this.world.clock.paused === paused) return;
+    // Block unpausing while an event decision modal awaits player input
+    if (!paused && this.world.pendingEvent) return;
     this.world.clock.paused = paused;
     if (paused) {
       this.accumulatorMs = 0;
@@ -255,12 +306,8 @@ export class GameEngine {
     this.emitDirty(DirtyFlags.CLOCK);
   }
 
-  /**
-   * Frame-independent simulation pump called by the animation loop.
-   * Caps delta to avoid spiral-of-death after backgrounding a mobile browser tab.
-   */
   public advanceRealTime(deltaMs: number): number {
-    if (this.world.clock.paused || deltaMs <= 0) {
+    if (this.world.clock.paused || this.world.pendingEvent || deltaMs <= 0) {
       return DirtyFlags.NONE;
     }
     const clampedDt = Math.min(250, deltaMs);
@@ -271,7 +318,7 @@ export class GameEngine {
     let steps = 0;
     const maxStepsPerFrame = 4;
 
-    while (this.accumulatorMs >= stepMs && steps < maxStepsPerFrame) {
+    while (this.accumulatorMs >= stepMs && steps < maxStepsPerFrame && !this.world.pendingEvent) {
       this.accumulatorMs -= stepMs;
       totalDirty |= this.stepOneHourInternal();
       steps += 1;
@@ -283,9 +330,6 @@ export class GameEngine {
     return totalDirty;
   }
 
-  /**
-   * Deterministic manual step (useful for unit tests and step-debugging).
-   */
   public stepHours(hours: number): number {
     let totalDirty: number = DirtyFlags.NONE;
     for (let i = 0; i < hours; i++) {
@@ -320,11 +364,11 @@ export class GameEngine {
       }
     }
 
-    // Hourly layer: movement, land combat, organization recovery
+    // Hourly layer: movement, multi-direction flanking combat, org recovery & Army XP
     const hourlyRes = stepHourlyMovementAndCombat(this.world);
     dirty |= hourlyRes.dirty;
 
-    // Daily 00:00 layer: factories, focus progress, training, reinforcement, AI
+    // Daily 00:00 layer: construction queue, factories, focuses, training, battle plans, events & AI
     if (isNewDay) {
       dirty |= this.stepDailySettlementInternal();
     }
@@ -335,27 +379,60 @@ export class GameEngine {
   private stepDailySettlementInternal(): number {
     let dirty: number = DirtyFlags.COUNTRY | DirtyFlags.PRODUCTION;
 
-    // 1. Per-country daily economy, equipment production, reinforcement, focus, training
     for (const country of Object.values(this.world.countries)) {
       if (country.capitulated) continue;
+
+      const econLaw = ECONOMY_LAWS[country.economyLaw] ?? ECONOMY_LAWS.civilian;
+      const consLaw = CONSCRIPTION_LAWS[country.conscriptionLaw] ?? CONSCRIPTION_LAWS.limited;
 
       // Political power gain (+2/day idle, +1/day when executing a focus)
       const ppGain = country.activeFocus ? 1.0 : 2.0;
       country.politicalPower = Math.min(2000, Math.round((country.politicalPower + ppGain) * 10) / 10);
 
-      // Daily manpower trickle from controlled states
+      // Daily staff Army XP trickle
+      country.armyXp = Math.min(500, Math.round((country.armyXp + 0.15) * 100) / 100);
+
+      // Aggregate controlled states
       let statePop = 0;
+      let totalCiv = 0;
       let totalMil = 0;
       for (const st of Object.values(this.world.states)) {
         if (st.controller === country.tag) {
           statePop += st.manpower;
+          totalCiv += st.civFactories;
           totalMil += st.milFactories;
         }
       }
-      country.manpower += Math.round(statePop * 0.00004);
 
-      // Clamp assigned factories if country lost states
-      let assigned = country.productionLines.reduce((s, l) => s + l.assignedMil, 0);
+      // Daily manpower mobilization scaled by conscription law
+      country.manpower += Math.round(statePop * consLaw.recruitableFactor * 0.0018);
+
+      // Civilian Factory Construction Queue progression
+      const usableCiv = Math.max(1, Math.floor(totalCiv * (1 - econLaw.consumerGoodsRatio)));
+      let remainingBuildPower = usableCiv * 1.15 * econLaw.constructionSpeedMult;
+      let queueIdx = 0;
+      while (remainingBuildPower > 0.01 && queueIdx < country.constructionQueue.length) {
+        const task = country.constructionQueue[queueIdx];
+        const targetState = this.world.states[task.stateId];
+        if (!targetState || targetState.controller !== country.tag) {
+          country.constructionQueue.splice(queueIdx, 1);
+          continue;
+        }
+        // Max 15 CIV equivalents per single project slot
+        const alloc = Math.min(remainingBuildPower, 15 * 1.15 * econLaw.constructionSpeedMult);
+        task.progress += alloc;
+        remainingBuildPower -= alloc;
+        if (task.progress >= task.totalCost) {
+          country.constructionQueue.splice(queueIdx, 1);
+          this.finishConstructionTaskInternal(country, targetState, task.kind);
+          dirty |= DirtyFlags.MAP | DirtyFlags.LOGS;
+        } else {
+          queueIdx += 1;
+        }
+      }
+
+      // Clamp military factories if country lost territory
+      const assigned = country.productionLines.reduce((s, l) => s + l.assignedMil, 0);
       if (assigned > totalMil) {
         let overflow = assigned - totalMil;
         for (let i = country.productionLines.length - 1; i >= 0 && overflow > 0; i--) {
@@ -365,16 +442,17 @@ export class GameEngine {
         }
       }
 
-      // Equipment factory output & efficiency ramp
+      // Military equipment output scaled by economy law
       for (const line of country.productionLines) {
         if (line.assignedMil <= 0) continue;
         line.efficiency = Math.min(1.0, line.efficiency + 0.004);
         const baseOut = EQUIPMENT_CATALOG[line.equipment].dailyOutputPerMil;
-        const produced = line.assignedMil * baseOut * line.efficiency;
-        country.stockpile[line.equipment] = Math.round((country.stockpile[line.equipment] + produced) * 10) / 10;
+        const produced = line.assignedMil * baseOut * line.efficiency * econLaw.milOutputMult;
+        country.stockpile[line.equipment] =
+          Math.round((country.stockpile[line.equipment] + produced) * 10) / 10;
       }
 
-      // Reinforce damaged divisions from stockpile + manpower
+      // Reinforce damaged divisions
       for (const div of Object.values(this.world.divisions)) {
         if (div.owner !== country.tag || div.strength >= 100) continue;
         const needPct = Math.min(6, 100 - div.strength);
@@ -391,7 +469,7 @@ export class GameEngine {
       // Training queue countdown
       for (let i = country.trainingQueue.length - 1; i >= 0; i--) {
         const task = country.trainingQueue[i];
-        task.daysRemaining -= 1;
+        task.daysRemaining -= consLaw.trainingSpeedMult;
         if (task.daysRemaining <= 0) {
           country.trainingQueue.splice(i, 1);
           const deployState = this.resolveDeployState(country, task.deployStateId);
@@ -425,7 +503,13 @@ export class GameEngine {
       }
     }
 
-    // 2. Daily AI strategic & tactical decisions
+    // Sync & execute player Battle Plans
+    syncAllBattlePlans(this.world);
+    dirty |= stepBattlePlansForCountry(this.world, this.world.playerTag, (divIds, targetId) =>
+      this.orderMoveDivisionsInternal(divIds, targetId),
+    );
+
+    // Daily AI strategic & tactical decisions
     dirty |= runDailyAiDecisions(this.world, {
       startFocus: (tag, focusId) => this.startFocusInternal(tag, focusId),
       queueTraining: (tag, arch, deployId) => this.queueDivisionTrainingInternal(tag, arch, deployId),
@@ -433,11 +517,36 @@ export class GameEngine {
       orderMove: (divIds, targetId) => this.orderMoveDivisionsInternal(divIds, targetId),
     });
 
-    // 3. Recompute supply daily
+    // Historical / strategic events for player
+    dirty |= evaluateDailyEvents(this.world);
+
     recomputeStateSupply(this.world);
     dirty |= DirtyFlags.MAP;
 
     return dirty;
+  }
+
+  private finishConstructionTaskInternal(
+    country: CountryState,
+    state: StateRuntime,
+    kind: ConstructionKind,
+  ): void {
+    if (kind === 'civ') {
+      state.civFactories += 1;
+    } else if (kind === 'mil') {
+      state.milFactories += 1;
+    } else if (kind === 'infra') {
+      state.infrastructure = Math.min(10, state.infrastructure + 1);
+    } else if (kind === 'fort') {
+      state.fortLevel = Math.min(5, state.fortLevel + 1);
+    }
+    if (country.tag === this.world.playerTag) {
+      pushLog(
+        this.world,
+        'production',
+        `竣工：${state.name} 的 ${CONSTRUCTION_CATALOG[kind].name} 建设完成！`,
+      );
+    }
   }
 
   private resolveDeployState(country: CountryState, preferredId: string): StateRuntime | null {
@@ -473,6 +582,33 @@ export class GameEngine {
     return div;
   }
 
+  private annexCountryInternal(winnerTag: string, victimTag: string): void {
+    const winner = this.world.countries[winnerTag];
+    const victim = this.world.countries[victimTag];
+    if (!winner || !victim || victim.capitulated || victimTag === this.world.playerTag) return;
+
+    victim.capitulated = true;
+    victim.atWarWith = [];
+    victim.battlePlans = [];
+    for (const st of Object.values(this.world.states)) {
+      if (st.owner === victimTag || st.controller === victimTag) {
+        st.owner = winnerTag;
+        st.controller = winnerTag;
+        if (!st.cores.includes(winnerTag)) st.cores.push(winnerTag);
+      }
+    }
+    for (const div of Object.values(this.world.divisions)) {
+      if (div.owner === victimTag) {
+        div.owner = winnerTag;
+        div.order = null;
+      }
+    }
+    for (const c of Object.values(this.world.countries)) {
+      c.atWarWith = c.atWarWith.filter((t) => t !== victimTag);
+    }
+    pushLog(this.world, 'war', `${winner.name} 正式吞并了 ${victim.name}！`);
+  }
+
   private applyFocusEffectsInternal(country: CountryState, focusId: string): number {
     const def = getFocusById(country.tag, focusId);
     if (!def) return DirtyFlags.NONE;
@@ -482,11 +618,20 @@ export class GameEngine {
 
     if (eff.politicalPower) country.politicalPower += eff.politicalPower;
     if (eff.manpower) country.manpower += eff.manpower;
+    if (eff.armyXp) country.armyXp = Math.min(500, country.armyXp + eff.armyXp);
     if (eff.worldTension) {
       this.world.worldTension = Math.min(100, Math.max(0, this.world.worldTension + eff.worldTension));
     }
     if (eff.armyAttackBonus) country.armyAttackBonus += eff.armyAttackBonus;
     if (eff.armyDefenseBonus) country.armyDefenseBonus += eff.armyDefenseBonus;
+
+    if (eff.addFortStateId && eff.addFortLevels && this.world.states[eff.addFortStateId]) {
+      const fst = this.world.states[eff.addFortStateId];
+      if (fst.controller === country.tag) {
+        fst.fortLevel = Math.min(5, fst.fortLevel + eff.addFortLevels);
+        dirty |= DirtyFlags.MAP;
+      }
+    }
 
     const capital = this.resolveDeployState(country, country.capitalStateId);
     if (capital) {
@@ -509,25 +654,20 @@ export class GameEngine {
     }
 
     if (eff.annexStateOwner) {
-      const victimTag = eff.annexStateOwner;
-      const victim = this.world.countries[victimTag];
-      if (victim && !victim.capitulated && victimTag !== this.world.playerTag) {
-        victim.capitulated = true;
-        for (const st of Object.values(this.world.states)) {
-          if (st.owner === victimTag || st.controller === victimTag) {
-            st.owner = country.tag;
-            st.controller = country.tag;
-            if (!st.cores.includes(country.tag)) st.cores.push(country.tag);
-          }
-        }
-        for (const div of Object.values(this.world.divisions)) {
-          if (div.owner === victimTag) {
-            div.owner = country.tag;
-            div.order = null;
-          }
-        }
-        pushLog(this.world, 'war', `${country.name} 通过国策「${def.name}」和平并入了 ${victim.name}！`);
-        dirty |= DirtyFlags.MAP | DirtyFlags.UNITS | DirtyFlags.DIPLOMACY;
+      this.annexCountryInternal(country.tag, eff.annexStateOwner);
+      dirty |= DirtyFlags.MAP | DirtyFlags.UNITS | DirtyFlags.DIPLOMACY;
+    }
+
+    if (eff.inviteFactionTag && country.faction) {
+      const target = this.world.countries[eff.inviteFactionTag];
+      if (target && !target.capitulated && !target.faction) {
+        target.faction = country.faction;
+        pushLog(
+          this.world,
+          'war',
+          `${target.name} 响应「${def.name}」正式加入 ${FACTIONS_META[country.faction].name}！`,
+        );
+        dirty |= DirtyFlags.DIPLOMACY;
       }
     }
 
@@ -550,7 +690,7 @@ export class GameEngine {
   }
 
   // -------------------------------------------------------------------------
-  // Command API (Public methods emit dirty flags immediately)
+  // Public Command API
   // -------------------------------------------------------------------------
 
   private orderMoveDivisionsInternal(divisionIds: string[], targetStateId: string): boolean {
@@ -565,14 +705,12 @@ export class GameEngine {
       const path = findShortestStatePath(this.world, div.owner, div.stateId, targetStateId);
       if (!path || path.length === 0) continue;
 
-      // If currently fighting as an attacker in another battle, detach from that battle
       if (div.inBattleId) {
         const battle = this.world.battles[div.inBattleId];
         if (battle && battle.attackerDivisionIds.includes(div.id)) {
           battle.attackerDivisionIds = battle.attackerDivisionIds.filter((d) => d !== div.id);
           div.inBattleId = null;
         } else {
-          // Defenders pinned in combat cannot casually march away without routing
           continue;
         }
       }
@@ -612,6 +750,75 @@ export class GameEngine {
     if (changed) {
       this.emitDirty(DirtyFlags.UNITS | DirtyFlags.COMBAT);
     }
+  }
+
+  public createOrUpdateBattlePlan(
+    tag: string,
+    enemyTag: string,
+    divisionIds: string[],
+    mode: BattlePlanMode = 'defend',
+  ): boolean {
+    const country = this.world.countries[tag];
+    const enemy = this.world.countries[enemyTag];
+    if (!country || !enemy || enemy.capitulated) return false;
+
+    const frontline = computeFrontlineStates(this.world, tag, enemyTag);
+    if (frontline.length === 0) return false;
+
+    const validDivIds = divisionIds.filter((id) => this.world.divisions[id]?.owner === tag);
+    if (validDivIds.length === 0) return false;
+
+    // Remove these divisions from any previous battle plan
+    for (const plan of country.battlePlans) {
+      plan.assignedDivisionIds = plan.assignedDivisionIds.filter((id) => !validDivIds.includes(id));
+    }
+
+    const existing = country.battlePlans.find((p) => p.enemyTag === enemyTag);
+    if (existing) {
+      existing.assignedDivisionIds = Array.from(
+        new Set([...existing.assignedDivisionIds, ...validDivIds]),
+      );
+      existing.frontlineStateIds = frontline;
+      existing.mode = mode;
+    } else {
+      this.world.nextIdCounter += 1;
+      country.battlePlans.push({
+        id: `plan_${this.world.nextIdCounter}`,
+        enemyTag,
+        mode,
+        assignedDivisionIds: validDivIds,
+        frontlineStateIds: frontline,
+      });
+    }
+
+    // Immediately issue frontline fill / attack orders so player gets instant visual arrows!
+    stepBattlePlansForCountry(this.world, tag, (dIds, targetId) =>
+      this.orderMoveDivisionsInternal(dIds, targetId),
+    );
+    this.emitDirty(DirtyFlags.UNITS | DirtyFlags.COUNTRY | DirtyFlags.MAP);
+    return true;
+  }
+
+  public setBattlePlanMode(tag: string, enemyTag: string, mode: BattlePlanMode): boolean {
+    const country = this.world.countries[tag];
+    if (!country) return false;
+    const plan = country.battlePlans.find((p) => p.enemyTag === enemyTag);
+    if (!plan) return false;
+    plan.mode = mode;
+    if (mode === 'execute') {
+      stepBattlePlansForCountry(this.world, tag, (dIds, targetId) =>
+        this.orderMoveDivisionsInternal(dIds, targetId),
+      );
+    }
+    this.emitDirty(DirtyFlags.UNITS | DirtyFlags.COUNTRY | DirtyFlags.MAP);
+    return true;
+  }
+
+  public deleteBattlePlan(tag: string, enemyTag: string): void {
+    const country = this.world.countries[tag];
+    if (!country) return;
+    country.battlePlans = country.battlePlans.filter((p) => p.enemyTag !== enemyTag);
+    this.emitDirty(DirtyFlags.COUNTRY | DirtyFlags.MAP);
   }
 
   private startFocusInternal(tag: string, focusId: string): boolean {
@@ -662,6 +869,153 @@ export class GameEngine {
     return true;
   }
 
+  public queueConstruction(tag: string, stateId: string, kind: ConstructionKind): boolean {
+    const country = this.world.countries[tag];
+    const state = this.world.states[stateId];
+    if (!country || !state || state.controller !== tag) return false;
+
+    const meta = CONSTRUCTION_CATALOG[kind];
+    const pendingSame = country.constructionQueue.filter(
+      (t) => t.stateId === stateId && t.kind === kind,
+    ).length;
+
+    if (kind === 'infra' && state.infrastructure + pendingSame >= (meta.maxLevel ?? 10)) {
+      return false;
+    }
+    if (kind === 'fort' && state.fortLevel + pendingSame >= (meta.maxLevel ?? 5)) {
+      return false;
+    }
+
+    this.world.nextIdCounter += 1;
+    country.constructionQueue.push({
+      id: `build_${this.world.nextIdCounter}`,
+      stateId,
+      kind,
+      progress: 0,
+      totalCost: meta.cost,
+    });
+    this.emitDirty(DirtyFlags.PRODUCTION | DirtyFlags.MAP);
+    return true;
+  }
+
+  public cancelConstruction(tag: string, taskId: string): boolean {
+    const country = this.world.countries[tag];
+    if (!country) return false;
+    const before = country.constructionQueue.length;
+    country.constructionQueue = country.constructionQueue.filter((t) => t.id !== taskId);
+    if (country.constructionQueue.length !== before) {
+      this.emitDirty(DirtyFlags.PRODUCTION);
+      return true;
+    }
+    return false;
+  }
+
+  public setConscriptionLaw(tag: string, lawId: ConscriptionLawId): boolean {
+    const country = this.world.countries[tag];
+    const def = CONSCRIPTION_LAWS[lawId];
+    if (!country || !def || country.conscriptionLaw === lawId) return false;
+    if (country.politicalPower < def.costPp) return false;
+
+    const prevDef = CONSCRIPTION_LAWS[country.conscriptionLaw];
+    country.politicalPower = Math.round((country.politicalPower - def.costPp) * 10) / 10;
+    country.conscriptionLaw = lawId;
+
+    // Immediate reserve manpower bump when escalating conscription
+    if (def.recruitableFactor > prevDef.recruitableFactor) {
+      let totalPop = 0;
+      for (const st of Object.values(this.world.states)) {
+        if (st.controller === tag) totalPop += st.manpower;
+      }
+      const deltaFactor = def.recruitableFactor - prevDef.recruitableFactor;
+      country.manpower += Math.round(totalPop * deltaFactor * 0.45);
+    }
+
+    if (tag === this.world.playerTag) {
+      pushLog(this.world, 'system', `已颁布新征兵法案：「${def.name}」（-${def.costPp} PP）。`);
+    }
+    this.emitDirty(DirtyFlags.COUNTRY | DirtyFlags.LOGS);
+    return true;
+  }
+
+  public setEconomyLaw(tag: string, lawId: EconomyLawId): boolean {
+    const country = this.world.countries[tag];
+    const def = ECONOMY_LAWS[lawId];
+    if (!country || !def || country.economyLaw === lawId) return false;
+    if (country.politicalPower < def.costPp) return false;
+    const atWar = country.atWarWith.length > 0;
+    if (!atWar && this.world.worldTension < def.minTension) return false;
+
+    country.politicalPower = Math.round((country.politicalPower - def.costPp) * 10) / 10;
+    country.economyLaw = lawId;
+    if (tag === this.world.playerTag) {
+      pushLog(this.world, 'production', `已切换经济法案：「${def.name}」（-${def.costPp} PP）。`);
+    }
+    this.emitDirty(DirtyFlags.COUNTRY | DirtyFlags.PRODUCTION | DirtyFlags.LOGS);
+    return true;
+  }
+
+  public addTemplateSupport(
+    tag: string,
+    archetype: DivisionArchetype,
+    companyId: SupportCompanyId,
+  ): boolean {
+    const country = this.world.countries[tag];
+    const comp = SUPPORT_COMPANIES[companyId];
+    if (!country || !comp) return false;
+    const list = country.templateUpgrades[archetype];
+    if (list.includes(companyId)) return false;
+    if (country.armyXp < comp.xpCost) return false;
+
+    country.armyXp = Math.round((country.armyXp - comp.xpCost) * 100) / 100;
+    list.push(companyId);
+    if (tag === this.world.playerTag) {
+      pushLog(
+        this.world,
+        'production',
+        `${DIVISION_TEMPLATES[archetype].name} 编制已加装「${comp.name}」（-${comp.xpCost} 陆军经验）。`,
+      );
+    }
+    this.emitDirty(DirtyFlags.COUNTRY | DirtyFlags.PRODUCTION | DirtyFlags.UNITS | DirtyFlags.LOGS);
+    return true;
+  }
+
+  public inviteToFaction(leaderTag: string, targetTag: string): boolean {
+    const leader = this.world.countries[leaderTag];
+    const target = this.world.countries[targetTag];
+    if (!leader || !target || !leader.faction || target.faction || target.capitulated) return false;
+    if (leader.atWarWith.includes(targetTag)) return false;
+    if (leader.politicalPower < 50) return false;
+
+    // Ideological affinity check (same ideology or neutrality accepts)
+    const compatible =
+      leader.ideology === target.ideology ||
+      target.ideology === 'neutrality' ||
+      (leader.faction === 'allies' && target.ideology === 'democratic');
+    if (!compatible) return false;
+
+    leader.politicalPower = Math.round((leader.politicalPower - 50) * 10) / 10;
+    target.faction = leader.faction;
+
+    // Sync ongoing wars with new ally
+    for (const enemyTag of leader.atWarWith) {
+      if (!target.atWarWith.includes(enemyTag)) {
+        target.atWarWith.push(enemyTag);
+        const enemy = this.world.countries[enemyTag];
+        if (enemy && !enemy.atWarWith.includes(targetTag)) {
+          enemy.atWarWith.push(targetTag);
+        }
+      }
+    }
+
+    pushLog(
+      this.world,
+      'war',
+      `${target.name} 接受邀请加入了 ${FACTIONS_META[leader.faction].name}！`,
+    );
+    this.emitDirty(DirtyFlags.DIPLOMACY | DirtyFlags.COUNTRY | DirtyFlags.LOGS);
+    return true;
+  }
+
   private queueDivisionTrainingInternal(
     tag: string,
     archetype: DivisionArchetype,
@@ -685,7 +1039,10 @@ export class GameEngine {
     country.manpower -= tmpl.manpowerCost;
     for (const [eqKey, needed] of Object.entries(tmpl.equipmentCost)) {
       const eq = eqKey as EquipmentType;
-      country.stockpile[eq] = Math.max(0, Math.round((country.stockpile[eq] - (needed ?? 0)) * 10) / 10);
+      country.stockpile[eq] = Math.max(
+        0,
+        Math.round((country.stockpile[eq] - (needed ?? 0)) * 10) / 10,
+      );
     }
 
     this.world.nextIdCounter += 1;
@@ -711,49 +1068,67 @@ export class GameEngine {
     return ok;
   }
 
-  public buildInState(
-    tag: string,
-    stateId: string,
-    kind: 'civ' | 'mil' | 'infra',
-  ): boolean {
-    const country = this.world.countries[tag];
-    const state = this.world.states[stateId];
-    if (!country || !state || state.controller !== tag) return false;
+  /**
+   * Backward-compatible shortcut: queues construction in the state's civilian queue.
+   */
+  public buildInState(tag: string, stateId: string, kind: ConstructionKind): boolean {
+    return this.queueConstruction(tag, stateId, kind);
+  }
 
-    const costPp = kind === 'infra' ? 35 : 55;
-    if (country.politicalPower < costPp) return false;
-    if (kind === 'infra' && state.infrastructure >= 10) return false;
-
-    country.politicalPower = Math.round((country.politicalPower - costPp) * 10) / 10;
-    if (kind === 'civ') {
-      state.civFactories += 1;
-    } else if (kind === 'mil') {
-      state.milFactories += 1;
-    } else {
-      state.infrastructure += 1;
-      recomputeStateSupply(this.world);
+  private linkWarPair(tagA: string, tagB: string): boolean {
+    if (tagA === tagB) return false;
+    const a = this.world.countries[tagA];
+    const b = this.world.countries[tagB];
+    if (!a || !b || a.capitulated || b.capitulated) return false;
+    if (a.faction && a.faction === b.faction) return false;
+    if (a.atWarWith.includes(tagB)) return false;
+    a.atWarWith.push(tagB);
+    if (!b.atWarWith.includes(tagA)) {
+      b.atWarWith.push(tagA);
     }
-
-    const label = kind === 'civ' ? '民用工厂' : kind === 'mil' ? '军用工厂' : '基础设施';
-    pushLog(this.world, 'production', `在 ${state.name} 扩建了 1 级${label}（-${costPp} 政治点数）。`);
-    this.emitDirty(DirtyFlags.MAP | DirtyFlags.COUNTRY | DirtyFlags.PRODUCTION | DirtyFlags.LOGS);
     return true;
   }
 
   private declareWarInternal(attackerTag: string, defenderTag: string): boolean {
-    if (attackerTag === defenderTag) return false;
     const att = this.world.countries[attackerTag];
     const def = this.world.countries[defenderTag];
     if (!att || !def || att.capitulated || def.capitulated) return false;
-    if (att.atWarWith.includes(defenderTag)) return false;
+    if (!this.linkWarPair(attackerTag, defenderTag)) return false;
 
-    att.atWarWith.push(defenderTag);
-    if (!def.atWarWith.includes(attackerTag)) {
-      def.atWarWith.push(attackerTag);
-    }
     att.warGoalsAgainst = att.warGoalsAgainst.filter((t) => t !== defenderTag);
     this.world.worldTension = Math.min(100, this.world.worldTension + 12);
     pushLog(this.world, 'war', `战争爆发：${att.name} 正式向 ${def.name} 宣战！`);
+
+    // Defensive Faction Call-to-Arms
+    if (def.faction) {
+      for (const ally of Object.values(this.world.countries)) {
+        if (ally.tag !== defenderTag && ally.faction === def.faction && !ally.capitulated) {
+          if (this.linkWarPair(attackerTag, ally.tag)) {
+            pushLog(
+              this.world,
+              'war',
+              `同盟协防：${ally.name} 履行 ${FACTIONS_META[def.faction].name} 盟约对 ${att.name} 宣战！`,
+            );
+          }
+        }
+      }
+    }
+
+    // Offensive Faction Call-to-Arms
+    if (att.faction) {
+      for (const ally of Object.values(this.world.countries)) {
+        if (ally.tag !== attackerTag && ally.faction === att.faction && !ally.capitulated) {
+          if (this.linkWarPair(ally.tag, defenderTag)) {
+            pushLog(
+              this.world,
+              'war',
+              `同盟参战：${ally.name} 响应 ${FACTIONS_META[att.faction].name} 召唤向 ${def.name} 宣战！`,
+            );
+          }
+        }
+      }
+    }
+
     return true;
   }
 
@@ -763,6 +1138,19 @@ export class GameEngine {
       this.emitDirty(DirtyFlags.DIPLOMACY | DirtyFlags.COUNTRY | DirtyFlags.LOGS);
     }
     return ok;
+  }
+
+  public chooseEventOption(choiceId: string): boolean {
+    if (!this.world.pendingEvent) return false;
+    const dirty = resolvePendingEventChoice(this.world, choiceId, {
+      declareWar: (att, def) => this.declareWarInternal(att, def),
+      annexCountry: (win, vic) => this.annexCountryInternal(win, vic),
+    });
+    if (dirty !== DirtyFlags.NONE) {
+      this.emitDirty(dirty);
+      return true;
+    }
+    return false;
   }
 
   public getCountrySummary(tag: string): CountrySummary {
@@ -781,6 +1169,9 @@ export class GameEngine {
       }
     }
 
+    const econLaw = country ? ECONOMY_LAWS[country.economyLaw] : ECONOMY_LAWS.civilian;
+    const availableCiv = Math.max(0, Math.floor(civFactories * (1 - econLaw.consumerGoodsRatio)));
+
     const assignedMil = country
       ? country.productionLines.reduce((sum, l) => sum + l.assignedMil, 0)
       : 0;
@@ -789,6 +1180,7 @@ export class GameEngine {
     return {
       tag,
       civFactories,
+      availableCiv,
       milFactories,
       assignedMil,
       freeMil: Math.max(0, milFactories - assignedMil),
@@ -807,6 +1199,7 @@ export class GameEngine {
     this.accumulatorMs = 0;
     this.world = restored;
     recomputeStateSupply(this.world);
+    syncAllBattlePlans(this.world);
     this.emitDirty(DirtyFlags.ALL);
   }
 }

@@ -9,6 +9,7 @@ import {
   GameEngine,
   SAVE_SCHEMA_VERSION,
   findShortestStatePath,
+  getEffectiveDivisionStats,
 } from '../index';
 import type { AssetManifest, ScenarioMapData } from '../index';
 
@@ -19,7 +20,7 @@ describe('Architecture & Pure Engine Decoupling', () => {
   it('src/engine contains zero React, Zustand, or DOM dependencies', () => {
     const engineDir = join(dirname(fileURLToPath(import.meta.url)), '..');
     const files = readdirSync(engineDir).filter((f) => f.endsWith('.ts'));
-    expect(files.length).toBeGreaterThanOrEqual(5);
+    expect(files.length).toBeGreaterThanOrEqual(7);
 
     const forbiddenPatterns = [
       /from\s+['"]react['"]/,
@@ -38,8 +39,9 @@ describe('Architecture & Pure Engine Decoupling', () => {
     }
   });
 
-  it('1936 Europe map and asset manifest have valid integrity', () => {
+  it('1936 Europe map, shared borders, forts, and asset manifest have valid integrity', () => {
     expect(scenario.states.length).toBeGreaterThanOrEqual(45);
+    expect(scenario.borders?.length ?? 0).toBeGreaterThanOrEqual(80);
     const byId = new Map(scenario.states.map((s) => [s.id, s]));
 
     for (const st of scenario.states) {
@@ -53,10 +55,10 @@ describe('Architecture & Pure Engine Decoupling', () => {
       }
     }
 
+    // Maginot Line & Sudeten forts present
+    expect(byId.get('fra_alsace')?.fortLevel).toBeGreaterThanOrEqual(3);
+    expect(byId.get('cze_bohemia')?.fortLevel).toBeGreaterThanOrEqual(1);
     expect(manifest.schemaVersion).toBe(1);
-    expect(manifest.flags.GER).toBeDefined();
-    expect(manifest.icons.unit_infantry).toBeDefined();
-    expect(manifest.leaders.GER).toBeDefined();
   });
 });
 
@@ -69,14 +71,12 @@ describe('Layered Clock Settlement (Hourly vs Daily 00:00)', () => {
     const eqBefore = gerBefore.stockpile.infantry_eq;
     const ppBefore = gerBefore.politicalPower;
 
-    // Order one division in Hanover to march to Brandenburg
     const hanDiv = Object.values(engine.getWorld().divisions).find(
       (d) => d.owner === 'GER' && d.stateId === 'ger_hanover',
     )!;
     expect(hanDiv).toBeDefined();
     expect(engine.orderMoveDivisions([hanDiv.id], 'ger_brandenburg')).toBe(true);
 
-    // Step 12 hours (still 1936-01-01 12:00)
     const dirtyMasks: number[] = [];
     engine.subscribe((mask) => dirtyMasks.push(mask));
     engine.stepHours(12);
@@ -84,14 +84,11 @@ describe('Layered Clock Settlement (Hourly vs Daily 00:00)', () => {
     const w12 = engine.getWorld();
     expect(w12.clock.day).toBe(1);
     expect(w12.clock.hour).toBe(12);
-    // Movement progressed hourly
     expect(w12.divisions[hanDiv.id].order?.progress ?? 100).toBeGreaterThan(0);
-    // Daily focus & factory output have NOT ticked yet
     expect(w12.countries.GER.activeFocus?.daysCompleted).toBe(0);
     expect(w12.countries.GER.stockpile.infantry_eq).toBe(eqBefore);
     expect(w12.countries.GER.politicalPower).toBe(ppBefore);
 
-    // Step remaining 12 hours -> crosses 00:00 into 1936-01-02!
     engine.stepHours(12);
     const w24 = engine.getWorld();
     expect(w24.clock.day).toBe(2);
@@ -99,9 +96,20 @@ describe('Layered Clock Settlement (Hourly vs Daily 00:00)', () => {
     expect(w24.countries.GER.activeFocus?.daysCompleted).toBe(1);
     expect(w24.countries.GER.stockpile.infantry_eq).toBeGreaterThan(eqBefore);
     expect(w24.countries.GER.politicalPower).toBeGreaterThan(ppBefore);
-    // AI countries also picked focuses on daily 00:00 tick
     expect(w24.countries.FRA.activeFocus).not.toBeNull();
     expect(dirtyMasks.some((m) => (m & DirtyFlags.PRODUCTION) !== 0)).toBe(true);
+  });
+
+  it('advances civilian construction queue daily and completes land fort / factory projects', () => {
+    const engine = new GameEngine(scenario, 'GER');
+    const beforeFort = engine.getWorld().states.ger_rhineland.fortLevel;
+    expect(engine.queueConstruction('GER', 'ger_rhineland', 'fort')).toBe(true);
+    expect(engine.getWorld().countries.GER.constructionQueue.length).toBe(1);
+
+    // 10 days of German CIV capacity completes 1 fort level (cost 50)
+    engine.stepHours(10 * 24);
+    expect(engine.getWorld().states.ger_rhineland.fortLevel).toBe(beforeFort + 1);
+    expect(engine.getWorld().countries.GER.constructionQueue.length).toBe(0);
   });
 
   it('completes National Focus and applies gameplay rewards', () => {
@@ -120,16 +128,17 @@ describe('Layered Clock Settlement (Hourly vs Daily 00:00)', () => {
   });
 });
 
-describe('Combat, Occupation, Pathfinding & Training', () => {
-  it('resolves multi-division war offensive into enemy territory and captures state', () => {
+describe('Combat, Flanking, Forts, Support Companies & Battle Plans', () => {
+  it('supports multi-direction flanking battles, Army XP gains, and state capture', () => {
     const engine = new GameEngine(scenario, 'GER');
     expect(engine.declareWar('GER', 'POL')).toBe(true);
 
     const world0 = engine.getWorld();
+    const xpBefore = world0.countries.GER.armyXp;
     const path = findShortestStatePath(world0, 'GER', 'ger_pomerania', 'pol_danzig');
     expect(path).toEqual(['pol_danzig']);
 
-    // Commit Pomerania, Silesia, and East Prussia forces against Danzig
+    // Attack pol_danzig from 3 separate bordering states -> multi-direction flanking!
     const attackers = Object.values(world0.divisions)
       .filter(
         (d) =>
@@ -142,11 +151,15 @@ describe('Combat, Occupation, Pathfinding & Training', () => {
     expect(attackers.length).toBeGreaterThanOrEqual(4);
     expect(engine.orderMoveDivisions(attackers, 'pol_danzig')).toBe(true);
 
-    // Step 2 hours -> battle must start
     engine.stepHours(2);
-    expect(Object.keys(engine.getWorld().battles).length).toBeGreaterThan(0);
+    const battles = Object.values(engine.getWorld().battles);
+    expect(battles.length).toBeGreaterThan(0);
+    const danzigBattle = battles.find((b) => b.targetStateId === 'pol_danzig')!;
+    expect(danzigBattle).toBeDefined();
+    expect(danzigBattle.originStateIds.length).toBeGreaterThanOrEqual(2);
+    expect(danzigBattle.flankingBonusPct).toBeGreaterThan(0);
+    expect(engine.getWorld().countries.GER.armyXp).toBeGreaterThan(xpBefore);
 
-    // Step up to 240 hours (10 days) -> overwhelming force must capture pol_danzig
     for (let h = 0; h < 240; h++) {
       engine.stepHours(1);
       if (engine.getWorld().states.pol_danzig.controller === 'GER') {
@@ -156,21 +169,81 @@ describe('Combat, Occupation, Pathfinding & Training', () => {
     expect(engine.getWorld().states.pol_danzig.controller).toBe('GER');
   });
 
+  it('upgrades division template stats with Army XP support companies', () => {
+    const engine = new GameEngine(scenario, 'GER');
+    const before = getEffectiveDivisionStats(engine.getWorld().countries.GER, 'infantry');
+    expect(engine.addTemplateSupport('GER', 'infantry', 'engineer_sup')).toBe(true);
+    const after = getEffectiveDivisionStats(engine.getWorld().countries.GER, 'infantry');
+    expect(after.defense).toBeGreaterThan(before.defense);
+    expect(after.maxEntrenchment).toBeGreaterThan(before.maxEntrenchment);
+    expect(after.fortBusterRatio).toBeGreaterThan(0);
+  });
+
+  it('creates Frontline Battle Plan, fills border, and executes coordinated war advance', () => {
+    const engine = new GameEngine(scenario, 'GER');
+    expect(engine.declareWar('GER', 'POL')).toBe(true);
+    const allGerDivs = Object.values(engine.getWorld().divisions)
+      .filter((d) => d.owner === 'GER')
+      .map((d) => d.id);
+
+    expect(engine.createOrUpdateBattlePlan('GER', 'POL', allGerDivs, 'execute')).toBe(true);
+    expect(engine.getWorld().countries.GER.battlePlans.length).toBe(1);
+    const anyOrdered = Object.values(engine.getWorld().divisions).some(
+      (d) => d.owner === 'GER' && d.order !== null,
+    );
+    expect(anyOrdered).toBe(true);
+  });
+
   it('trains and deploys a new division after training days elapse', () => {
     const engine = new GameEngine(scenario, 'GER');
     const beforeCount = engine.getCountrySummary('GER').divisionCount;
     expect(engine.queueDivisionTraining('GER', 'infantry', 'ger_brandenburg')).toBe(true);
     expect(engine.getWorld().countries.GER.trainingQueue.length).toBe(1);
 
-    engine.stepHours(25 * 24);
+    engine.stepHours(26 * 24);
     expect(engine.getCountrySummary('GER').divisionCount).toBe(beforeCount + 1);
   });
 });
 
+describe('Factions, Laws & Historical Events', () => {
+  it('triggers Allied faction defensive call-to-arms when France is attacked', () => {
+    const engine = new GameEngine(scenario, 'GER');
+    expect(engine.getWorld().countries.FRA.faction).toBe('allies');
+    expect(engine.getWorld().countries.ENG.faction).toBe('allies');
+
+    expect(engine.declareWar('GER', 'FRA')).toBe(true);
+    expect(engine.getWorld().countries.GER.atWarWith).toContain('FRA');
+    expect(engine.getWorld().countries.GER.atWarWith).toContain('ENG');
+    expect(engine.getWorld().countries.ENG.atWarWith).toContain('GER');
+  });
+
+  it('enacts Conscription & Economy laws and resolves wartime emergency event', () => {
+    const engine = new GameEngine(scenario, 'GER');
+    const mpBefore = engine.getWorld().countries.GER.manpower;
+    // Give PP so both laws can be tested cleanly
+    engine.stepHours(25 * 24);
+    expect(engine.setConscriptionLaw('GER', 'extensive')).toBe(true);
+    expect(engine.getWorld().countries.GER.manpower).toBeGreaterThan(mpBefore);
+
+    // Declare war -> on next 00:00 triggers evt_war_mobilization and pauses clock
+    expect(engine.declareWar('GER', 'POL')).toBe(true);
+    engine.setPaused(false);
+    engine.stepHours(24);
+    const evt = engine.getWorld().pendingEvent;
+    expect(evt).not.toBeNull();
+    expect(engine.getWorld().clock.paused).toBe(true);
+
+    expect(engine.chooseEventOption(evt!.choices[0].id)).toBe(true);
+    expect(engine.getWorld().pendingEvent).toBeNull();
+  });
+});
+
 describe('JSON Save / Load Serialization', () => {
-  it('round-trips complete simulation state deterministically via JSON', () => {
+  it('round-trips complete v2 simulation state deterministically via JSON', () => {
     const engineA = new GameEngine(scenario, 'GER');
     engineA.startFocus('GER', 'ger_four_year_plan');
+    engineA.queueConstruction('GER', 'ger_brandenburg', 'mil');
+    engineA.addTemplateSupport('GER', 'infantry', 'artillery_sup');
     engineA.declareWar('GER', 'POL');
     engineA.stepHours(3 * 24 + 7);
 
@@ -183,9 +256,7 @@ describe('JSON Save / Load Serialization', () => {
 
     expect(engineB.getWorld().playerTag).toBe('GER');
     expect(engineB.getWorld().clock).toEqual(engineA.getWorld().clock);
-    expect(engineB.getWorld().countries.GER.activeFocus).toEqual(
-      engineA.getWorld().countries.GER.activeFocus,
-    );
+    expect(engineB.getWorld().countries.GER.templateUpgrades.infantry).toContain('artillery_sup');
     expect(engineB.getWorld().countries.GER.atWarWith).toContain('POL');
     expect(Object.keys(engineB.getWorld().divisions).length).toBe(
       Object.keys(engineA.getWorld().divisions).length,

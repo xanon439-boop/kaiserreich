@@ -5,8 +5,14 @@ export interface WorldBounds {
   maxY: number;
 }
 
+interface CameraGlideTarget {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
 /**
- * 2D Map Camera supporting smooth pan, pinch-to-zoom anchored at screen point,
+ * 2D Map Camera supporting smooth glide focus, pan, anchored pinch/wheel zoom,
  * viewport clamping, and fast visible-frustum bounds for Viewport Culling.
  */
 export class Camera {
@@ -20,6 +26,7 @@ export class Camera {
   private readonly worldH: number;
   private minZoom = 0.5;
   private readonly maxZoom = 4.6;
+  private glideTarget: CameraGlideTarget | null = null;
 
   constructor(worldW: number, worldH: number) {
     this.worldW = worldW;
@@ -34,13 +41,13 @@ export class Camera {
     this.viewportH = Math.max(1, height);
     const fitX = this.viewportW / this.worldW;
     const fitY = this.viewportH / this.worldH;
-    // Allow slightly zoomed-out overview while ensuring Europe stays legible on narrow phones
     this.minZoom = Math.max(0.38, Math.min(fitX, fitY) * 0.88);
     this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom));
     this.clamp();
   }
 
   public fitWorld(): void {
+    this.glideTarget = null;
     const fitX = this.viewportW / this.worldW;
     const fitY = this.viewportH / this.worldH;
     this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, Math.max(fitX, fitY) * 0.96));
@@ -50,6 +57,7 @@ export class Camera {
   }
 
   public focusOn(worldX: number, worldY: number, desiredZoom?: number): void {
+    this.glideTarget = null;
     this.x = worldX;
     this.y = worldY;
     if (desiredZoom !== undefined) {
@@ -58,17 +66,46 @@ export class Camera {
     this.clamp();
   }
 
+  /**
+   * Smoothly glide camera to a world point (canceled immediately on manual pan/zoom).
+   */
+  public animateFocusOn(worldX: number, worldY: number, desiredZoom?: number): void {
+    const targetZoom =
+      desiredZoom !== undefined
+        ? Math.max(this.minZoom, Math.min(this.maxZoom, desiredZoom))
+        : this.zoom;
+    this.glideTarget = { x: worldX, y: worldY, zoom: targetZoom };
+  }
+
+  public update(deltaMs: number): void {
+    if (!this.glideTarget || deltaMs <= 0) return;
+    const t = 1 - Math.exp(-Math.min(deltaMs, 60) * 0.014);
+    this.x += (this.glideTarget.x - this.x) * t;
+    this.y += (this.glideTarget.y - this.y) * t;
+    this.zoom += (this.glideTarget.zoom - this.zoom) * t;
+    this.clamp();
+
+    if (
+      Math.hypot(this.glideTarget.x - this.x, this.glideTarget.y - this.y) < 0.8 &&
+      Math.abs(this.glideTarget.zoom - this.zoom) < 0.008
+    ) {
+      this.x = this.glideTarget.x;
+      this.y = this.glideTarget.y;
+      this.zoom = this.glideTarget.zoom;
+      this.glideTarget = null;
+      this.clamp();
+    }
+  }
+
   public panByScreenDelta(dxScreen: number, dyScreen: number): void {
+    this.glideTarget = null;
     this.x -= dxScreen / this.zoom;
     this.y -= dyScreen / this.zoom;
     this.clamp();
   }
 
-  /**
-   * Zoom multiplicatively while keeping the world point under `(anchorSx, anchorSy)`
-   * pinned to the exact same screen pixel (essential for natural pinch & wheel zoom).
-   */
   public zoomAtScreenPoint(factor: number, anchorSx: number, anchorSy: number): void {
+    this.glideTarget = null;
     const before = this.screenToWorld(anchorSx, anchorSy);
     const nextZoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom * factor));
     if (nextZoom === this.zoom) return;

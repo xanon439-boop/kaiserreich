@@ -16,6 +16,13 @@ interface CachedStateGeometry {
   paths: Path2D[];
 }
 
+interface CachedBorderGeometry {
+  a: string;
+  b: string;
+  bounds: WorldBounds;
+  path: Path2D;
+}
+
 export interface RenderSelection {
   mapMode: MapMode;
   selectedStateId: string | null;
@@ -81,13 +88,14 @@ function hexToRgba(hex: string, alpha: number): string {
 
 /**
  * High-performance HTML5 Canvas 2D renderer for 1936 Europe grand strategy:
- *  - Precomputed Path2D & AABB cache per state
- *  - Strict Viewport Culling (skips off-screen states, labels, unit counters & bubbles)
- *  - Political / Terrain / Supply map modes + HOI4 occupation stripe hatching
- *  - Animated marching/attack arrows, HOI4 unit counters & live combat bubbles
+ *  - Precomputed Path2D & AABB caches for both state polygons and shared borders
+ *  - Strict Viewport Culling (skips off-screen states, borders, labels, counters & bubbles)
+ *  - Three-tier HOI4 borders: subtle state borders, bold national borders, pulsing war/plan frontlines
+ *  - Coastal bathymetry rim, fort shields, converging flanking arrows, unit counters & combat bubbles
  */
 export class MapRenderer {
   private geometryCache = new Map<string, CachedStateGeometry>();
+  private borderCache: CachedBorderGeometry[] = [];
   private cachedScenarioKey = '';
   private hatchPatternCache = new Map<string, CanvasPattern | null>();
   private lastUnitItems: UnitStackRenderItem[] = [];
@@ -104,11 +112,12 @@ export class MapRenderer {
   }
 
   private ensureGeometryCache(world: GameWorldState): void {
-    const key = `${world.scenario}:${Object.keys(world.states).length}`;
+    const key = `${world.scenario}:${Object.keys(world.states).length}:${world.borders.length}`;
     if (this.cachedScenarioKey === key && this.geometryCache.size > 0) {
       return;
     }
     this.geometryCache.clear();
+    this.borderCache = [];
     this.cachedScenarioKey = key;
 
     for (const state of Object.values(world.states)) {
@@ -139,6 +148,34 @@ export class MapRenderer {
         bounds: { minX, minY, maxX, maxY },
         paths,
       });
+    }
+
+    for (const border of world.borders) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      const path = new Path2D();
+      for (const seg of border.segments) {
+        if (seg.length < 2) continue;
+        for (let i = 0; i < seg.length; i++) {
+          const [x, y] = seg[i];
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+          if (i === 0) path.moveTo(x, y);
+          else path.lineTo(x, y);
+        }
+      }
+      if (minX <= maxX) {
+        this.borderCache.push({
+          a: border.a,
+          b: border.b,
+          bounds: { minX, minY, maxX, maxY },
+          path,
+        });
+      }
     }
   }
 
@@ -187,8 +224,8 @@ export class MapRenderer {
       vh * 0.5,
       Math.max(vw, vh) * 0.85,
     );
-    oceanGrad.addColorStop(0, '#182b3b');
-    oceanGrad.addColorStop(1, '#0d1822');
+    oceanGrad.addColorStop(0, '#192d3e');
+    oceanGrad.addColorStop(1, '#0c1620');
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(0, 0, vw, vh);
 
@@ -216,22 +253,40 @@ export class MapRenderer {
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camera.x, -camera.y);
 
-    // Subtle nautical graticule inside world bounds
     this.drawOceanGraticule(ctx, world, visibleBounds, camera.zoom);
-
-    // 2. Naval Strait Crossing Connectors
     this.drawStraitLinks(ctx, world, visibleBounds, camera.zoom);
 
-    // 3. State Polygons (Viewport Culled!)
+    // Collect visible states via AABB Viewport Culling
     const visibleStates: StateRuntime[] = [];
     const allStates = Object.values(world.states);
-
     for (const state of allStates) {
       const geom = this.geometryCache.get(state.id);
-      if (!geom || !intersects(geom.bounds, visibleBounds)) {
-        continue;
+      if (geom && intersects(geom.bounds, visibleBounds)) {
+        visibleStates.push(state);
       }
-      visibleStates.push(state);
+    }
+    this.lastFrameStats.renderedStates = visibleStates.length;
+    this.lastFrameStats.totalStates = allStates.length;
+
+    // 2. Coastal Bathymetry Rim (lifts landmass crisply off ocean)
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(7, 14, 21, 0.72)';
+    ctx.lineWidth = 4.6 / camera.zoom;
+    for (const state of visibleStates) {
+      if (!state.isCoastal) continue;
+      const geom = this.geometryCache.get(state.id);
+      if (!geom) continue;
+      for (const path of geom.paths) {
+        ctx.stroke(path);
+      }
+    }
+    ctx.restore();
+
+    // 3. State Polygon Fills
+    for (const state of visibleStates) {
+      const geom = this.geometryCache.get(state.id);
+      if (!geom) continue;
 
       const ownerColor = world.countries[state.owner]?.color ?? '#6c757d';
       const controllerColor = world.countries[state.controller]?.color ?? ownerColor;
@@ -254,7 +309,6 @@ export class MapRenderer {
         ctx.fillStyle = fillColor;
         ctx.fill(path);
 
-        // Diagonal HOI4 occupation hatch when controller != owner
         if (selection.mapMode === 'political' && state.controller !== state.owner) {
           const hatch = this.getOccupationHatch(ctx, controllerColor);
           if (hatch) {
@@ -263,13 +317,12 @@ export class MapRenderer {
           }
         }
 
-        // Reachable movement / attack highlights
         if (hostileTargets.has(state.id)) {
           const pulse = 0.18 + 0.1 * Math.sin(nowMs * 0.006);
           ctx.fillStyle = `rgba(214, 58, 58, ${pulse})`;
           ctx.fill(path);
         } else if (friendlyTargets.has(state.id)) {
-          ctx.fillStyle = 'rgba(110, 210, 145, 0.14)';
+          ctx.fillStyle = 'rgba(110, 210, 145, 0.15)';
           ctx.fill(path);
         }
 
@@ -280,44 +333,143 @@ export class MapRenderer {
       }
     }
 
-    this.lastFrameStats.renderedStates = visibleStates.length;
-    this.lastFrameStats.totalStates = allStates.length;
+    // 4. Three-Tier Cartographic Borders (Internal -> National -> War Frontline / Battle Plan)
+    this.drawCartographicBorders(
+      ctx,
+      world,
+      visibleStates,
+      visibleBounds,
+      selection.selectedStateId,
+      hostileTargets,
+      camera.zoom,
+      nowMs,
+    );
 
-    // 4. State & National Borders
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    for (const state of visibleStates) {
-      const geom = this.geometryCache.get(state.id);
-      if (!geom) continue;
-      const isSelected = selection.selectedStateId === state.id;
-      const isHostileTarget = hostileTargets.has(state.id);
-
-      for (const path of geom.paths) {
-        // Dark crisp cartographic outline
-        ctx.strokeStyle = isSelected
-          ? '#e8c468'
-          : isHostileTarget
-            ? '#e05252'
-            : 'rgba(12, 17, 22, 0.72)';
-        ctx.lineWidth = (isSelected ? 2.6 : isHostileTarget ? 1.9 : 1.1) / camera.zoom;
-        ctx.stroke(path);
-      }
-    }
-
-    // 5. Country Name Cartographic Labels (computed per visible country)
+    // 5. Country Name Watermarks
     this.drawCountryLabels(ctx, world, visibleBounds, camera.zoom);
 
-    // 6. State Names & Capital / VP Markers (LOD when zoomed in)
+    // 6. Capital Dots, Fort Shields & State Names
     this.drawStateMarkersAndLabels(ctx, world, visibleStates, selection.selectedStateId, camera.zoom);
 
-    // 7. Movement & Attack Tactical Arrows
+    // 7. Movement & Multi-Direction Flanking Battle Arrows
     this.drawMovementArrows(ctx, world, selection.selectedDivisionIds, camera.zoom, nowMs);
 
-    // Leave World Transform -> draw crisp screen-space Unit Counters & Combat Bubbles
+    // Leave World Transform -> draw screen-space Unit Counters & Combat Bubbles
     ctx.restore();
 
     this.drawUnitCounters(ctx, camera, world, visibleBounds, selection.selectedDivisionIds);
     this.drawCombatBubbles(ctx, camera, world, visibleBounds, selection.selectedBattleId, nowMs);
+  }
+
+  private drawCartographicBorders(
+    ctx: CanvasRenderingContext2D,
+    world: GameWorldState,
+    visibleStates: StateRuntime[],
+    visibleBounds: WorldBounds,
+    selectedStateId: string | null,
+    hostileTargets: Set<string>,
+    zoom: number,
+    nowMs: number,
+  ): void {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Subtle coastline + base outline
+    for (const state of visibleStates) {
+      const geom = this.geometryCache.get(state.id);
+      if (!geom) continue;
+      ctx.strokeStyle = 'rgba(12, 17, 23, 0.36)';
+      ctx.lineWidth = 0.85 / zoom;
+      for (const path of geom.paths) {
+        ctx.stroke(path);
+      }
+    }
+
+    // Shared border hierarchy when precomputed border polylines are available
+    if (this.borderCache.length > 0) {
+      const player = world.countries[world.playerTag];
+      const planEnemyModes = new Map<string, 'defend' | 'execute'>();
+      if (player) {
+        for (const p of player.battlePlans) {
+          planEnemyModes.set(p.enemyTag, p.mode);
+        }
+      }
+
+      const nationalBorders: Path2D[] = [];
+      const warFrontlines: Path2D[] = [];
+      const planDefendLines: Path2D[] = [];
+      const planExecuteLines: Path2D[] = [];
+
+      for (const b of this.borderCache) {
+        if (!intersects(b.bounds, visibleBounds)) continue;
+        const sa = world.states[b.a];
+        const sb = world.states[b.b];
+        if (!sa || !sb) continue;
+        if (sa.controller === sb.controller) continue;
+
+        nationalBorders.push(b.path);
+
+        const ca = world.countries[sa.controller];
+        const isAtWar = Boolean(ca && ca.atWarWith.includes(sb.controller));
+        if (isAtWar) {
+          warFrontlines.push(b.path);
+        }
+
+        // Player Battle Plan highlight ribbon
+        const touchesPlayer = sa.controller === world.playerTag || sb.controller === world.playerTag;
+        if (touchesPlayer) {
+          const otherTag = sa.controller === world.playerTag ? sb.controller : sa.controller;
+          const pMode = planEnemyModes.get(otherTag);
+          if (pMode === 'execute') planExecuteLines.push(b.path);
+          else if (pMode === 'defend') planDefendLines.push(b.path);
+        }
+      }
+
+      // Bold charcoal national borders
+      ctx.strokeStyle = 'rgba(10, 14, 19, 0.92)';
+      ctx.lineWidth = 2.15 / zoom;
+      for (const p of nationalBorders) ctx.stroke(p);
+
+      // Pulsing crimson war frontlines
+      if (warFrontlines.length > 0) {
+        const pulseAlpha = 0.72 + 0.22 * Math.sin(nowMs * 0.005);
+        ctx.strokeStyle = `rgba(226, 62, 62, ${pulseAlpha})`;
+        ctx.lineWidth = 3.1 / zoom;
+        for (const p of warFrontlines) ctx.stroke(p);
+      }
+
+      // Player Battle Plan ribbons (cyan-emerald for defend, bright brass-gold dashed for execute)
+      if (planDefendLines.length > 0) {
+        ctx.strokeStyle = 'rgba(84, 206, 158, 0.88)';
+        ctx.lineWidth = 3.2 / zoom;
+        ctx.setLineDash([6 / zoom, 4 / zoom]);
+        for (const p of planDefendLines) ctx.stroke(p);
+        ctx.setLineDash([]);
+      }
+      if (planExecuteLines.length > 0) {
+        ctx.strokeStyle = 'rgba(246, 205, 88, 0.95)';
+        ctx.lineWidth = 3.6 / zoom;
+        ctx.setLineDash([7 / zoom, 4 / zoom]);
+        ctx.lineDashOffset = -(nowMs * 0.02) / zoom;
+        for (const p of planExecuteLines) ctx.stroke(p);
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Selected state & attackable target outline on top
+    for (const state of visibleStates) {
+      const isSelected = selectedStateId === state.id;
+      const isHostile = hostileTargets.has(state.id);
+      if (!isSelected && !isHostile) continue;
+      const geom = this.geometryCache.get(state.id);
+      if (!geom) continue;
+      ctx.strokeStyle = isSelected ? '#f2ce6b' : '#eb5454';
+      ctx.lineWidth = (isSelected ? 2.6 : 2.0) / zoom;
+      for (const path of geom.paths) ctx.stroke(path);
+    }
+
+    ctx.restore();
   }
 
   private drawOceanGraticule(
@@ -333,7 +485,7 @@ export class MapRenderer {
     const endY = Math.min(world.worldHeight, Math.ceil(bounds.maxY / step) * step);
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(130, 165, 195, 0.08)';
+    ctx.strokeStyle = 'rgba(130, 165, 195, 0.075)';
     ctx.lineWidth = 1 / zoom;
     ctx.beginPath();
     for (let x = startX; x <= endX; x += step) {
@@ -356,8 +508,8 @@ export class MapRenderer {
   ): void {
     if (!world.straitLinks || world.straitLinks.length === 0) return;
     ctx.save();
-    ctx.strokeStyle = 'rgba(195, 178, 130, 0.38)';
-    ctx.lineWidth = 1.6 / zoom;
+    ctx.strokeStyle = 'rgba(195, 178, 130, 0.36)';
+    ctx.lineWidth = 1.5 / zoom;
     ctx.setLineDash([5 / zoom, 5 / zoom]);
 
     for (const [aId, bId] of world.straitLinks) {
@@ -412,7 +564,7 @@ export class MapRenderer {
       accum.set(st.controller, entry);
     }
 
-    const baseAlpha = zoom > 2.1 ? 0.22 : 0.62;
+    const baseAlpha = zoom > 2.0 ? 0.2 : 0.56;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -426,17 +578,15 @@ export class MapRenderer {
       const spanX = Math.max(24, box.maxX - box.minX);
       const spanY = Math.max(20, box.maxY - box.minY);
       const charCount = Math.max(2, country.name.length);
-      // Fit country name gracefully within its territorial width
-      const maxFit = (spanX * 0.78) / charCount;
-      const fontSize = Math.max(7.5, Math.min(20, maxFit, spanY * 0.28));
+      const maxFit = (spanX * 0.74) / charCount;
+      const fontSize = Math.max(7.5, Math.min(19, maxFit, spanY * 0.26));
 
-      // Offset single-state country names cleanly above the unit counter so they never collide
-      const labelY = box.count === 1 ? cy - 22 / zoom : cy - 16 / zoom;
-      const alpha = box.count === 1 ? Math.min(0.84, baseAlpha + 0.16) : baseAlpha;
+      const labelY = box.count === 1 ? cy - 22 / zoom : cy - 18 / zoom;
+      const alpha = box.count === 1 ? Math.min(0.82, baseAlpha + 0.2) : baseAlpha;
 
       ctx.font = `700 ${fontSize}px "Noto Serif SC", "Songti SC", Georgia, serif`;
-      ctx.lineWidth = Math.max(1.6, fontSize * 0.16);
-      ctx.strokeStyle = `rgba(10, 14, 18, ${alpha * 0.92})`;
+      ctx.lineWidth = Math.max(1.5, fontSize * 0.16);
+      ctx.strokeStyle = `rgba(10, 14, 18, ${alpha * 0.9})`;
       ctx.fillStyle = `rgba(242, 236, 222, ${alpha})`;
       ctx.strokeText(country.name, cx, labelY);
       ctx.fillText(country.name, cx, labelY);
@@ -457,7 +607,6 @@ export class MapRenderer {
 
     const placedBoxes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
 
-    // Draw selected state first so its label always wins collision avoidance
     const ordered = [...visibleStates].sort((a, b) => {
       if (a.id === selectedStateId) return -1;
       if (b.id === selectedStateId) return 1;
@@ -486,7 +635,28 @@ export class MapRenderer {
         ctx.fill();
       }
 
-      // Show state names only when zoomed in close (>= 1.65x) or explicitly selected
+      // Land Fort Bunker indicator badge (Maginot / Sudetenland / Westwall etc.)
+      if (st.fortLevel > 0 && (zoom >= 1.05 || isSelected)) {
+        const fx = st.center[0] + 33 / zoom;
+        const fy = st.center[1] - 4 / zoom;
+        const r = 5.8 / Math.sqrt(zoom);
+        ctx.fillStyle = '#25313e';
+        ctx.strokeStyle = '#c9a556';
+        ctx.lineWidth = 1.1 / zoom;
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.font = `700 ${Math.max(5.5, 7.2 / Math.sqrt(zoom))}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f5d982';
+        ctx.fillText(`F${st.fortLevel}`, fx, fy + 0.3 / zoom);
+        ctx.restore();
+      }
+
       if (zoom >= 1.65 || isSelected) {
         const fontSize = Math.max(7.2, 10.5 / Math.sqrt(zoom));
         ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
@@ -528,10 +698,70 @@ export class MapRenderer {
     const selectedSet = new Set(selectedDivisionIds);
     const drawnPairs = new Set<string>();
 
+    const drawArrow = (
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      color: string,
+      thick: boolean,
+    ) => {
+      const angle = Math.atan2(y1 - y0, x1 - x0);
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      if (dist < 4) return;
+      const trim = Math.min(dist * 0.22, 14 / zoom);
+      const sx = x0 + Math.cos(angle) * trim;
+      const sy = y0 + Math.sin(angle) * trim;
+      const ex = x1 - Math.cos(angle) * trim;
+      const ey = y1 - Math.sin(angle) * trim;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = (thick ? 3.4 : 2.3) / zoom;
+      ctx.setLineDash([8 / zoom, 5 / zoom]);
+      ctx.lineDashOffset = -(nowMs * 0.025) / zoom;
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      const headLen = 9 / zoom;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - headLen * Math.cos(angle - 0.5), ey - headLen * Math.sin(angle - 0.5));
+      ctx.lineTo(ex - headLen * Math.cos(angle + 0.5), ey - headLen * Math.sin(angle + 0.5));
+      ctx.closePath();
+      ctx.fill();
+    };
+
     ctx.save();
+
+    // 1. Multi-direction active battle flanking arrows
+    for (const battle of Object.values(world.battles)) {
+      const target = world.states[battle.targetStateId];
+      if (!target) continue;
+      for (const originId of battle.originStateIds) {
+        const origin = world.states[originId];
+        if (!origin) continue;
+        const pairKey = `${battle.attackerTag}:${originId}->${target.id}`;
+        if (drawnPairs.has(pairKey)) continue;
+        drawnPairs.add(pairKey);
+        drawArrow(
+          origin.center[0],
+          origin.center[1],
+          target.center[0],
+          target.center[1],
+          '#ff5c5c',
+          battle.attackerTag === world.playerTag,
+        );
+      }
+    }
+
+    // 2. Active division march / attack orders
     for (const div of Object.values(world.divisions)) {
       if (!div.order || div.order.path.length === 0) continue;
-      // Show all player orders + active war orders touching player or selected units
       const isPlayer = div.owner === world.playerTag;
       if (!isPlayer && !selectedSet.has(div.id) && !div.inBattleId) {
         const nextSt = world.states[div.order.path[0]];
@@ -548,48 +778,24 @@ export class MapRenderer {
 
       const isAttack = toState.controller !== div.owner;
       const isSelected = selectedSet.has(div.id);
-
-      const x0 = fromState.center[0];
-      const y0 = fromState.center[1];
-      const x1 = toState.center[0];
-      const y1 = toState.center[1];
-      const angle = Math.atan2(y1 - y0, x1 - x0);
-      const dist = Math.hypot(x1 - x0, y1 - y0);
-      if (dist < 4) continue;
-
-      const trim = Math.min(dist * 0.22, 14 / zoom);
-      const sx = x0 + Math.cos(angle) * trim;
-      const sy = y0 + Math.sin(angle) * trim;
-      const ex = x1 - Math.cos(angle) * trim;
-      const ey = y1 - Math.sin(angle) * trim;
-
-      ctx.strokeStyle = isAttack
+      const color = isAttack
         ? isSelected
           ? '#ff6b6b'
           : '#d94848'
         : isSelected
           ? '#7ce39c'
           : '#52b878';
-      ctx.lineWidth = (isSelected ? 3.4 : 2.3) / zoom;
-      ctx.setLineDash([8 / zoom, 5 / zoom]);
-      ctx.lineDashOffset = -(nowMs * 0.025) / zoom;
 
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
-
-      // Arrowhead
-      ctx.setLineDash([]);
-      const headLen = 9 / zoom;
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.beginPath();
-      ctx.moveTo(ex, ey);
-      ctx.lineTo(ex - headLen * Math.cos(angle - 0.5), ey - headLen * Math.sin(angle - 0.5));
-      ctx.lineTo(ex - headLen * Math.cos(angle + 0.5), ey - headLen * Math.sin(angle + 0.5));
-      ctx.closePath();
-      ctx.fill();
+      drawArrow(
+        fromState.center[0],
+        fromState.center[1],
+        toState.center[0],
+        toState.center[1],
+        color,
+        isSelected,
+      );
     }
+
     ctx.restore();
   }
 
@@ -637,7 +843,6 @@ export class MapRenderer {
       const isEnemyAtWar = world.countries[world.playerTag]?.atWarWith.includes(sample.owner);
       const countryColor = world.countries[sample.owner]?.color ?? '#64748b';
 
-      // Average org & strength across stack
       let orgRatio = 0;
       let strRatio = 0;
       for (const d of divs) {
@@ -647,7 +852,6 @@ export class MapRenderer {
       orgRatio = Math.max(0, Math.min(1, orgRatio / divs.length));
       strRatio = Math.max(0, Math.min(1, strRatio / divs.length));
 
-      // Counter shadow & tactical plate
       ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
       ctx.fillRect(sx + 1.5, sy + 2, chipW, chipH);
 
@@ -660,20 +864,15 @@ export class MapRenderer {
             : '#1c222a';
       ctx.fillRect(sx, sy, chipW, chipH);
 
-      // Left flag badge
       this.assets.drawFlag(ctx, sample.owner, sx + 2, sy + 3, 14, 10, countryColor);
-
-      // Center unit archetype icon
       this.assets.drawUnitIcon(ctx, sample.archetype, sx + 17, sy + 2, 14, 12);
 
-      // Division stack count
       ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = isSelected ? '#f8dc7c' : '#ece5d5';
       ctx.fillText(String(divs.length), sx + chipW - 3.5, sy + 8.5);
 
-      // Bottom dual micro-bars: Org (green) & Strength (amber)
       const barX = sx + 2;
       const barW = chipW - 4;
       ctx.fillStyle = '#0d1115';
@@ -686,7 +885,6 @@ export class MapRenderer {
       ctx.fillStyle = '#e5a93c';
       ctx.fillRect(barX, sy + chipH - 3.5, barW * strRatio, 2.2);
 
-      // Crisp border
       ctx.strokeStyle = isSelected
         ? '#f2cb63'
         : isPlayer
@@ -741,13 +939,11 @@ export class MapRenderer {
       const screen = camera.worldToScreen(wx, wy);
       const isSelected = battle.id === selectedBattleId;
 
-      // Show progress from player's perspective if player is defender
       const playerIsDefender = battle.defenderTag === world.playerTag;
       const displayPct = playerIsDefender ? 100 - battle.progress : battle.progress;
       const bubbleColor =
         displayPct >= 56 ? '#2e8b57' : displayPct >= 44 ? '#c7922e' : '#b83232';
 
-      // Subtle pulse halo
       const pulse = 1 + 0.08 * Math.sin(nowMs * 0.008);
       ctx.beginPath();
       ctx.arc(screen.x, screen.y, radius * pulse + 2, 0, Math.PI * 2);
@@ -778,19 +974,12 @@ export class MapRenderer {
     ctx.restore();
   }
 
-  /**
-   * Mobile-friendly hit testing with generous touch padding:
-   *  1. Active Combat Bubbles
-   *  2. Unit Counter Stacks
-   *  3. State Polygons (AABB pre-filter + point-in-polygon)
-   */
   public hitTest(
     screenX: number,
     screenY: number,
     camera: Camera,
     world: GameWorldState,
   ): HitTestResult {
-    // 1. Combat bubbles
     for (let i = this.lastBattleItems.length - 1; i >= 0; i--) {
       const b = this.lastBattleItems[i];
       if (Math.hypot(screenX - b.sx, screenY - b.sy) <= b.radius) {
@@ -798,7 +987,6 @@ export class MapRenderer {
       }
     }
 
-    // 2. Unit counters (expanded touch slop of 6px for thumbs)
     const slop = 6;
     for (let i = this.lastUnitItems.length - 1; i >= 0; i--) {
       const u = this.lastUnitItems[i];
@@ -817,7 +1005,6 @@ export class MapRenderer {
       }
     }
 
-    // 3. State polygons via world coordinates
     this.ensureGeometryCache(world);
     const wp = camera.screenToWorld(screenX, screenY);
     for (const state of Object.values(world.states)) {

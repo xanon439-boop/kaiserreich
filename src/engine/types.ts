@@ -17,9 +17,21 @@ export type TerrainType =
 
 export type IdeologyType = 'fascism' | 'communism' | 'democratic' | 'neutrality';
 
+export type FactionId = 'allies' | 'axis' | 'comintern';
+
 export type DivisionArchetype = 'infantry' | 'armor' | 'motorized' | 'mountain';
 
+export type SupportCompanyId = 'artillery_sup' | 'engineer_sup' | 'recon_sup' | 'antitank_sup';
+
 export type EquipmentType = 'infantry_eq' | 'artillery' | 'medium_tank' | 'support_eq';
+
+export type ConstructionKind = 'civ' | 'mil' | 'infra' | 'fort';
+
+export type ConscriptionLawId = 'volunteer' | 'limited' | 'extensive' | 'all_adults';
+
+export type EconomyLawId = 'civilian' | 'early_mob' | 'war_economy' | 'total_mob';
+
+export type BattlePlanMode = 'defend' | 'execute';
 
 export type MapMode = 'political' | 'terrain' | 'supply';
 
@@ -36,8 +48,203 @@ export const DirtyFlags = {
   PRODUCTION: 1 << 6,
   DIPLOMACY: 1 << 7,
   LOGS: 1 << 8,
-  ALL: (1 << 9) - 1,
+  EVENT: 1 << 9,
+  ALL: (1 << 10) - 1,
 } as const;
+
+export interface FactionMeta {
+  id: FactionId;
+  name: string;
+  color: string;
+  leaderTag: string;
+}
+
+export const FACTIONS_META: Record<FactionId, FactionMeta> = {
+  allies: { id: 'allies', name: '同盟国', color: '#4d82bd', leaderTag: 'ENG' },
+  axis: { id: 'axis', name: '轴心国', color: '#7b848c', leaderTag: 'GER' },
+  comintern: { id: 'comintern', name: '共产国际', color: '#b53a32', leaderTag: 'SOV' },
+};
+
+export interface ConscriptionLawDef {
+  id: ConscriptionLawId;
+  name: string;
+  costPp: number;
+  recruitableFactor: number;
+  trainingSpeedMult: number;
+  description: string;
+}
+
+export const CONSCRIPTION_LAWS: Record<ConscriptionLawId, ConscriptionLawDef> = {
+  volunteer: {
+    id: 'volunteer',
+    name: '志愿兵制',
+    costPp: 0,
+    recruitableFactor: 0.015,
+    trainingSpeedMult: 1.0,
+    description: '基础募兵比例 1.5%，无训练惩罚。',
+  },
+  limited: {
+    id: 'limited',
+    name: '有限征兵',
+    costPp: 75,
+    recruitableFactor: 0.025,
+    trainingSpeedMult: 1.0,
+    description: '募兵比例提升至 2.5%，适合战前扩军。',
+  },
+  extensive: {
+    id: 'extensive',
+    name: '广泛征兵',
+    costPp: 110,
+    recruitableFactor: 0.05,
+    trainingSpeedMult: 0.92,
+    description: '募兵比例 5.0%，大幅充实前线预备兵源。',
+  },
+  all_adults: {
+    id: 'all_adults',
+    name: '全民动员',
+    costPp: 150,
+    recruitableFactor: 0.1,
+    trainingSpeedMult: 0.85,
+    description: '募兵比例 10%，面向全面大战的极限兵员动员。',
+  },
+};
+
+export interface EconomyLawDef {
+  id: EconomyLawId;
+  name: string;
+  costPp: number;
+  consumerGoodsRatio: number;
+  milOutputMult: number;
+  constructionSpeedMult: number;
+  minTension: number;
+  description: string;
+}
+
+export const ECONOMY_LAWS: Record<EconomyLawId, EconomyLawDef> = {
+  civilian: {
+    id: 'civilian',
+    name: '民用经济',
+    costPp: 0,
+    consumerGoodsRatio: 0.35,
+    milOutputMult: 0.9,
+    constructionSpeedMult: 0.9,
+    minTension: 0,
+    description: '35% 消费品占用，和平时期基础产能。',
+  },
+  early_mob: {
+    id: 'early_mob',
+    name: '早期动员',
+    costPp: 75,
+    consumerGoodsRatio: 0.25,
+    milOutputMult: 1.0,
+    constructionSpeedMult: 1.05,
+    minTension: 5,
+    description: '25% 消费品占用，工业建造与军工小幅提速。',
+  },
+  war_economy: {
+    id: 'war_economy',
+    name: '战时经济',
+    costPp: 110,
+    consumerGoodsRatio: 0.18,
+    milOutputMult: 1.18,
+    constructionSpeedMult: 1.25,
+    minTension: 15,
+    description: '18% 消费品占用，军工产出 +18%，建造速度 +25%。',
+  },
+  total_mob: {
+    id: 'total_mob',
+    name: '总动员',
+    costPp: 150,
+    consumerGoodsRatio: 0.1,
+    milOutputMult: 1.32,
+    constructionSpeedMult: 1.4,
+    minTension: 35,
+    description: '10% 消费品占用，军工产出 +32%，建造速度 +40%。',
+  },
+};
+
+export interface SupportCompanyDef {
+  id: SupportCompanyId;
+  name: string;
+  xpCost: number;
+  softAttackBonus: number;
+  hardAttackBonus: number;
+  defenseBonus: number;
+  breakthroughBonus: number;
+  speedBonus: number;
+  entrenchBonus: number;
+  fortBusterRatio: number;
+  description: string;
+}
+
+export const SUPPORT_COMPANIES: Record<SupportCompanyId, SupportCompanyDef> = {
+  artillery_sup: {
+    id: 'artillery_sup',
+    name: '支援炮兵连',
+    xpCost: 10,
+    softAttackBonus: 6,
+    hardAttackBonus: 1,
+    defenseBonus: 2,
+    breakthroughBonus: 2,
+    speedBonus: 0,
+    entrenchBonus: 0,
+    fortBusterRatio: 0,
+    description: '软攻 +6、防御 +2，显著增强火力压制。',
+  },
+  engineer_sup: {
+    id: 'engineer_sup',
+    name: '工兵连',
+    xpCost: 10,
+    softAttackBonus: 1,
+    hardAttackBonus: 0,
+    defenseBonus: 5,
+    breakthroughBonus: 3,
+    speedBonus: 0,
+    entrenchBonus: 8,
+    fortBusterRatio: 0.45,
+    description: '壕沟上限 +8%、防御 +5，攻打陆地要塞惩罚减半。',
+  },
+  recon_sup: {
+    id: 'recon_sup',
+    name: '侦察连',
+    xpCost: 8,
+    softAttackBonus: 1,
+    hardAttackBonus: 0,
+    defenseBonus: 2,
+    breakthroughBonus: 4,
+    speedBonus: 0.35,
+    entrenchBonus: 0,
+    fortBusterRatio: 0,
+    description: '行军速度提升、突破 +4，强化机动包抄。',
+  },
+  antitank_sup: {
+    id: 'antitank_sup',
+    name: '反坦克炮连',
+    xpCost: 12,
+    softAttackBonus: 1,
+    hardAttackBonus: 10,
+    defenseBonus: 4,
+    breakthroughBonus: 1,
+    speedBonus: 0,
+    entrenchBonus: 0,
+    fortBusterRatio: 0,
+    description: '硬攻 +10、防御 +4，有效反制敌方装甲突击。',
+  },
+};
+
+export interface ConstructionMeta {
+  kind: ConstructionKind;
+  name: string;
+  cost: number;
+  maxLevel?: number;
+}
+
+export const CONSTRUCTION_CATALOG: Record<ConstructionKind, ConstructionMeta> = {
+  civ: { kind: 'civ', name: '民用工厂', cost: 110 },
+  mil: { kind: 'mil', name: '军用工厂', cost: 85 },
+  infra: { kind: 'infra', name: '基础设施', cost: 55, maxLevel: 10 },
+  fort: { kind: 'fort', name: '陆地要塞', cost: 50, maxLevel: 5 },
+};
 
 export interface AssetEntry {
   url: string | null;
@@ -67,6 +274,12 @@ export interface AssetManifest {
   };
 }
 
+export interface SharedBorder {
+  a: string;
+  b: string;
+  segments: Array<Array<[number, number]>>;
+}
+
 export interface ScenarioStateData {
   id: string;
   hoi4StateId: number;
@@ -78,6 +291,7 @@ export interface ScenarioStateData {
   infrastructure: number;
   civFactories: number;
   milFactories: number;
+  fortLevel?: number;
   manpower: number;
   victoryPoints: number;
   isCoastal: boolean;
@@ -99,6 +313,7 @@ export interface ScenarioCountryData {
   stability: number;
   warSupport: number;
   playable: boolean;
+  faction?: FactionId | null;
 }
 
 export interface ScenarioMapData {
@@ -109,6 +324,7 @@ export interface ScenarioMapData {
   worldWidth: number;
   worldHeight: number;
   straitLinks?: Array<[string, string]>;
+  borders?: SharedBorder[];
   countries: Record<string, ScenarioCountryData>;
   states: ScenarioStateData[];
 }
@@ -199,7 +415,6 @@ export interface DivisionTemplate {
   hardAttack: number;
   defense: number;
   breakthrough: number;
-  /** Base km/h-like abstract progress per hour (100 progress = cross 1 state). */
   speed: number;
   manpowerCost: number;
   equipmentCost: Partial<Record<EquipmentType, number>>;
@@ -286,7 +501,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentType, EquipmentMeta> = {
 
 export interface MoveOrder {
   path: string[];
-  progress: number; // 0..100 towards path[0]
+  progress: number;
 }
 
 export interface Division {
@@ -295,9 +510,9 @@ export interface Division {
   owner: string;
   archetype: DivisionArchetype;
   stateId: string;
-  org: number; // 0..maxOrg
-  strength: number; // 0..100 (%)
-  entrenchment: number; // 0..20 (%)
+  org: number;
+  strength: number;
+  entrenchment: number;
   order: MoveOrder | null;
   inBattleId: string | null;
 }
@@ -307,14 +522,16 @@ export interface LandBattle {
   attackerTag: string;
   defenderTag: string;
   originStateId: string;
+  originStateIds: string[];
   targetStateId: string;
   attackerDivisionIds: string[];
   defenderDivisionIds: string[];
-  /** 0 (defender victory) .. 100 (attacker victory); starts at 50 */
   progress: number;
   hoursElapsed: number;
   attackerDamageDealt: number;
   defenderDamageDealt: number;
+  flankingBonusPct: number;
+  fortPenaltyPct: number;
 }
 
 export interface TrainingTask {
@@ -325,10 +542,26 @@ export interface TrainingTask {
   totalDays: number;
 }
 
+export interface ConstructionTask {
+  id: string;
+  stateId: string;
+  kind: ConstructionKind;
+  progress: number;
+  totalCost: number;
+}
+
+export interface BattlePlan {
+  id: string;
+  enemyTag: string;
+  mode: BattlePlanMode;
+  assignedDivisionIds: string[];
+  frontlineStateIds: string[];
+}
+
 export interface ProductionLine {
   equipment: EquipmentType;
   assignedMil: number;
-  efficiency: number; // 0.5..1.0
+  efficiency: number;
 }
 
 export interface FocusEffect {
@@ -336,13 +569,17 @@ export interface FocusEffect {
   manpower?: number;
   addCiv?: number;
   addMil?: number;
+  addFortStateId?: string;
+  addFortLevels?: number;
   worldTension?: number;
   armyAttackBonus?: number;
   armyDefenseBonus?: number;
+  armyXp?: number;
   spawnDivisions?: Array<{ archetype: DivisionArchetype; count: number }>;
   warGoalAgainst?: string;
   autoDeclareWar?: boolean;
   annexStateOwner?: string;
+  inviteFactionTag?: string;
 }
 
 export interface NationalFocusDef {
@@ -363,6 +600,35 @@ export interface ActiveFocusState {
   totalDays: number;
 }
 
+export interface EventChoiceEffect {
+  politicalPower?: number;
+  manpower?: number;
+  armyXp?: number;
+  worldTension?: number;
+  economyLaw?: EconomyLawId;
+  conscriptionLaw?: ConscriptionLawId;
+  declareWarAgainst?: string;
+  addFortStateId?: string;
+  addFortLevels?: number;
+  annexOwner?: string;
+}
+
+export interface EventChoice {
+  id: string;
+  label: string;
+  hint: string;
+  effect: EventChoiceEffect;
+}
+
+export interface PendingEvent {
+  id: string;
+  title: string;
+  body: string;
+  countryTag: string;
+  dateLabel: string;
+  choices: EventChoice[];
+}
+
 export interface CountryState {
   tag: string;
   name: string;
@@ -372,17 +638,24 @@ export interface CountryState {
   capitalStateId: string;
   playable: boolean;
   capitulated: boolean;
+  faction: FactionId | null;
+  conscriptionLaw: ConscriptionLawId;
+  economyLaw: EconomyLawId;
   politicalPower: number;
   manpower: number;
+  armyXp: number;
   stability: number;
   warSupport: number;
   armyAttackBonus: number;
   armyDefenseBonus: number;
+  templateUpgrades: Record<DivisionArchetype, SupportCompanyId[]>;
   completedFocuses: string[];
   activeFocus: ActiveFocusState | null;
   stockpile: Record<EquipmentType, number>;
   productionLines: ProductionLine[];
+  constructionQueue: ConstructionTask[];
   trainingQueue: TrainingTask[];
+  battlePlans: BattlePlan[];
   atWarWith: string[];
   warGoalsAgainst: string[];
 }
@@ -398,20 +671,21 @@ export interface StateRuntime {
   infrastructure: number;
   civFactories: number;
   milFactories: number;
+  fortLevel: number;
   manpower: number;
   victoryPoints: number;
   isCoastal: boolean;
   center: [number, number];
   polygons: Array<Array<[number, number]>>;
   neighbors: string[];
-  supplyLevel: number; // 0..100 computed dynamically
+  supplyLevel: number;
 }
 
 export interface GameClockState {
   year: number;
-  month: number; // 1..12
-  day: number; // 1..31
-  hour: number; // 0..23
+  month: number;
+  day: number;
+  hour: number;
   totalHours: number;
   paused: boolean;
   speed: GameSpeed;
@@ -430,13 +704,16 @@ export interface GameWorldState {
   worldWidth: number;
   worldHeight: number;
   straitLinks: Array<[string, string]>;
+  borders: SharedBorder[];
   playerTag: string;
-  worldTension: number; // 0..100
+  worldTension: number;
   clock: GameClockState;
   countries: Record<string, CountryState>;
   states: Record<string, StateRuntime>;
   divisions: Record<string, Division>;
   battles: Record<string, LandBattle>;
+  pendingEvent: PendingEvent | null;
+  triggeredEventIds: string[];
   logs: GameLogEntry[];
   nextIdCounter: number;
 }

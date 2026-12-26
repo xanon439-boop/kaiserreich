@@ -4,11 +4,16 @@ import rawEuropeMap from '../data/map_europe_1936.json';
 import { DirtyFlags, GameEngine } from '../engine';
 import type {
   AssetManifest,
+  BattlePlanMode,
+  ConscriptionLawId,
+  ConstructionKind,
   DivisionArchetype,
+  EconomyLawId,
   EquipmentType,
   GameSpeed,
   MapMode,
   ScenarioMapData,
+  SupportCompanyId,
 } from '../engine';
 import { AssetLoader } from '../renderer/AssetLoader';
 
@@ -17,12 +22,26 @@ export const ASSET_MANIFEST = rawManifest as unknown as AssetManifest;
 
 export const AUTOSAVE_STORAGE_KEY = 'hoi4_mobile_mvp_quicksave_v1';
 
-// Engine and AssetLoader live outside Zustand reactive diffing so the 60fps Canvas
-// reads simulation state directly with zero React overhead.
 export const gameEngine = new GameEngine(EUROPE_1936_SCENARIO, 'GER');
 export const assetLoader = new AssetLoader(ASSET_MANIFEST);
 
-export type ActiveModal = 'none' | 'focus' | 'production' | 'diplomacy' | 'save' | 'assets' | 'logs';
+export type ActiveModal =
+  | 'none'
+  | 'focus'
+  | 'production'
+  | 'diplomacy'
+  | 'army'
+  | 'laws'
+  | 'save'
+  | 'assets'
+  | 'logs';
+
+export interface CameraFocusRequest {
+  x: number;
+  y: number;
+  zoom?: number;
+  seq: number;
+}
 
 export interface GameUiStore {
   screen: 'select' | 'playing';
@@ -33,9 +52,9 @@ export interface GameUiStore {
   commandMoveArmed: boolean;
   activeModal: ActiveModal;
   toast: { id: number; text: string } | null;
+  cameraFocusReq: CameraFocusRequest | null;
 
-  // Fine-grained dirty-flag revision counters: UI components subscribe ONLY to the
-  // slice they display, preventing unnecessary React renders during simulation ticks.
+  // Fine-grained dirty-flag revision counters
   clockRev: number;
   mapRev: number;
   unitsRev: number;
@@ -45,6 +64,7 @@ export interface GameUiStore {
   productionRev: number;
   diplomacyRev: number;
   logsRev: number;
+  eventRev: number;
 
   // Navigation & Selection
   startNewCampaign: (playerTag: string) => void;
@@ -53,9 +73,11 @@ export interface GameUiStore {
   setActiveModal: (modal: ActiveModal) => void;
   selectState: (stateId: string | null) => void;
   selectDivisions: (divisionIds: string[], armMove?: boolean) => void;
+  toggleDivisionInSelection: (divisionId: string) => void;
   selectBattle: (battleId: string | null) => void;
   setCommandMoveArmed: (armed: boolean) => void;
   clearSelection: () => void;
+  focusOnState: (stateId: string, zoom?: number) => void;
   showToast: (text: string) => void;
 
   // Engine Action Wrappers
@@ -64,20 +86,29 @@ export interface GameUiStore {
   setSpeed: (speed: GameSpeed) => void;
   issueMoveOrder: (targetStateId: string) => boolean;
   haltSelectedDivisions: () => void;
+  assignBattlePlan: (enemyTag: string, divisionIds: string[], mode?: BattlePlanMode) => boolean;
+  setBattlePlanMode: (enemyTag: string, mode: BattlePlanMode) => boolean;
+  deleteBattlePlan: (enemyTag: string) => void;
   startFocus: (focusId: string) => boolean;
   adjustProduction: (equipment: EquipmentType, delta: number) => boolean;
+  queueConstruction: (stateId: string, kind: ConstructionKind) => boolean;
+  cancelConstruction: (taskId: string) => boolean;
   trainDivision: (archetype: DivisionArchetype, deployStateId: string) => boolean;
-  buildInState: (stateId: string, kind: 'civ' | 'mil' | 'infra') => boolean;
+  addTemplateSupport: (archetype: DivisionArchetype, companyId: SupportCompanyId) => boolean;
+  setConscriptionLaw: (lawId: ConscriptionLawId) => boolean;
+  setEconomyLaw: (lawId: EconomyLawId) => boolean;
+  inviteToFaction: (targetTag: string) => boolean;
   declareWar: (targetTag: string) => boolean;
+  chooseEventOption: (choiceId: string) => boolean;
   quickSaveToBrowser: () => boolean;
   quickLoadFromBrowser: () => boolean;
   importSaveJson: (raw: string) => { ok: boolean; error?: string };
 }
 
 let toastSeq = 1;
+let focusSeq = 1;
 
 export const useGameStore = create<GameUiStore>((set, get) => {
-  // Bridge engine dirty flags -> granular Zustand slice counters
   gameEngine.subscribe((mask) => {
     set((prev) => {
       const next: Partial<GameUiStore> = {};
@@ -85,7 +116,6 @@ export const useGameStore = create<GameUiStore>((set, get) => {
       if (mask & DirtyFlags.MAP) next.mapRev = prev.mapRev + 1;
       if (mask & DirtyFlags.UNITS) {
         next.unitsRev = prev.unitsRev + 1;
-        // Prune any disbanded divisions from selection
         const divs = gameEngine.getWorld().divisions;
         const alive = prev.selectedDivisionIds.filter((id) => Boolean(divs[id]));
         if (alive.length !== prev.selectedDivisionIds.length) {
@@ -104,6 +134,7 @@ export const useGameStore = create<GameUiStore>((set, get) => {
       if (mask & DirtyFlags.PRODUCTION) next.productionRev = prev.productionRev + 1;
       if (mask & DirtyFlags.DIPLOMACY) next.diplomacyRev = prev.diplomacyRev + 1;
       if (mask & DirtyFlags.LOGS) next.logsRev = prev.logsRev + 1;
+      if (mask & DirtyFlags.EVENT) next.eventRev = prev.eventRev + 1;
       return next;
     });
   });
@@ -117,6 +148,7 @@ export const useGameStore = create<GameUiStore>((set, get) => {
     commandMoveArmed: false,
     activeModal: 'none',
     toast: null,
+    cameraFocusReq: null,
 
     clockRev: 0,
     mapRev: 0,
@@ -127,6 +159,7 @@ export const useGameStore = create<GameUiStore>((set, get) => {
     productionRev: 0,
     diplomacyRev: 0,
     logsRev: 0,
+    eventRev: 0,
 
     startNewCampaign: (playerTag) => {
       gameEngine.resetScenario(EUROPE_1936_SCENARIO, playerTag);
@@ -147,7 +180,6 @@ export const useGameStore = create<GameUiStore>((set, get) => {
     },
 
     setMapMode: (mode) => set({ mapMode: mode }),
-
     setActiveModal: (modal) => set({ activeModal: modal }),
 
     selectState: (stateId) =>
@@ -168,6 +200,16 @@ export const useGameStore = create<GameUiStore>((set, get) => {
       });
     },
 
+    toggleDivisionInSelection: (divisionId) => {
+      const prev = get().selectedDivisionIds;
+      const exists = prev.includes(divisionId);
+      const next = exists ? prev.filter((id) => id !== divisionId) : [...prev, divisionId];
+      set({
+        selectedDivisionIds: next,
+        commandMoveArmed: next.length > 0,
+      });
+    },
+
     selectBattle: (battleId) =>
       set({
         selectedBattleId: battleId,
@@ -183,6 +225,19 @@ export const useGameStore = create<GameUiStore>((set, get) => {
         selectedBattleId: null,
         commandMoveArmed: false,
       }),
+
+    focusOnState: (stateId, zoom) => {
+      const st = gameEngine.getWorld().states[stateId];
+      if (!st) return;
+      set({
+        cameraFocusReq: {
+          x: st.center[0],
+          y: st.center[1],
+          zoom,
+          seq: ++focusSeq,
+        },
+      });
+    },
 
     showToast: (text) => {
       const id = ++toastSeq;
@@ -217,7 +272,8 @@ export const useGameStore = create<GameUiStore>((set, get) => {
         );
         set({ commandMoveArmed: false });
       } else {
-        const controllerName = world.countries[targetState.controller]?.name ?? targetState.controller;
+        const controllerName =
+          world.countries[targetState.controller]?.name ?? targetState.controller;
         showToast(
           targetState.controller !== world.playerTag
             ? `无法进入 ${targetState.name}：尚未与 ${controllerName} 处于战争状态`
@@ -235,6 +291,37 @@ export const useGameStore = create<GameUiStore>((set, get) => {
       showToast('已停止选中部队的当前指令');
     },
 
+    assignBattlePlan: (enemyTag, divisionIds, mode = 'defend') => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.createOrUpdateBattlePlan(tag, enemyTag, divisionIds, mode);
+      const enemyName = gameEngine.getWorld().countries[enemyTag]?.name ?? enemyTag;
+      if (ok) {
+        get().showToast(
+          mode === 'execute'
+            ? `已对 ${enemyName} 战线部署 ${divisionIds.length} 师并启动总攻！`
+            : `已将 ${divisionIds.length} 师分配至 ${enemyName} 前线自动填线`,
+        );
+      } else {
+        get().showToast(`无法建立对 ${enemyName} 的陆地前线（请确认接壤且有可用师团）`);
+      }
+      return ok;
+    },
+
+    setBattlePlanMode: (enemyTag, mode) => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.setBattlePlanMode(tag, enemyTag, mode);
+      if (ok) {
+        get().showToast(mode === 'execute' ? '作战计划：全线发起进攻！' : '作战计划：转入前线固守');
+      }
+      return ok;
+    },
+
+    deleteBattlePlan: (enemyTag) => {
+      const tag = gameEngine.getWorld().playerTag;
+      gameEngine.deleteBattlePlan(tag, enemyTag);
+      get().showToast('已解散该方向作战计划');
+    },
+
     startFocus: (focusId) => {
       const tag = gameEngine.getWorld().playerTag;
       const ok = gameEngine.startFocus(tag, focusId);
@@ -247,19 +334,57 @@ export const useGameStore = create<GameUiStore>((set, get) => {
       return gameEngine.adjustProductionLine(tag, equipment, delta);
     },
 
+    queueConstruction: (stateId, kind) => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.queueConstruction(tag, stateId, kind);
+      if (ok) get().showToast('已加入民用工厂建造队列（每日 00:00 施工）');
+      else get().showToast('该州该建筑已达等级上限');
+      return ok;
+    },
+
+    cancelConstruction: (taskId) => {
+      const tag = gameEngine.getWorld().playerTag;
+      return gameEngine.cancelConstruction(tag, taskId);
+    },
+
     trainDivision: (archetype, deployStateId) => {
       const tag = gameEngine.getWorld().playerTag;
       const ok = gameEngine.queueDivisionTraining(tag, archetype, deployStateId);
-      if (ok) get().showToast('已加入新师训练队列');
+      if (ok) get().showToast('已加入新师整编队列');
       else get().showToast('人力或库存装备不足，无法组建该编制');
       return ok;
     },
 
-    buildInState: (stateId, kind) => {
+    addTemplateSupport: (archetype, companyId) => {
       const tag = gameEngine.getWorld().playerTag;
-      const ok = gameEngine.buildInState(tag, stateId, kind);
-      if (ok) get().showToast('扩建项目已立即投入运作');
-      else get().showToast('政治点数不足或已达上限');
+      const ok = gameEngine.addTemplateSupport(tag, archetype, companyId);
+      if (ok) get().showToast('已成功为编制加装支援连！');
+      else get().showToast('陆军经验不足或已加装此支援连');
+      return ok;
+    },
+
+    setConscriptionLaw: (lawId) => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.setConscriptionLaw(tag, lawId);
+      if (ok) get().showToast('已颁布新征兵法案');
+      else get().showToast('政治点数不足');
+      return ok;
+    },
+
+    setEconomyLaw: (lawId) => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.setEconomyLaw(tag, lawId);
+      if (ok) get().showToast('已切换新经济法案');
+      else get().showToast('政治点数不足或尚未满足紧张度/战时条件');
+      return ok;
+    },
+
+    inviteToFaction: (targetTag) => {
+      const tag = gameEngine.getWorld().playerTag;
+      const ok = gameEngine.inviteToFaction(tag, targetTag);
+      const name = gameEngine.getWorld().countries[targetTag]?.name ?? targetTag;
+      if (ok) get().showToast(`${name} 已加入我方阵营！`);
+      else get().showToast(`邀请 ${name} 失败（需 50 PP 且意识形态相近）`);
       return ok;
     },
 
@@ -271,6 +396,10 @@ export const useGameStore = create<GameUiStore>((set, get) => {
         get().showToast(`已正式向 ${name} 宣战！`);
       }
       return ok;
+    },
+
+    chooseEventOption: (choiceId) => {
+      return gameEngine.chooseEventOption(choiceId);
     },
 
     quickSaveToBrowser: () => {

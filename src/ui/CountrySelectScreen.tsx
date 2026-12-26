@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { FolderOpen, Play, RotateCcw, Shield, Wrench } from 'lucide-react';
+import { FACTIONS_META } from '../engine';
 import {
   ASSET_MANIFEST,
   AUTOSAVE_STORAGE_KEY,
@@ -73,7 +74,7 @@ export function CountrySelectScreen() {
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#c9a556] font-semibold">
-              1936 EUROPEAN THEATER · MOBILE STRATEGY MVP
+              1936 EUROPEAN THEATER · MOBILE GRAND STRATEGY
             </p>
             <h1 className="font-serif-military text-xl sm:text-2xl font-bold tracking-wide text-[#f2ead9] mt-0.5">
               钢铁雄心 · 1936 欧洲风云
@@ -85,7 +86,7 @@ export function CountrySelectScreen() {
               id="btn-open-assets-guide"
               type="button"
               onClick={() => setActiveModal('assets')}
-              className="hoi-btn px-2.5 py-1.5 rounded text-xs flex items-center gap-1.5"
+              className="hoi-btn px-2.5 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5 text-[#d5b15c]" />
               <span>
@@ -122,6 +123,14 @@ export function CountrySelectScreen() {
                   >
                     {(IDEOLOGY_LABELS[selectedCountry.ideology] ?? IDEOLOGY_LABELS.neutrality).text}
                   </span>
+                  {selectedCountry.faction && (
+                    <span
+                      className="text-[11px] px-2 py-0.5 rounded font-semibold text-white"
+                      style={{ backgroundColor: FACTIONS_META[selectedCountry.faction].color }}
+                    >
+                      {FACTIONS_META[selectedCountry.faction].name}
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-[#a8a194] mt-1">
                   国家元首：<span className="text-[#e3dccb]">{selectedCountry.leaderName}</span>
