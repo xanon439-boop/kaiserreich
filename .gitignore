@@ -19,6 +19,7 @@ public/assets/hoi4/
 .android-build/
 .android-keystore/
 release/*.apk
+release/*.idsig
 
 # Python artifacts
 __pycache__/
