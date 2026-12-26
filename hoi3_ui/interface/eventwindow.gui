@@ -1,0 +1,306 @@
+bg_event_temp = {
+	visible = temp_chi
+guiTypes = {
+	windowType = {
+		name = "EventWindow"
+		backGround="Background"
+		position = { x=112 y=84 }	
+		size = { x=820 y=680 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		guiButtonType = {
+			name = "Background"	
+			quadTextureSprite ="GFX_bg_event_chi"
+			tooltip = ""	
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+		iconType =
+		{
+			name ="event_images"
+			spriteType = "GFX_event_no_image"
+			position = { x= 142 y = 33 }
+			Orientation = "UPPER_LEFT"
+		}	
+		textBoxType = {
+				name = "Title"
+				position = { x = 388 y = 64 }
+				textureFile = ""
+				font = "Arial16_black"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"	
+				maxWidth = 310
+				maxHeight = 36
+				format = left
+			}
+			
+		textBoxType = {
+				name = "Subtitle"
+				position = { x = 388 y = 94 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = ""
+				maxWidth = 310
+				maxHeight = 16
+				format = left
+			}
+		
+		instantTextBoxType = {
+				name = "Description"
+				position = { x = 388 y = 125 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"	
+				maxWidth = 310
+				maxHeight = 435
+				format = left
+			}
+	}
+	guiButtonType = {
+		name = "EventOptionButton"
+		position = { x = 406 y = 609 }
+		quadTextureSprite ="GFX_button_standard_511"
+		tooltip = ""
+		tooltipText =""
+		delayedTooltipText = ""
+		buttonText = "I Do."
+		buttonFont = "Arial12_black"
+	}
+	positionType = {
+		name = "event_option_offset"
+		position = { x = 406 y = 30 }
+	    }
+    }
+}
+bg_event_temp = {
+	visible = temp_chc
+guiTypes = {
+	windowType = {
+		name = "EventWindow"
+		backGround="Background"
+		position = { x=112 y=84 }
+		size = { x=820 y=680 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		guiButtonType = {
+			name = "Background"
+			quadTextureSprite ="GFX_bg_event_chc"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+		iconType =
+		{
+			name ="event_images"
+			spriteType = "GFX_event_no_image"
+			position = { x= 32 y = 42 }
+			size = { x=269 y=290 }
+			scaleMode = contain
+			Orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+				name = "Title"
+				position = { x = 298 y = 44 }
+				textureFile = ""
+				font = "EventTitleVertical"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"
+				maxWidth = 64
+				maxHeight = 244
+				alignment = center
+				writingMode = vertical_rl
+				wrap = yes
+			}
+
+		textBoxType = {
+				name = "Subtitle"
+				position = { x = 298 y = 292 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = ""
+				maxWidth = 64
+				maxHeight = 16
+				format = left
+			}
+
+		instantTextBoxType = {
+				name = "Description"
+				position = { x = 32 y = 334 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"
+				maxWidth = 328
+				maxHeight = 258
+				format = left
+			}
+	}
+	guiButtonType = {
+		name = "EventOptionButton"
+		position = { x = 72 y = 602 }
+		quadTextureSprite ="GFX_button_standard_511"
+		tooltip = ""
+		tooltipText =""
+		delayedTooltipText = ""
+		buttonText = "I Do."
+		buttonFont = "Arial12_black"
+	}
+	positionType = {
+		name = "event_option_offset"
+		position = { x = 72 y = 30 }
+	    }
+    }
+}
+bg_event_temp = {
+	visible = temp_jap
+guiTypes = {
+	windowType = {
+		name = "EventWindow"
+		backGround="Background"
+		position = { x=112 y=84 }
+		size = { x=820 y=680 }
+		moveable = 1
+		dontRender = ""
+		horizontalBorder= ""
+		verticalBorder= ""
+		fullScreen = no
+		guiButtonType = {
+			name = "Background"
+			quadTextureSprite ="GFX_bg_event_jap"
+			tooltip = ""
+			tooltipText =""
+			delayedTooltipText = ""
+		}
+		iconType =
+		{
+			name ="event_images"
+			spriteType = "GFX_event_no_image"
+			position = { x= 388 y = 42 }
+			size = { x=256 y=398 }
+			scaleMode = contain
+			Orientation = "UPPER_LEFT"
+		}
+		textBoxType = {
+				name = "Title"
+				position = { x = 642 y = 48 }
+				textureFile = ""
+				font = "EventTitleVertical"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"
+				maxWidth = 48
+				maxHeight = 348
+				alignment = center
+				writingMode = vertical_rl
+				wrap = yes
+			}
+
+		textBoxType = {
+				name = "Subtitle"
+				position = { x = 642 y = 402 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = ""
+				maxWidth = 48
+				maxHeight = 16
+				format = left
+			}
+
+		instantTextBoxType = {
+				name = "Description"
+				position = { x = 36 y = 44 }
+				textureFile = ""
+				font = "Arial14_black"
+				borderSize = {x = 0 y = 0}
+				text = "Long text here!"
+				maxWidth = 326
+				maxHeight = 546
+				format = left
+			}
+	}
+	guiButtonType = {
+		name = "EventOptionButton"
+		position = { x = 64 y = 602 }
+		quadTextureSprite ="GFX_button_standard_511"
+		tooltip = ""
+		tooltipText =""
+		delayedTooltipText = ""
+		buttonText = "I Do."
+		buttonFont = "Arial12_black"
+	}
+	positionType = {
+		name = "event_option_offset"
+		position = { x = 64 y = 30 }
+	    }
+    }
+}
+bg_event_temp = {
+	name = temp_normal
+	default = yes
+	guiTypes = {
+		windowType = {
+			name = "EventWindow"
+			backGround = "Background"
+			position = { x = 112 y = 84 }
+			size = { x = 464 y = 368 }
+			moveable = 1
+			fullScreen = no
+			guiButtonType = {
+				name = "Background"
+				quadTextureSprite = "GFX_bg_event_normal"
+			}
+			textBoxType = {
+				name = "Title"
+				position = { x = 42 y = 17 }
+				font = "Arial16_black"
+				maxWidth = 398
+				maxHeight = 25
+				alignment = center
+			}
+			textBoxType = {
+				name = "Subtitle"
+				position = { x = 42 y = 44 }
+				font = "Arial14_black"
+				maxWidth = 398
+				maxHeight = 16
+				alignment = center
+			}
+			iconType = {
+				name = "event_images"
+				spriteType = "GFX_event_no_image"
+				position = { x = 42 y = 68 }
+				size = { x = 148 y = 202 }
+				scaleMode = contain
+				Orientation = "UPPER_LEFT"
+			}
+			instantTextBoxType = {
+				name = "Description"
+				position = { x = 200 y = 68 }
+				font = "Arial14_black"
+				maxWidth = 240
+				maxHeight = 202
+				format = left
+			}
+		}
+		guiButtonType = {
+			name = "EventOptionButton"
+			position = { x = 116 y = 286 }
+			quadTextureSprite = "GFX_button_standard_511"
+			buttonFont = "Arial12_black"
+			alignment = center
+		}
+		positionType = {
+			name = "event_option_offset"
+			position = { x = 116 y = 30 }
+		}
+	}
+}
