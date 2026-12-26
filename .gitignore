@@ -18,7 +18,6 @@ public/assets/hoi4/
 # Android APK build intermediates & signing keystore
 .android-build/
 .android-keystore/
-release/*.apk
 release/*.idsig
 
 # Python artifacts
