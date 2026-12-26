@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --surface-0: #0d1217;
+  --surface-1: #141b22;
+  --surface-2: #1c2530;
+  --surface-3: #263240;
+  --border-steel: #313e4d;
+  --border-brass: #9e7f3e;
+  --accent-brass: #d5b15c;
+  --accent-olive: #4a7a56;
+  --accent-crimson: #c23b3b;
+  --ink-primary: #ece5d5;
+  --ink-secondary: #a8a194;
+  --ink-muted: #767c85;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-0);
+  color: var(--ink-primary);
+  font-family:
+    "Inter",
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  overscroll-behavior: none;
+}
+
+.font-serif-military {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, "Times New Roman", serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hoi-panel {
+  background: linear-gradient(180deg, rgba(28, 37, 48, 0.96) 0%, rgba(18, 24, 31, 0.97) 100%);
+  border: 1px solid var(--border-steel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.hoi-btn {
+  background: linear-gradient(180deg, #273341 0%, #1c2530 100%);
+  border: 1px solid #394859;
+  color: var(--ink-primary);
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.hoi-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #314052 0%, #232e3b 100%);
+  border-color: #54687d;
+}
+
+.hoi-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hoi-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.hoi-btn-brass {
+  background: linear-gradient(180deg, #a6853c 0%, #7c6025 100%);
+  border: 1px solid #d5b15c;
+  color: #fffaf0;
+}
+
+.hoi-btn-brass:hover:not(:disabled) {
+  background: linear-gradient(180deg, #bd9847 0%, #8f6e2b 100%);
+}
+
+.hoi-btn-crimson {
+  background: linear-gradient(180deg, #a33232 0%, #752020 100%);
+  border: 1px solid #d95555;
+  color: #fff6f6;
+}
+
+.hoi-btn-crimson:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ba3c3c 0%, #8a2626 100%);
+}
+
+.hoi-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.hoi-scroll::-webkit-scrollbar-track {
+  background: rgba(13, 18, 23, 0.5);
+}
+
+.hoi-scroll::-webkit-scrollbar-thumb {
+  background: #384657;
+  border-radius: 3px;
+}
