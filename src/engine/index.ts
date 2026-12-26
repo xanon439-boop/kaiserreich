@@ -1,11 +1,20 @@
 export { GameEngine } from './GameEngine';
 export type { CountrySummary, EngineDirtyListener } from './GameEngine';
+export {
+  computeNavalSupremacy,
+  evaluateAirSupportOverState,
+  findSeaLink,
+  getPlayerAirPresence,
+} from './airNaval';
 export { computeFrontlineStates, syncAllBattlePlans } from './battlePlan';
 export { getEffectiveDivisionStats } from './combat';
 export type { EffectiveDivisionStats } from './combat';
 export { getFocusById, getFocusTreeForCountry } from './focuses';
+export { createInitialGeneralsForCountry } from './generals';
 export { canEnterState, findShortestStatePath, getImmediateReachableStates } from './pathfinding';
 export { SAVE_SCHEMA_VERSION, deserializeGameState, serializeGameState } from './serialization';
+export { TECH_TREE, getCountryTechModifiers, getTechById } from './tech';
+export type { AggregatedTechModifiers } from './tech';
 export {
   CONSCRIPTION_LAWS,
   CONSTRUCTION_CATALOG,
@@ -14,11 +23,15 @@ export {
   ECONOMY_LAWS,
   EQUIPMENT_CATALOG,
   FACTIONS_META,
+  SEA_ZONES_META,
   SUPPORT_COMPANIES,
   TERRAIN_MODIFIERS,
 } from './types';
 export type {
   ActiveFocusState,
+  ActiveResearch,
+  AirMissionType,
+  AirWing,
   AssetEntry,
   AssetManifest,
   BattlePlan,
@@ -29,6 +42,7 @@ export type {
   ConstructionMeta,
   ConstructionTask,
   CountryState,
+  DailyStatSnapshot,
   Division,
   DivisionArchetype,
   DivisionTemplate,
@@ -45,22 +59,32 @@ export type {
   GameLogEntry,
   GameSpeed,
   GameWorldState,
+  General,
   IdeologyType,
   LandBattle,
   MapMode,
   MoveOrder,
   NationalFocusDef,
+  PeaceConference,
+  PeaceDemandAction,
   PendingEvent,
   ProductionLine,
   SaveGamePayload,
   ScenarioCountryData,
   ScenarioMapData,
   ScenarioStateData,
+  SeaLink,
+  SeaZoneId,
+  SeaZoneMeta,
   SharedBorder,
   StateRuntime,
   SupportCompanyDef,
   SupportCompanyId,
+  TechCategory,
+  TechDef,
+  TechEffect,
   TerrainModifier,
   TerrainType,
   TrainingTask,
+  WarStats,
 } from './types';

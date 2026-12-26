@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  Award,
   CheckCircle2,
   Copy,
   Crosshair,
@@ -50,7 +51,10 @@ import {
   gameEngine,
   useGameStore,
 } from '../store/gameStore';
+import { AirNavyPanel } from './AirNavyPanel';
 import { FlagBadge } from './FlagBadge';
+import { TechTreePanel } from './TechTreePanel';
+import { WarStatsPanel } from './WarStatsPanel';
 
 function FocusIcon({ iconKey }: { iconKey: string }) {
   const url = assetLoader.getAssetUrl('icon', iconKey);
@@ -83,6 +87,9 @@ function describeFocusEffects(def: NationalFocusDef): string[] {
   if (eff.addCiv) tags.push(`民用工厂 +${eff.addCiv}`);
   if (eff.addMil) tags.push(`军用工厂 +${eff.addMil}`);
   if (eff.addFortLevels) tags.push(`陆地要塞 +${eff.addFortLevels}`);
+  if (eff.addNavalPower) tags.push(`海军战力 +${eff.addNavalPower}`);
+  if (eff.addFighters) tags.push(`战斗机 +${eff.addFighters}`);
+  if (eff.addCas) tags.push(`CAS攻击机 +${eff.addCas}`);
   if (eff.armyAttackBonus) tags.push(`陆军进攻 +${Math.round(eff.armyAttackBonus * 100)}%`);
   if (eff.armyDefenseBonus) tags.push(`陆军防御 +${Math.round(eff.armyDefenseBonus * 100)}%`);
   if (eff.spawnDivisions) {
@@ -119,6 +126,7 @@ export function ManagementModals() {
   const declareWar = useGameStore((s) => s.declareWar);
   const assignBattlePlan = useGameStore((s) => s.assignBattlePlan);
   const setBattlePlanMode = useGameStore((s) => s.setBattlePlanMode);
+  const assignGeneralToPlan = useGameStore((s) => s.assignGeneralToPlan);
   const deleteBattlePlan = useGameStore((s) => s.deleteBattlePlan);
   const selectDivisions = useGameStore((s) => s.selectDivisions);
   const focusOnState = useGameStore((s) => s.focusOnState);
@@ -152,14 +160,17 @@ export function ManagementModals() {
       : ownedStates[0]?.id ?? country.capitalStateId;
 
   const modalTitle: Record<typeof activeModal, string> = {
-    focus: `${country.name} · 国家国策树`,
+    focus: `${country.name} · 凯撒世界国策树`,
+    tech: `${country.name} · 科技树与陆军学说`,
     production: '军工生产 · 建造与编制设计',
-    army: `陆军总司令部 · 共 ${summary.divisionCount} 师`,
+    air_navy: `${country.name} · 战区空军与制海权`,
+    army: `陆军总司令部与名将 · 共 ${summary.divisionCount} 师`,
     laws: `${country.name} · 内政与国家法案`,
-    diplomacy: '欧洲阵营外交与宣战',
-    save: '存档 / 读档（JSON）',
+    diplomacy: '凯撒世界欧洲阵营外交',
+    stats: '战损统计与列强国力曲线',
+    save: '存档 / 读档（JSON v3）',
     logs: '战区态势战报',
-    assets: '本地 HOI4 素材与地图管线',
+    assets: '本地 HOI4 / KR 素材提取管线',
   };
 
   const handleDownloadJson = () => {
@@ -168,7 +179,7 @@ export function ManagementModals() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hoi4_europe_${country.tag}_${world.clock.year}-${String(world.clock.month).padStart(2, '0')}-${String(world.clock.day).padStart(2, '0')}.json`;
+    a.download = `kr_europe_${country.tag}_${world.clock.year}-${String(world.clock.month).padStart(2, '0')}-${String(world.clock.day).padStart(2, '0')}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('已导出 JSON 存档文件');
@@ -228,6 +239,10 @@ export function ManagementModals() {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto hoi-scroll p-4 space-y-4">
+          {activeModal === 'tech' && <TechTreePanel />}
+          {activeModal === 'air_navy' && <AirNavyPanel />}
+          {activeModal === 'stats' && <WarStatsPanel />}
+
           {/* 1. NATIONAL FOCUS TREE */}
           {activeModal === 'focus' && (() => {
             const tree = getFocusTreeForCountry(country.tag);
@@ -766,7 +781,7 @@ export function ManagementModals() {
                           key={plan.id}
                           className="rounded bg-[#10161c] border border-[#2b3847] px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                         >
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <FlagBadge
                               tag={plan.enemyTag}
                               color={world.countries[plan.enemyTag]?.color}
@@ -777,6 +792,26 @@ export function ManagementModals() {
                               对 <strong>{world.countries[plan.enemyTag]?.name}</strong> 战线 ·{' '}
                               {plan.assignedDivisionIds.length} 师 / {plan.frontlineStateIds.length} 州
                             </span>
+                            <select
+                              aria-label="任命战线将领"
+                              value={plan.generalId ?? ''}
+                              onChange={(e) => {
+                                const gid = e.target.value;
+                                if (gid) {
+                                  assignGeneralToPlan(gid, plan.enemyTag);
+                                } else if (plan.generalId) {
+                                  assignGeneralToPlan(plan.generalId, null);
+                                }
+                              }}
+                              className="bg-[#16202a] border border-[#4a412a] rounded px-1.5 py-0.5 text-[11px] text-[#f2cf74]"
+                            >
+                              <option value="">未任命将领</option>
+                              {country.generals.map((g) => (
+                                <option key={g.id} value={g.id}>
+                                  ★ {g.name} (攻{g.attack}/防{g.defense}/后{g.logistics})
+                                </option>
+                              ))}
+                            </select>
                           </div>
                           <div className="flex items-center gap-1.5">
                             {plan.mode === 'execute' ? (
@@ -812,6 +847,42 @@ export function ManagementModals() {
                     </div>
                   )}
                 </section>
+
+                {/* Historical KR Generals Roster */}
+                {country.generals.length > 0 && (
+                  <section className="space-y-1.5">
+                    <div className="text-[11px] font-semibold text-[#e6c473] flex items-center gap-1.5">
+                      <Award className="w-3.5 h-3.5" />
+                      <span>陆军将领花名册（挂帅战线自动提供攻防加成并积累实战经验）</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {country.generals.map((gen) => (
+                        <div
+                          key={gen.id}
+                          className="rounded bg-[#131b23] border border-[#2c3947] px-3 py-2 text-xs flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#f4ecd8] flex items-center gap-1.5">
+                              <span>{gen.name}</span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#272318] text-[#e8c66d] border border-[#615129]">
+                                {gen.title}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#9aa5b2] mt-0.5 tabular-nums">
+                              攻 {gen.attack} · 防 {gen.defense} · 后勤 {gen.logistics} · 经验{' '}
+                              {Math.floor(gen.xp)}
+                            </div>
+                          </div>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-[#10161c] border border-[#2a3644] text-[#b9c4cf] shrink-0">
+                            {gen.assignedPlanEnemyTag
+                              ? `对${world.countries[gen.assignedPlanEnemyTag]?.name ?? gen.assignedPlanEnemyTag}`
+                              : '待命'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
                 {/* Complete Division Roster */}
                 <section className="space-y-1.5">
@@ -1051,8 +1122,9 @@ export function ManagementModals() {
                       !atWar &&
                       country.politicalPower >= 50 &&
                       (country.ideology === other.ideology ||
-                        other.ideology === 'neutrality' ||
-                        (country.faction === 'allies' && other.ideology === 'democratic'));
+                        other.ideology === 'authoritarian_democrat' ||
+                        other.ideology === 'paternal_autocrat' ||
+                        (country.faction === 'internationale' && other.ideology === 'syndicalist'));
 
                     return (
                       <div
@@ -1072,6 +1144,11 @@ export function ManagementModals() {
                                   style={{ backgroundColor: FACTIONS_META[other.faction].color }}
                                 >
                                   {FACTIONS_META[other.faction].name}
+                                </span>
+                              )}
+                              {other.puppetOf && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1d344a] text-[#9ad0ff] border border-[#3e72a3]">
+                                  附庸于 {world.countries[other.puppetOf]?.name ?? other.puppetOf}
                                 </span>
                               )}
                               {hasGoal && (
@@ -1188,12 +1265,21 @@ export function ManagementModals() {
 
               {importError && <p className="text-xs text-[#f07b7b]">{importError}</p>}
 
-              <div className="pt-2 border-t border-[#283442]">
+              <div className="pt-2 border-t border-[#283442] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  id="btn-open-assets-from-save"
+                  type="button"
+                  onClick={() => setActiveModal('assets')}
+                  className="hoi-btn py-2.5 rounded text-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Wrench className="w-4 h-4 text-[#8cb3d9]" />
+                  <span>HOI4 / KR 素材提取说明</span>
+                </button>
                 <button
                   id="btn-return-menu"
                   type="button"
                   onClick={returnToMenu}
-                  className="hoi-btn w-full py-2.5 rounded text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  className="hoi-btn py-2.5 rounded text-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Home className="w-4 h-4 text-[#c9a556]" />
                   <span>返回 1936 选国大厅</span>
@@ -1223,7 +1309,7 @@ export function ManagementModals() {
             </div>
           )}
 
-          {/* 8. LOCAL HOI4 ASSETS PIPELINE GUIDE */}
+          {/* 8. LOCAL HOI4 / KAISERREICH ASSETS PIPELINE GUIDE */}
           {activeModal === 'assets' && (
             <div className="space-y-3 text-xs text-[#c7cfd8] leading-relaxed">
               <div className="rounded-md bg-[#141c24] border border-[#2c3948] p-3 flex items-center justify-between gap-2">
@@ -1231,8 +1317,8 @@ export function ManagementModals() {
                   <div className="font-bold text-sm text-[#f2ead8]">
                     当前素材来源：
                     {ASSET_MANIFEST.source === 'hoi4_local'
-                      ? '本地 HOI4 提取实材'
-                      : '内置 1936 欧洲矢量回退'}
+                      ? '本地 HOI4/KR 提取实材'
+                      : '内置 1936 凯撒世界矢量回退'}
                   </div>
                   <div className="text-[#98a1ab] mt-0.5 tabular-nums">
                     已提取资源：{ASSET_MANIFEST.stats.extracted} 项 · 矢量回退：
@@ -1251,11 +1337,11 @@ export function ManagementModals() {
               </div>
 
               <p>
-                在本机克隆此仓库后，运行下方只读提取脚本，将自动寻找你的 Steam / 本地《钢铁雄心4》目录，把国旗、兵牌、顶栏/国策图标与
-                1936 领袖头像转码为轻量化 WebP 至{' '}
+                在本机克隆此仓库后，运行下方只读提取脚本，将自动寻找你的 Steam / 本地《钢铁雄心4》目录（可选加{' '}
+                <code className="text-[#e6c473]">--mod-dir &lt;KR_MOD目录&gt;</code>{' '}
+                叠加提取凯撒世界原版国旗与头像），转码为轻量化 WebP 至{' '}
                 <code className="text-[#e6c473]">public/assets/hoi4/</code>（已列入{' '}
-                <code className="text-[#e6c473]">.gitignore</code>
-                ），并自动读取中文州名本地化、地堡要塞等级与合并抽稀后的州级平滑边界：
+                <code className="text-[#e6c473]">.gitignore</code>），绝不修改原版游戏目录：
               </p>
 
               <div className="rounded bg-[#0c1116] border border-[#2b3745] p-2.5 flex items-center justify-between gap-2 font-mono text-[11px] text-[#e8d59e]">

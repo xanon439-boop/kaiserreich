@@ -1,6 +1,6 @@
 /**
  * Pure TypeScript domain types and static gameplay constants for the
- * mobile HOI4-inspired grand strategy engine.
+ * mobile Kaiserreich (1936 Europe) grand strategy simulation engine.
  *
  * STRICT RULE: Zero React / DOM / browser imports allowed in `src/engine/`.
  */
@@ -15,15 +15,41 @@ export type TerrainType =
   | 'desert'
   | 'jungle';
 
-export type IdeologyType = 'fascism' | 'communism' | 'democratic' | 'neutrality';
+export type IdeologyType =
+  | 'paternal_autocrat'
+  | 'syndicalist'
+  | 'national_populist'
+  | 'authoritarian_democrat'
+  | 'social_democrat';
 
-export type FactionId = 'allies' | 'axis' | 'comintern';
+export type FactionId =
+  | 'reichspakt'
+  | 'internationale'
+  | 'moscow_accord'
+  | 'donau'
+  | 'entente';
+
+export type SeaZoneId =
+  | 'english_channel'
+  | 'north_sea'
+  | 'baltic_sea'
+  | 'mediterranean';
 
 export type DivisionArchetype = 'infantry' | 'armor' | 'motorized' | 'mountain';
 
-export type SupportCompanyId = 'artillery_sup' | 'engineer_sup' | 'recon_sup' | 'antitank_sup';
+export type SupportCompanyId =
+  | 'artillery_sup'
+  | 'engineer_sup'
+  | 'recon_sup'
+  | 'antitank_sup';
 
-export type EquipmentType = 'infantry_eq' | 'artillery' | 'medium_tank' | 'support_eq';
+export type EquipmentType =
+  | 'infantry_eq'
+  | 'artillery'
+  | 'medium_tank'
+  | 'support_eq'
+  | 'fighter'
+  | 'cas';
 
 export type ConstructionKind = 'civ' | 'mil' | 'infra' | 'fort';
 
@@ -32,6 +58,12 @@ export type ConscriptionLawId = 'volunteer' | 'limited' | 'extensive' | 'all_adu
 export type EconomyLawId = 'civilian' | 'early_mob' | 'war_economy' | 'total_mob';
 
 export type BattlePlanMode = 'defend' | 'execute';
+
+export type AirMissionType = 'air_superiority' | 'cas_support';
+
+export type TechCategory = 'infantry' | 'armor' | 'industry' | 'doctrine';
+
+export type PeaceDemandAction = 'annex' | 'puppet' | 'leave';
 
 export type MapMode = 'political' | 'terrain' | 'supply';
 
@@ -49,7 +81,11 @@ export const DirtyFlags = {
   DIPLOMACY: 1 << 7,
   LOGS: 1 << 8,
   EVENT: 1 << 9,
-  ALL: (1 << 10) - 1,
+  TECH: 1 << 10,
+  AIR_NAVY: 1 << 11,
+  PEACE: 1 << 12,
+  STATS: 1 << 13,
+  ALL: (1 << 14) - 1,
 } as const;
 
 export interface FactionMeta {
@@ -60,10 +96,30 @@ export interface FactionMeta {
 }
 
 export const FACTIONS_META: Record<FactionId, FactionMeta> = {
-  allies: { id: 'allies', name: '同盟国', color: '#4d82bd', leaderTag: 'ENG' },
-  axis: { id: 'axis', name: '轴心国', color: '#7b848c', leaderTag: 'GER' },
-  comintern: { id: 'comintern', name: '共产国际', color: '#b53a32', leaderTag: 'SOV' },
+  reichspakt: { id: 'reichspakt', name: '帝国公约', color: '#5b6c75', leaderTag: 'GER' },
+  internationale: { id: 'internationale', name: '第三国际', color: '#b83535', leaderTag: 'COF' },
+  moscow_accord: { id: 'moscow_accord', name: '莫斯科协定', color: '#3b7348', leaderTag: 'RUS' },
+  donau: { id: 'donau', name: '多瑙河邦联', color: '#a89a84', leaderTag: 'AUS' },
+  entente: { id: 'entente', name: '协约国', color: '#3e73ab', leaderTag: 'SIC' },
 };
+
+export interface SeaZoneMeta {
+  id: SeaZoneId;
+  name: string;
+}
+
+export const SEA_ZONES_META: Record<SeaZoneId, SeaZoneMeta> = {
+  english_channel: { id: 'english_channel', name: '英吉利海峡' },
+  north_sea: { id: 'north_sea', name: '北海海域' },
+  baltic_sea: { id: 'baltic_sea', name: '波罗的海' },
+  mediterranean: { id: 'mediterranean', name: '地中海海域' },
+};
+
+export interface SeaLink {
+  a: string;
+  b: string;
+  seaZone: SeaZoneId;
+}
 
 export interface ConscriptionLawDef {
   id: ConscriptionLawId;
@@ -105,7 +161,7 @@ export const CONSCRIPTION_LAWS: Record<ConscriptionLawId, ConscriptionLawDef> = 
     costPp: 150,
     recruitableFactor: 0.1,
     trainingSpeedMult: 0.85,
-    description: '募兵比例 10%，面向全面大战的极限兵员动员。',
+    description: '募兵比例 10%，面向第二次世界大战的极限动员。',
   },
 };
 
@@ -215,7 +271,7 @@ export const SUPPORT_COMPANIES: Record<SupportCompanyId, SupportCompanyDef> = {
     speedBonus: 0.35,
     entrenchBonus: 0,
     fortBusterRatio: 0,
-    description: '行军速度提升、突破 +4，强化机动包抄。',
+    description: '行军速度提升、突破 +4，强化机动穿插。',
   },
   antitank_sup: {
     id: 'antitank_sup',
@@ -228,7 +284,7 @@ export const SUPPORT_COMPANIES: Record<SupportCompanyId, SupportCompanyDef> = {
     speedBonus: 0,
     entrenchBonus: 0,
     fortBusterRatio: 0,
-    description: '硬攻 +10、防御 +4，有效反制敌方装甲突击。',
+    description: '硬攻 +10、防御 +4，有效反制敌方装甲集群。',
   },
 };
 
@@ -314,16 +370,19 @@ export interface ScenarioCountryData {
   warSupport: number;
   playable: boolean;
   faction?: FactionId | null;
+  navalPower?: number;
 }
 
 export interface ScenarioMapData {
   schemaVersion: number;
   source: 'hoi4_local' | 'procedural_fallback';
   scenario: string;
+  scenarioTitle?: string;
   startDate: string;
   worldWidth: number;
   worldHeight: number;
   straitLinks?: Array<[string, string]>;
+  seaLinks?: SeaLink[];
   borders?: SharedBorder[];
   countries: Record<string, ScenarioCountryData>;
   states: ScenarioStateData[];
@@ -339,70 +398,14 @@ export interface TerrainModifier {
 }
 
 export const TERRAIN_MODIFIERS: Record<TerrainType, TerrainModifier> = {
-  plains: {
-    label: '平原',
-    moveMult: 1.0,
-    attackMult: 1.0,
-    defenseMult: 1.0,
-    supplyCap: 12,
-    color: '#7c8c5e',
-  },
-  forest: {
-    label: '森林',
-    moveMult: 0.78,
-    attackMult: 0.85,
-    defenseMult: 1.15,
-    supplyCap: 10,
-    color: '#466444',
-  },
-  hills: {
-    label: '丘陵',
-    moveMult: 0.72,
-    attackMult: 0.8,
-    defenseMult: 1.25,
-    supplyCap: 9,
-    color: '#8f7d59',
-  },
-  mountain: {
-    label: '山地',
-    moveMult: 0.52,
-    attackMult: 0.62,
-    defenseMult: 1.5,
-    supplyCap: 6,
-    color: '#6b6461',
-  },
-  urban: {
-    label: '城市',
-    moveMult: 0.9,
-    attackMult: 0.75,
-    defenseMult: 1.35,
-    supplyCap: 16,
-    color: '#85898f',
-  },
-  marsh: {
-    label: '沼泽',
-    moveMult: 0.58,
-    attackMult: 0.72,
-    defenseMult: 1.2,
-    supplyCap: 7,
-    color: '#4c6662',
-  },
-  desert: {
-    label: '沙漠',
-    moveMult: 0.85,
-    attackMult: 0.95,
-    defenseMult: 0.95,
-    supplyCap: 5,
-    color: '#b89f6d',
-  },
-  jungle: {
-    label: '丛林',
-    moveMult: 0.55,
-    attackMult: 0.7,
-    defenseMult: 1.3,
-    supplyCap: 6,
-    color: '#32593a',
-  },
+  plains: { label: '平原', moveMult: 1.0, attackMult: 1.0, defenseMult: 1.0, supplyCap: 12, color: '#7c8c5e' },
+  forest: { label: '森林', moveMult: 0.78, attackMult: 0.85, defenseMult: 1.15, supplyCap: 10, color: '#466444' },
+  hills: { label: '丘陵', moveMult: 0.72, attackMult: 0.8, defenseMult: 1.25, supplyCap: 9, color: '#8f7d59' },
+  mountain: { label: '山地', moveMult: 0.52, attackMult: 0.62, defenseMult: 1.5, supplyCap: 6, color: '#6b6461' },
+  urban: { label: '城市', moveMult: 0.9, attackMult: 0.75, defenseMult: 1.35, supplyCap: 16, color: '#85898f' },
+  marsh: { label: '沼泽', moveMult: 0.58, attackMult: 0.72, defenseMult: 1.2, supplyCap: 7, color: '#4c6662' },
+  desert: { label: '沙漠', moveMult: 0.85, attackMult: 0.95, defenseMult: 0.95, supplyCap: 5, color: '#b89f6d' },
+  jungle: { label: '丛林', moveMult: 0.55, attackMult: 0.7, defenseMult: 1.3, supplyCap: 6, color: '#32593a' },
 };
 
 export interface DivisionTemplate {
@@ -490,18 +493,73 @@ export interface EquipmentMeta {
   type: EquipmentType;
   name: string;
   dailyOutputPerMil: number;
+  category: 'land' | 'air';
 }
 
 export const EQUIPMENT_CATALOG: Record<EquipmentType, EquipmentMeta> = {
-  infantry_eq: { type: 'infantry_eq', name: '步兵装备', dailyOutputPerMil: 7.5 },
-  artillery: { type: 'artillery', name: '牵引火炮', dailyOutputPerMil: 2.4 },
-  medium_tank: { type: 'medium_tank', name: '中型坦克', dailyOutputPerMil: 1.8 },
-  support_eq: { type: 'support_eq', name: '支援装备', dailyOutputPerMil: 3.0 },
+  infantry_eq: { type: 'infantry_eq', name: '步兵装备', dailyOutputPerMil: 7.5, category: 'land' },
+  artillery: { type: 'artillery', name: '牵引火炮', dailyOutputPerMil: 2.4, category: 'land' },
+  medium_tank: { type: 'medium_tank', name: '中型坦克', dailyOutputPerMil: 1.8, category: 'land' },
+  support_eq: { type: 'support_eq', name: '支援装备', dailyOutputPerMil: 3.0, category: 'land' },
+  fighter: { type: 'fighter', name: '战斗机', dailyOutputPerMil: 1.35, category: 'air' },
+  cas: { type: 'cas', name: '近距支援机 (CAS)', dailyOutputPerMil: 1.1, category: 'air' },
 };
+
+export interface TechEffect {
+  infantrySoftAttackMult?: number;
+  infantryDefenseMult?: number;
+  armorAttackMult?: number;
+  armorBreakthroughMult?: number;
+  armorSpeedMult?: number;
+  factoryOutputMult?: number;
+  constructionSpeedMult?: number;
+  maxOrgBonus?: number;
+  armyAttackBonus?: number;
+  armyDefenseBonus?: number;
+}
+
+export interface TechDef {
+  id: string;
+  name: string;
+  category: TechCategory;
+  tier: number;
+  days: number;
+  prerequisites: string[];
+  exclusiveWith?: string[];
+  description: string;
+  effect: TechEffect;
+}
+
+export interface ActiveResearch {
+  techId: string;
+  daysCompleted: number;
+  totalDays: number;
+}
+
+export interface General {
+  id: string;
+  name: string;
+  title: string;
+  attack: number; // 1..5
+  defense: number; // 1..5
+  logistics: number; // 1..5
+  xp: number;
+  assignedPlanEnemyTag: string | null;
+}
+
+export interface AirWing {
+  id: string;
+  owner: string;
+  stateId: string;
+  fighters: number;
+  cas: number;
+  mission: AirMissionType;
+}
 
 export interface MoveOrder {
   path: string[];
   progress: number;
+  isSpearhead?: boolean;
 }
 
 export interface Division {
@@ -532,6 +590,11 @@ export interface LandBattle {
   defenderDamageDealt: number;
   flankingBonusPct: number;
   fortPenaltyPct: number;
+  airBonusAttPct: number;
+  casDamagePerHour: number;
+  amphibiousPenaltyPct: number;
+  generalBonusAttPct: number;
+  generalBonusDefPct: number;
 }
 
 export interface TrainingTask {
@@ -556,6 +619,7 @@ export interface BattlePlan {
   mode: BattlePlanMode;
   assignedDivisionIds: string[];
   frontlineStateIds: string[];
+  generalId: string | null;
 }
 
 export interface ProductionLine {
@@ -571,6 +635,9 @@ export interface FocusEffect {
   addMil?: number;
   addFortStateId?: string;
   addFortLevels?: number;
+  addNavalPower?: number;
+  addFighters?: number;
+  addCas?: number;
   worldTension?: number;
   armyAttackBonus?: number;
   armyDefenseBonus?: number;
@@ -610,7 +677,10 @@ export interface EventChoiceEffect {
   declareWarAgainst?: string;
   addFortStateId?: string;
   addFortLevels?: number;
+  addFighters?: number;
+  addNavalPower?: number;
   annexOwner?: string;
+  stabilityDelta?: number;
 }
 
 export interface EventChoice {
@@ -629,6 +699,35 @@ export interface PendingEvent {
   choices: EventChoice[];
 }
 
+export interface PeaceConference {
+  id: string;
+  winnerTag: string;
+  loserTag: string;
+  stateIds: string[];
+  warScore: number;
+  demands: Record<string, PeaceDemandAction>;
+}
+
+export interface WarStats {
+  casualties: number;
+  equipmentLost: number;
+  divisionsDestroyed: number;
+  statesCaptured: number;
+}
+
+export interface DailyStatSnapshot {
+  dayLabel: string;
+  byCountry: Record<
+    string,
+    {
+      factories: number;
+      divisions: number;
+      states: number;
+      casualties: number;
+    }
+  >;
+}
+
 export interface CountryState {
   tag: string;
   name: string;
@@ -638,16 +737,23 @@ export interface CountryState {
   capitalStateId: string;
   playable: boolean;
   capitulated: boolean;
+  puppetOf: string | null;
   faction: FactionId | null;
   conscriptionLaw: ConscriptionLawId;
   economyLaw: EconomyLawId;
   politicalPower: number;
   manpower: number;
   armyXp: number;
+  navalPower: number;
+  navalPatrolZone: SeaZoneId | null;
   stability: number;
   warSupport: number;
   armyAttackBonus: number;
   armyDefenseBonus: number;
+  researchSlots: number;
+  completedTechs: string[];
+  activeResearch: ActiveResearch[];
+  generals: General[];
   templateUpgrades: Record<DivisionArchetype, SupportCompanyId[]>;
   completedFocuses: string[];
   activeFocus: ActiveFocusState | null;
@@ -658,6 +764,7 @@ export interface CountryState {
   battlePlans: BattlePlan[];
   atWarWith: string[];
   warGoalsAgainst: string[];
+  warStats: WarStats;
 }
 
 export interface StateRuntime {
@@ -679,6 +786,8 @@ export interface StateRuntime {
   polygons: Array<Array<[number, number]>>;
   neighbors: string[];
   supplyLevel: number;
+  supplyParentId: string | null;
+  isEncircled: boolean;
 }
 
 export interface GameClockState {
@@ -694,7 +803,7 @@ export interface GameClockState {
 export interface GameLogEntry {
   id: string;
   dateLabel: string;
-  category: 'war' | 'focus' | 'combat' | 'production' | 'system';
+  category: 'war' | 'focus' | 'combat' | 'production' | 'system' | 'tech' | 'air';
   message: string;
 }
 
@@ -704,6 +813,7 @@ export interface GameWorldState {
   worldWidth: number;
   worldHeight: number;
   straitLinks: Array<[string, string]>;
+  seaLinks: SeaLink[];
   borders: SharedBorder[];
   playerTag: string;
   worldTension: number;
@@ -711,9 +821,12 @@ export interface GameWorldState {
   countries: Record<string, CountryState>;
   states: Record<string, StateRuntime>;
   divisions: Record<string, Division>;
+  airWings: Record<string, AirWing>;
   battles: Record<string, LandBattle>;
   pendingEvent: PendingEvent | null;
+  peaceConference: PeaceConference | null;
   triggeredEventIds: string[];
+  statHistory: DailyStatSnapshot[];
   logs: GameLogEntry[];
   nextIdCounter: number;
 }

@@ -1,9 +1,8 @@
 import type { AssetEntry, AssetManifest, DivisionArchetype } from '../engine/types';
 
 /**
- * Loads transcoded local HOI4 assets declared in `src/data/asset_manifest.json`
- * and seamlessly falls back to crisp procedural Canvas 2D vector art when any
- * image is unavailable or fails to load. Never throws or causes blank UI.
+ * Loads transcoded local HOI4/Kaiserreich assets from `src/data/asset_manifest.json`
+ * and falls back seamlessly to crisp procedural Kaiserreich 1936 vector flags & NATO icons.
  */
 export class AssetLoader {
   private manifest: AssetManifest;
@@ -71,10 +70,6 @@ export class AssetLoader {
     return entry && entry.available && entry.url ? entry.url : null;
   }
 
-  /**
-   * Draw a national flag using the extracted HOI4 image if available,
-   * or a crisp procedural Canvas 2D historical-style emblem fallback.
-   */
   public drawFlag(
     ctx: CanvasRenderingContext2D,
     tag: string,
@@ -97,57 +92,130 @@ export class AssetLoader {
 
     switch (tag) {
       case 'GER': {
-        // Classic Black-White-Red horizontal stripes + Iron Cross motif
-        ctx.fillStyle = '#1b1d20';
+        // German Empire (Kaiserreich): Black-White-Red + Imperial Iron Cross
+        ctx.fillStyle = '#181a1d';
         ctx.fillRect(x, y, w, h / 3);
-        ctx.fillStyle = '#ebe6da';
+        ctx.fillStyle = '#efeae0';
         ctx.fillRect(x, y + h / 3, w, h / 3);
-        ctx.fillStyle = '#a82323';
+        ctx.fillStyle = '#ad2424';
         ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
-        // Subtle centered dark cross
         const cx = x + w * 0.5;
         const cy = y + h * 0.5;
-        const r = Math.min(w, h) * 0.24;
-        ctx.fillStyle = '#16181a';
-        ctx.fillRect(cx - r * 0.35, cy - r, r * 0.7, r * 2);
-        ctx.fillRect(cx - r, cy - r * 0.35, r * 2, r * 0.7);
+        const r = Math.min(w, h) * 0.28;
+        ctx.fillStyle = '#141619';
+        ctx.fillRect(cx - r * 0.34, cy - r, r * 0.68, r * 2);
+        ctx.fillRect(cx - r, cy - r * 0.34, r * 2, r * 0.68);
         break;
       }
-      case 'SOV': {
-        ctx.fillStyle = '#a91d1d';
-        ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = '#e4be4a';
-        ctx.beginPath();
-        ctx.arc(x + w * 0.28, y + h * 0.36, Math.min(w, h) * 0.16, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      }
-      case 'FRA': {
-        ctx.fillStyle = '#1f4a8a';
+      case 'COF': {
+        // Commune of France: Tricolor + Red Syndicalist Torch/Gear
+        ctx.fillStyle = '#1d4482';
         ctx.fillRect(x, y, w / 3, h);
         ctx.fillStyle = '#f0ede4';
         ctx.fillRect(x + w / 3, y, w / 3, h);
-        ctx.fillStyle = '#b92b2b';
+        ctx.fillStyle = '#bd2626';
         ctx.fillRect(x + (w * 2) / 3, y, w / 3, h);
+        ctx.fillStyle = '#c42626';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.5, y + h * 0.5, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f0c446';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.5, y + h * 0.5, Math.min(w, h) * 0.09, 0, Math.PI * 2);
+        ctx.fill();
         break;
       }
-      case 'ENG': {
-        ctx.fillStyle = '#19356e';
+      case 'UOB': {
+        // Union of Britain: Red Ensign with Union canton & Syndicalist gold badge
+        ctx.fillStyle = '#b52222';
         ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = '#f2efe9';
-        ctx.lineWidth = Math.max(2, h * 0.16);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + w, y + h);
-        ctx.moveTo(x + w, y);
-        ctx.lineTo(x, y + h);
-        ctx.stroke();
-        ctx.fillStyle = '#f2efe9';
-        ctx.fillRect(x + w * 0.38, y, w * 0.24, h);
-        ctx.fillRect(x, y + h * 0.36, w, h * 0.28);
+        const cw = w * 0.45;
+        const ch = h * 0.52;
+        ctx.fillStyle = '#18346e';
+        ctx.fillRect(x, y, cw, ch);
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x + cw * 0.38, y, cw * 0.24, ch);
+        ctx.fillRect(x, y + ch * 0.36, cw, ch * 0.28);
         ctx.fillStyle = '#bf2626';
-        ctx.fillRect(x + w * 0.43, y, w * 0.14, h);
-        ctx.fillRect(x, y + h * 0.42, w, h * 0.16);
+        ctx.fillRect(x + cw * 0.44, y, cw * 0.12, ch);
+        ctx.fillRect(x, y + ch * 0.42, cw, ch * 0.16);
+        ctx.fillStyle = '#ebb93f';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.72, y + h * 0.55, Math.min(w, h) * 0.17, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'RUS': {
+        // Savinkov Russian State: Deep forest green + white/black chevron emblem
+        ctx.fillStyle = '#2d5738';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#171b18';
+        ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
+        ctx.strokeStyle = '#efe9dc';
+        ctx.lineWidth = Math.max(1.4, h * 0.11);
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.35, y + h * 0.22);
+        ctx.lineTo(x + w * 0.5, y + h * 0.62);
+        ctx.lineTo(x + w * 0.65, y + h * 0.22);
+        ctx.stroke();
+        break;
+      }
+      case 'AUS': {
+        // Austro-Hungarian Habsburg Imperial Black-Gold Bicolor
+        ctx.fillStyle = '#1a1b1e';
+        ctx.fillRect(x, y, w, h / 2);
+        ctx.fillStyle = '#dfb13a';
+        ctx.fillRect(x, y + h / 2, w, h / 2);
+        break;
+      }
+      case 'SRI': {
+        // Socialist Republic of Italy
+        ctx.fillStyle = '#2a7542';
+        ctx.fillRect(x, y, w / 3, h);
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x + w / 3, y, w / 3, h);
+        ctx.fillStyle = '#b82525';
+        ctx.fillRect(x + (w * 2) / 3, y, w / 3, h);
+        ctx.fillStyle = '#c42222';
+        ctx.fillRect(x + w * 0.42, y + h * 0.34, w * 0.16, h * 0.32);
+        break;
+      }
+      case 'UKR': {
+        ctx.fillStyle = '#2b6cb0';
+        ctx.fillRect(x, y, w, h / 2);
+        ctx.fillStyle = '#e5be3b';
+        ctx.fillRect(x, y + h / 2, w, h / 2);
+        break;
+      }
+      case 'WHR': {
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x, y, w, h / 3);
+        ctx.fillStyle = '#bf2a2a';
+        ctx.fillRect(x, y + h / 3, w, h / 3);
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
+        break;
+      }
+      case 'BAT': {
+        // United Baltic Duchy: Black Nordic Cross on White
+        ctx.fillStyle = '#ebe8df';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#1b1d20';
+        ctx.fillRect(x + w * 0.3, y, w * 0.15, h);
+        ctx.fillRect(x, y + h * 0.4, w, h * 0.2);
+        break;
+      }
+      case 'OTT': {
+        ctx.fillStyle = '#a82222';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#f2ede4';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.42, y + h * 0.5, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#a82222';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.48, y + h * 0.5, Math.min(w, h) * 0.19, 0, Math.PI * 2);
+        ctx.fill();
         break;
       }
       case 'ITA': {
@@ -157,7 +225,14 @@ export class AssetLoader {
         ctx.fillRect(x + w / 3, y, w / 3, h);
         ctx.fillStyle = '#b82a2a';
         ctx.fillRect(x + (w * 2) / 3, y, w / 3, h);
-        ctx.fillStyle = '#28568f';
+        break;
+      }
+      case 'SIC': {
+        ctx.fillStyle = '#ece9e0';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#2a5a96';
+        ctx.fillRect(x + w * 0.38, y + h * 0.25, w * 0.24, h * 0.5);
+        ctx.fillStyle = '#d9b13b';
         ctx.fillRect(x + w * 0.44, y + h * 0.34, w * 0.12, h * 0.32);
         break;
       }
@@ -170,11 +245,11 @@ export class AssetLoader {
       }
       case 'SPR': {
         ctx.fillStyle = '#b82929';
-        ctx.fillRect(x, y, w, h / 3);
-        ctx.fillStyle = '#e0b83d';
-        ctx.fillRect(x, y + h / 3, w, h / 3);
-        ctx.fillStyle = '#5e326d';
-        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
+        ctx.fillRect(x, y, w, h * 0.26);
+        ctx.fillStyle = '#e3bc3b';
+        ctx.fillRect(x, y + h * 0.26, w, h * 0.48);
+        ctx.fillStyle = '#b82929';
+        ctx.fillRect(x, y + h * 0.74, w, h * 0.26);
         break;
       }
       case 'BEL': {
@@ -219,38 +294,6 @@ export class AssetLoader {
         ctx.fillRect(x, y + h * 0.38, w, h * 0.24);
         break;
       }
-      case 'CZE': {
-        ctx.fillStyle = '#f0ede4';
-        ctx.fillRect(x, y, w, h / 2);
-        ctx.fillStyle = '#bf2c2c';
-        ctx.fillRect(x, y + h / 2, w, h / 2);
-        ctx.fillStyle = '#1e4a87';
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + w * 0.46, y + h * 0.5);
-        ctx.lineTo(x, y + h);
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case 'AUS': {
-        ctx.fillStyle = '#bd2a2a';
-        ctx.fillRect(x, y, w, h / 3);
-        ctx.fillStyle = '#f0ede4';
-        ctx.fillRect(x, y + h / 3, w, h / 3);
-        ctx.fillStyle = '#bd2a2a';
-        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
-        break;
-      }
-      case 'HUN': {
-        ctx.fillStyle = '#b82c2c';
-        ctx.fillRect(x, y, w, h / 3);
-        ctx.fillStyle = '#f0ede4';
-        ctx.fillRect(x, y + h / 3, w, h / 3);
-        ctx.fillStyle = '#367546';
-        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
-        break;
-      }
       case 'ROM': {
         ctx.fillStyle = '#1e448a';
         ctx.fillRect(x, y, w / 3, h);
@@ -258,6 +301,24 @@ export class AssetLoader {
         ctx.fillRect(x + w / 3, y, w / 3, h);
         ctx.fillStyle = '#bd2b2b';
         ctx.fillRect(x + (w * 2) / 3, y, w / 3, h);
+        break;
+      }
+      case 'SER': {
+        ctx.fillStyle = '#bd2b2b';
+        ctx.fillRect(x, y, w, h / 3);
+        ctx.fillStyle = '#244b8a';
+        ctx.fillRect(x, y + h / 3, w, h / 3);
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
+        break;
+      }
+      case 'BUL': {
+        ctx.fillStyle = '#f0ede4';
+        ctx.fillRect(x, y, w, h / 3);
+        ctx.fillStyle = '#2d7a46';
+        ctx.fillRect(x, y + h / 3, w, h / 3);
+        ctx.fillStyle = '#bd2b2b';
+        ctx.fillRect(x, y + (h * 2) / 3, w, h / 3);
         break;
       }
       default: {
@@ -269,17 +330,12 @@ export class AssetLoader {
       }
     }
 
-    // Subtle fabric border
     ctx.strokeStyle = 'rgba(0,0,0,0.45)';
     ctx.lineWidth = 0.8;
     ctx.strokeRect(x + 0.4, y + 0.4, w - 0.8, h - 0.8);
     ctx.restore();
   }
 
-  /**
-   * Draw a NATO / HOI4 division unit icon using extracted HOI4 counter sprite
-   * when available, or crisp NATO tactical symbology fallback.
-   */
   public drawUnitIcon(
     ctx: CanvasRenderingContext2D,
     archetype: DivisionArchetype,
@@ -310,7 +366,6 @@ export class AssetLoader {
     const ih = h - padY * 2;
 
     if (archetype === 'infantry') {
-      // NATO Infantry Cross (X)
       ctx.beginPath();
       ctx.moveTo(ix, iy);
       ctx.lineTo(ix + iw, iy + ih);
@@ -318,7 +373,6 @@ export class AssetLoader {
       ctx.lineTo(ix, iy + ih);
       ctx.stroke();
     } else if (archetype === 'armor') {
-      // NATO Armor Track Oval
       const rx = iw * 0.48;
       const ry = ih * 0.38;
       const cx = x + w * 0.5;
@@ -327,7 +381,6 @@ export class AssetLoader {
       ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else if (archetype === 'motorized') {
-      // NATO Motorized: Cross + vertical axis
       ctx.beginPath();
       ctx.moveTo(ix, iy);
       ctx.lineTo(ix + iw, iy + ih);
@@ -337,7 +390,6 @@ export class AssetLoader {
       ctx.lineTo(x + w * 0.5, iy + ih);
       ctx.stroke();
     } else {
-      // NATO Mountain: Solid peak triangle
       ctx.beginPath();
       ctx.moveTo(x + w * 0.5, iy);
       ctx.lineTo(ix + iw, iy + ih);

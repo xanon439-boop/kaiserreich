@@ -1468,6 +1468,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Path to local Hearts of Iron IV install directory (auto-detected if omitted).",
     )
     parser.add_argument(
+        "--mod-dir",
+        type=str,
+        default=None,
+        help="Optional read-only path to Kaiserreich mod folder (takes priority over vanilla assets).",
+    )
+    parser.add_argument(
         "--project-root",
         type=str,
         default=str(Path(__file__).resolve().parent.parent),
@@ -1494,8 +1500,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--epsilon",
         type=float,
-        default=1.6,
-        help="Douglas-Peucker simplification tolerance in world units (default: 1.6).",
+        default=1.4,
+        help="Douglas-Peucker simplification tolerance in world units (default: 1.4).",
     )
     parser.add_argument(
         "--skip-map",
@@ -1514,33 +1520,60 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 1
 
+    mod_dir = Path(args.mod_dir).expanduser().resolve() if args.mod_dir else None
     project_root = Path(args.project_root).resolve()
     public_assets_dir = (project_root / "public" / "assets" / "hoi4").resolve()
     data_dir = (project_root / "src" / "data").resolve()
 
-    # Safety guard: ensure output paths are NEVER inside the HOI4 installation directory
-    for out_path in (public_assets_dir, data_dir):
-        try:
-            out_path.relative_to(hoi4_dir)
-            print(
-                f"[ERROR] Refusing to write inside HOI4 directory: {out_path}",
-                file=sys.stderr,
-            )
-            return 3
-        except ValueError:
-            pass
+    # Safety guard: ensure output paths are NEVER inside HOI4 or mod directories
+    for protected in [d for d in (hoi4_dir, mod_dir) if d is not None]:
+        for out_path in (public_assets_dir, data_dir):
+            try:
+                out_path.relative_to(protected)
+                print(
+                    f"[ERROR] Refusing to write inside read-only game/mod directory: {out_path}",
+                    file=sys.stderr,
+                )
+                return 3
+            except ValueError:
+                pass
 
     print(f"[INFO] Found HOI4 installation (read-only): {hoi4_dir}")
+    if mod_dir and mod_dir.is_dir():
+        print(f"[INFO] Applying read-only Kaiserreich mod overlay: {mod_dir}")
 
     data_dir.mkdir(parents=True, exist_ok=True)
     public_assets_dir.mkdir(parents=True, exist_ok=True)
 
-    # Step 1: Extract & transcode selected visual assets
+    # Step 1: Extract & transcode selected visual assets (mod overlay first if provided)
     manifest = extract_visual_assets(
         hoi4_dir=hoi4_dir,
         public_assets_dir=public_assets_dir,
         img_format=args.format,
     )
+    if mod_dir and mod_dir.is_dir():
+        mod_manifest = extract_visual_assets(
+            hoi4_dir=mod_dir,
+            public_assets_dir=public_assets_dir,
+            img_format=args.format,
+        )
+        for bucket in ("flags", "icons", "leaders"):
+            for key, entry in mod_manifest[bucket].items():
+                if entry.get("available"):
+                    manifest[bucket][key] = entry
+        manifest["stats"]["extracted"] = sum(
+            1
+            for b in ("flags", "icons", "leaders")
+            for e in manifest[b].values()
+            if e.get("available")
+        )
+        manifest["stats"]["missing"] = sum(
+            1
+            for b in ("flags", "icons", "leaders")
+            for e in manifest[b].values()
+            if not e.get("available")
+        )
+
     manifest_path = data_dir / "asset_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(

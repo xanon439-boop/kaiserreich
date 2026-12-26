@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { FolderOpen, Play, RotateCcw, Shield, Wrench } from 'lucide-react';
+import { Anchor, FolderOpen, Play, RotateCcw, Shield, Wrench } from 'lucide-react';
 import { FACTIONS_META } from '../engine';
 import {
   ASSET_MANIFEST,
@@ -10,10 +10,14 @@ import {
 import { FlagBadge, LeaderPortrait } from './FlagBadge';
 
 const IDEOLOGY_LABELS: Record<string, { text: string; badge: string }> = {
-  fascism: { text: '法西斯主义', badge: 'bg-[#4f2626] text-[#f2b3b3] border-[#823b3b]' },
-  communism: { text: '共产主义', badge: 'bg-[#5c2020] text-[#f7c58a] border-[#963838]' },
-  democratic: { text: '民主主义', badge: 'bg-[#1f3b5c] text-[#b4d6f8] border-[#386699]' },
-  neutrality: { text: '中立威权', badge: 'bg-[#363d45] text-[#d5d0c4] border-[#596470]' },
+  paternal_autocrat: { text: '专制皇权', badge: 'bg-[#2c3440] text-[#e8cf8e] border-[#78653b]' },
+  authoritarian_democrat: {
+    text: '威权民主',
+    badge: 'bg-[#243347] text-[#bdd6f2] border-[#44648c]',
+  },
+  social_democrat: { text: '社会民主', badge: 'bg-[#1e3a4a] text-[#a5dff5] border-[#387494]' },
+  syndicalist: { text: '工团主义', badge: 'bg-[#591e22] text-[#ffc4a3] border-[#9e3939]' },
+  national_populist: { text: '民族民粹', badge: 'bg-[#362f26] text-[#d9c9a8] border-[#6e5f48]' },
 };
 
 export function CountrySelectScreen() {
@@ -52,6 +56,8 @@ export function CountrySelectScreen() {
 
   const selectedCountry = EUROPE_1936_SCENARIO.countries[selectedTag] ?? playableMajors[0];
   const selectedStats = getInitialStats(selectedCountry.tag);
+  const selectedIdeology =
+    IDEOLOGY_LABELS[selectedCountry.ideology] ?? IDEOLOGY_LABELS.authoritarian_democrat;
 
   const handleImportFile = (file?: File | null) => {
     if (!file) return;
@@ -73,11 +79,11 @@ export function CountrySelectScreen() {
       <header className="shrink-0 px-4 pt-5 pb-3 border-b border-[#273340] bg-gradient-to-b from-[#17202a] to-[#10161d]">
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#c9a556] font-semibold">
-              1936 EUROPEAN THEATER · MOBILE GRAND STRATEGY
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#c9a556] font-semibold">
+              KAISERREICH 1936 · LEGACY OF THE WELTKRIEG
             </p>
             <h1 className="font-serif-military text-xl sm:text-2xl font-bold tracking-wide text-[#f2ead9] mt-0.5">
-              钢铁雄心 · 1936 欧洲风云
+              凯撒世界 · 1936 世界大战的遗产
             </h1>
           </div>
 
@@ -91,8 +97,8 @@ export function CountrySelectScreen() {
               <Wrench className="w-3.5 h-3.5 text-[#d5b15c]" />
               <span>
                 {ASSET_MANIFEST.source === 'hoi4_local'
-                  ? `HOI4 实材 (${ASSET_MANIFEST.stats.extracted})`
-                  : '矢量回退模式'}
+                  ? `HOI4/KR 实材 (${ASSET_MANIFEST.stats.extracted})`
+                  : 'KR 矢量回退模式'}
               </span>
             </button>
           </div>
@@ -112,16 +118,17 @@ export function CountrySelectScreen() {
               />
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <FlagBadge tag={selectedCountry.tag} color={selectedCountry.color} width={34} height={22} />
+                  <FlagBadge
+                    tag={selectedCountry.tag}
+                    color={selectedCountry.color}
+                    width={34}
+                    height={22}
+                  />
                   <h2 className="font-serif-military text-lg font-bold text-[#f5eedf] truncate">
                     {selectedCountry.name}
                   </h2>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded border ${
-                      (IDEOLOGY_LABELS[selectedCountry.ideology] ?? IDEOLOGY_LABELS.neutrality).badge
-                    }`}
-                  >
-                    {(IDEOLOGY_LABELS[selectedCountry.ideology] ?? IDEOLOGY_LABELS.neutrality).text}
+                  <span className={`text-[11px] px-2 py-0.5 rounded border ${selectedIdeology.badge}`}>
+                    {selectedIdeology.text}
                   </span>
                   {selectedCountry.faction && (
                     <span
@@ -132,14 +139,22 @@ export function CountrySelectScreen() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#a8a194] mt-1">
-                  国家元首：<span className="text-[#e3dccb]">{selectedCountry.leaderName}</span>
+                <p className="text-xs text-[#a8a194] mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>
+                    国家元首：<span className="text-[#e3dccb]">{selectedCountry.leaderName}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#9cc2e3] tabular-nums">
+                    <Anchor className="w-3 h-3" />
+                    海军战力 {selectedCountry.navalPower ?? 20}
+                  </span>
                 </p>
 
                 <div className="grid grid-cols-4 gap-2 mt-3 text-center">
                   <div className="bg-[#11171e] border border-[#27323f] rounded py-1.5 px-1">
                     <div className="text-[10px] text-[#8d96a0]">控制州</div>
-                    <div className="text-sm font-bold tabular-nums text-[#ece5d5]">{selectedStats.states}</div>
+                    <div className="text-sm font-bold tabular-nums text-[#ece5d5]">
+                      {selectedStats.states}
+                    </div>
                   </div>
                   <div className="bg-[#11171e] border border-[#27323f] rounded py-1.5 px-1">
                     <div className="text-[10px] text-[#8d96a0]">民厂/军厂</div>
@@ -168,7 +183,7 @@ export function CountrySelectScreen() {
                 id="btn-start-campaign"
                 type="button"
                 onClick={() => startNewCampaign(selectedCountry.tag)}
-                className="hoi-btn-brass flex-1 min-w-[160px] py-2.5 px-4 rounded font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="hoi-btn-brass flex-1 min-w-[180px] py-2.5 px-3.5 rounded font-semibold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>统帅 {selectedCountry.name} 开局</span>
@@ -204,9 +219,7 @@ export function CountrySelectScreen() {
               />
             </div>
 
-            {importError && (
-              <p className="mt-2 text-xs text-[#f08080]">{importError}</p>
-            )}
+            {importError && <p className="mt-2 text-xs text-[#f08080]">{importError}</p>}
           </section>
 
           {/* Country Roster Grid */}
@@ -214,7 +227,7 @@ export function CountrySelectScreen() {
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#a8a194] flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-[#c9a556]" />
-                <span>选择 1936 年剧本参战国家</span>
+                <span>选择 1936 凯撒世界参战国家</span>
               </h3>
               <button
                 type="button"
@@ -248,8 +261,10 @@ export function CountrySelectScreen() {
                       </span>
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[11px] text-[#98a1ab] tabular-nums">
-                      <span>工厂 {st.civ + st.mil}</span>
                       <span>{st.divs} 师</span>
+                      <span>
+                        工厂 {st.civ + st.mil} · {st.states} 州
+                      </span>
                     </div>
                   </button>
                 );
@@ -257,11 +272,12 @@ export function CountrySelectScreen() {
             </div>
           </section>
 
-          {/* Touch Quick Guide */}
-          <section className="rounded-md border border-[#24303c] bg-[#11171d] px-3.5 py-3 text-xs text-[#9ca4ae] leading-relaxed">
-            <span className="text-[#d5b15c] font-semibold">移动端操作提示：</span>
-            单指拖动平移地图，双指捏合缩放视口；轻触己方兵牌选中师团后，直接点击高亮的邻近州即可下达行军或进攻命令（桌面端支持滚轮缩放与右键快速移动）。每小时实时结算行军与战斗，每日 00:00 自动结算工业产出、国策进度与 AI 战略。
-          </section>
+          <footer className="text-[11px] text-[#7c8590] pt-1 pb-4 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Kaiserreich 1936 欧洲 55 州 · 27 国 · 立体海空协同 · 科研树 · 单指划突击矛头 · 战后和会
+            </span>
+            <span>支持离线 PWA 安装与 JSON v3 存档</span>
+          </footer>
         </div>
       </main>
     </div>

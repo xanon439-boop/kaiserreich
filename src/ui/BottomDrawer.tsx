@@ -1,9 +1,12 @@
 import {
+  AlertTriangle,
   Building2,
   Castle,
   Factory,
   Navigation,
   OctagonX,
+  PencilLine,
+  Plane,
   ShieldAlert,
   Swords,
   Truck,
@@ -19,24 +22,29 @@ export function BottomDrawer() {
   useGameStore((s) => s.combatRev);
   useGameStore((s) => s.countryRev);
   useGameStore((s) => s.productionRev);
+  useGameStore((s) => s.airNavyRev);
 
   const selectedStateId = useGameStore((s) => s.selectedStateId);
   const selectedDivisionIds = useGameStore((s) => s.selectedDivisionIds);
   const selectedBattleId = useGameStore((s) => s.selectedBattleId);
   const commandMoveArmed = useGameStore((s) => s.commandMoveArmed);
+  const spearheadDrawMode = useGameStore((s) => s.spearheadDrawMode);
 
   const selectDivisions = useGameStore((s) => s.selectDivisions);
   const toggleDivisionInSelection = useGameStore((s) => s.toggleDivisionInSelection);
   const setCommandMoveArmed = useGameStore((s) => s.setCommandMoveArmed);
+  const setSpearheadDrawMode = useGameStore((s) => s.setSpearheadDrawMode);
   const haltSelectedDivisions = useGameStore((s) => s.haltSelectedDivisions);
   const queueConstruction = useGameStore((s) => s.queueConstruction);
+  const deployAirWing = useGameStore((s) => s.deployAirWing);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
   const declareWar = useGameStore((s) => s.declareWar);
   const clearSelection = useGameStore((s) => s.clearSelection);
 
   const world = gameEngine.getWorld();
   const playerCountry = world.countries[world.playerTag];
 
-  // Priority 1: Active Battle Inspector (with flanking & fort breakdown!)
+  // Priority 1: Active Battle Inspector (combined arms breakdown!)
   if (selectedBattleId && world.battles[selectedBattleId]) {
     const battle = world.battles[selectedBattleId];
     const attCountry = world.countries[battle.attackerTag];
@@ -58,12 +66,39 @@ export function BottomDrawer() {
               </span>
               {battle.flankingBonusPct > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1d3829] text-[#7ae09d] border border-[#3e7d57]">
-                  多向包夹 +{battle.flankingBonusPct}%
+                  包夹 +{battle.flankingBonusPct}%
                 </span>
               )}
               {battle.fortPenaltyPct > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#382a1a] text-[#f0be6a] border border-[#8a6530]">
                   要塞 -{battle.fortPenaltyPct}%
+                </span>
+              )}
+              {battle.airBonusAttPct !== 0 && (
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                    battle.airBonusAttPct > 0
+                      ? 'bg-[#173047] text-[#8fd1ff] border-[#3d79ad]'
+                      : 'bg-[#3d1c22] text-[#fca5a5] border-[#8f3840]'
+                  }`}
+                >
+                  制空 {battle.airBonusAttPct > 0 ? '+' : ''}
+                  {battle.airBonusAttPct}%
+                </span>
+              )}
+              {battle.casDamagePerHour > 0 && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1d3448] text-[#a5ddff] border border-[#447aa6]">
+                  CAS轰炸 +{battle.casDamagePerHour.toFixed(1)}
+                </span>
+              )}
+              {battle.amphibiousPenaltyPct > 0 && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#262d42] text-[#b7c8f7] border border-[#4f6499]">
+                  两栖 -{battle.amphibiousPenaltyPct}%
+                </span>
+              )}
+              {(battle.generalBonusAttPct > 0 || battle.generalBonusDefPct > 0) && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2f2818] text-[#f2cf74] border border-[#8a7034]">
+                  ★ 名将 攻+{battle.generalBonusAttPct}% / 防+{battle.generalBonusDefPct}%
                 </span>
               )}
             </div>
@@ -111,7 +146,7 @@ export function BottomDrawer() {
           </div>
 
           <div className="mt-1.5 flex justify-between text-[11px] text-[#8f98a3] tabular-nums">
-            <span>已激战 {battle.hoursElapsed} 小时 · 陆军经验持续增长</span>
+            <span>已激战 {battle.hoursElapsed} 小时 · 陆军/将领经验增长</span>
             <span>要塞 {targetState?.fortLevel ?? 0} 级</span>
           </div>
         </div>
@@ -119,7 +154,7 @@ export function BottomDrawer() {
     );
   }
 
-  // Priority 2: Selected Player Divisions Command Bar (with interactive stack splitting!)
+  // Priority 2: Selected Player Divisions Command Bar (with Spearhead Arrow drawing!)
   if (selectedDivisionIds.length > 0) {
     const selectedDivs = selectedDivisionIds
       .map((id) => world.divisions[id])
@@ -158,8 +193,10 @@ export function BottomDrawer() {
                   </h3>
                   <p className="text-[11px] text-[#98a1ab] truncate">
                     {destState
-                      ? `正在前往 ${destState.name}（进度 ${Math.round(activeOrder?.progress ?? 0)}%）`
-                      : '点击下方师团标签可分兵微操'}
+                      ? activeOrder?.isSpearhead
+                        ? `突击矛头 → ${destState.name}（剩余 ${activeOrder.path.length} 州）`
+                        : `正在前往 ${destState.name}（进度 ${Math.round(activeOrder?.progress ?? 0)}%）`
+                      : '可轻触目标行军，或点「画突击箭头」单指划路线'}
                   </p>
                 </div>
               </div>
@@ -215,24 +252,36 @@ export function BottomDrawer() {
               })}
             </div>
 
-            <div className="mt-2.5 flex items-center gap-2">
+            <div className="mt-2.5 flex items-center gap-1.5">
               <button
                 id="btn-arm-move"
                 type="button"
                 onClick={() => setCommandMoveArmed(!commandMoveArmed)}
-                className={`flex-1 py-2 px-3 rounded text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 py-2 px-2.5 rounded text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                   commandMoveArmed ? 'hoi-btn-brass' : 'hoi-btn'
                 }`}
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>{commandMoveArmed ? '请轻触目标州…' : '行军 / 进攻'}</span>
+                <Navigation className="w-3.5 h-3.5 shrink-0" />
+                <span>{commandMoveArmed ? '轻触目标…' : '行军/进攻'}</span>
+              </button>
+
+              <button
+                id="btn-arm-spearhead"
+                type="button"
+                onClick={() => setSpearheadDrawMode(!spearheadDrawMode)}
+                className={`flex-1 py-2 px-2.5 rounded text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                  spearheadDrawMode ? 'hoi-btn-brass' : 'hoi-btn'
+                }`}
+              >
+                <PencilLine className="w-3.5 h-3.5 shrink-0 text-[#f3cb68]" />
+                <span>{spearheadDrawMode ? '划定中…' : '画突击箭头'}</span>
               </button>
 
               <button
                 id="btn-halt-units"
                 type="button"
                 onClick={haltSelectedDivisions}
-                className="hoi-btn py-2 px-3 rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="hoi-btn py-2 px-2.5 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <OctagonX className="w-3.5 h-3.5 text-[#e07b7b]" />
                 <span>停止</span>
@@ -244,7 +293,7 @@ export function BottomDrawer() {
     }
   }
 
-  // Priority 3: State Inspector (with Fort Level & Civilian Construction Queueing!)
+  // Priority 3: State Inspector (with Encirclement Warning, Air Wings & Quick Construction!)
   if (selectedStateId && world.states[selectedStateId]) {
     const state = world.states[selectedStateId];
     const controller = world.countries[state.controller];
@@ -256,6 +305,20 @@ export function BottomDrawer() {
     const stateDivs = Object.values(world.divisions).filter((d) => d.stateId === state.id);
     const playerDivsHere = stateDivs.filter((d) => d.owner === world.playerTag);
     const queuedCount = playerCountry.constructionQueue.filter((t) => t.stateId === state.id).length;
+    const localWings = Object.values(world.airWings).filter(
+      (w) => w.stateId === state.id && w.owner === world.playerTag,
+    );
+    const localAirTotal = localWings.reduce((s, w) => s + Math.round(w.fighters + w.cas), 0);
+
+    const handleQuickDeployAir = () => {
+      const f = Math.min(40, Math.floor(playerCountry.stockpile.fighter));
+      const c = Math.min(20, Math.floor(playerCountry.stockpile.cas));
+      if (f <= 0 && c <= 0) {
+        setActiveModal('air_navy');
+        return;
+      }
+      deployAirWing(state.id, f, c);
+    };
 
     return (
       <aside className="fixed bottom-2 inset-x-2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-20 pointer-events-auto">
@@ -271,6 +334,17 @@ export function BottomDrawer() {
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#232d38] text-[#c8cfd6]">
                     {terrain.label}
                   </span>
+                  {state.isEncircled && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#5c1c1c] text-[#fecaca] border border-[#b84444] inline-flex items-center gap-0.5 font-semibold">
+                      <AlertTriangle className="w-2.5 h-2.5" />
+                      断补被围
+                    </span>
+                  )}
+                  {localAirTotal > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#163047] text-[#9ad5ff] border border-[#3e7cb0]">
+                      ✈ {localAirTotal}
+                    </span>
+                  )}
                   {queuedCount > 0 && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2a3322] text-[#a7e09b] border border-[#4e7a48]">
                       施工中 {queuedCount}
@@ -318,11 +392,13 @@ export function BottomDrawer() {
               </div>
               <div
                 className={`font-bold ${
-                  state.supplyLevel >= 80
-                    ? 'text-[#6bd48e]'
-                    : state.supplyLevel >= 50
-                      ? 'text-[#e5b84b]'
-                      : 'text-[#e86666]'
+                  state.isEncircled
+                    ? 'text-[#f87171]'
+                    : state.supplyLevel >= 80
+                      ? 'text-[#6bd48e]'
+                      : state.supplyLevel >= 50
+                        ? 'text-[#e5b84b]'
+                        : 'text-[#e86666]'
                 }`}
               >
                 {state.supplyLevel}%
@@ -374,13 +450,13 @@ export function BottomDrawer() {
                   <span>修要塞</span>
                 </button>
                 <button
-                  id="btn-build-infra"
+                  id="btn-state-deploy-air"
                   type="button"
-                  disabled={state.infrastructure >= 10}
-                  onClick={() => queueConstruction(state.id, 'infra')}
-                  className="hoi-btn py-1.5 px-2 rounded text-[11px] cursor-pointer"
+                  onClick={handleQuickDeployAir}
+                  className="hoi-btn py-1.5 px-2 rounded text-[11px] flex items-center gap-1 cursor-pointer"
                 >
-                  修基建
+                  <Plane className="w-3 h-3 text-[#7cc3fa]" />
+                  <span>派空军</span>
                 </button>
               </>
             ) : (

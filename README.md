@@ -1,30 +1,39 @@
-# 凯撒帝国 / 钢铁雄心 · 1936 欧洲移动端大战略游戏
+# 凯撒世界（Kaiserreich）· 1936 欧洲移动端大战略游戏
 
-可在手机浏览器上流畅游玩的类《钢铁雄心4（HOI4）》大战略游戏框架，包含严格只读的本地 HOI4 素材转码与州级平滑地图提取管线、纯 TypeScript 分层时钟模拟引擎、HTML5 Canvas 2D 三级国界与视口裁剪渲染器，以及移动端单手触控战情界面。
+可在手机浏览器上流畅游玩的纯 **1936 凯撒世界（Kaiserreich: Legacy of the Weltkrieg）** 类《钢铁雄心4（HOI4）》大战略游戏，支持离线 PWA 安装、严格只读的本地 HOI4 / KR Mod 素材与地图提取管线、纯 TypeScript 分层时钟立体战模拟引擎，以及单手触控画线突击体验。
 
-## 核心架构与特性
+## 核心特性
 
-### 1. 本地只读 HOI4 提取与平滑几何管线（`scripts/`）
-- [extract_hoi4.py](scripts/extract_hoi4.py)：
-  - 自动探测本机 Steam 注册表、`libraryfolders.vdf`、`XboxGames`、`Paradox` 以及 Linux/macOS/WSL 路径（支持 `--hoi4-dir`），**对原版目录全程只读**。
-  - 按需将 `.dds` / `.tga`（核心国家默认意识形态国旗、兵牌、顶栏/战斗/国策图标与 1936 领袖头像）转码为轻量化 `.webp` / `.png` 至 `public/assets/hoi4/`（已列入 `.gitignore`），输出 `src/data/asset_manifest.json`；缺失 DLC 路径自动跳过记录，前端无缝矢量回退。
-  - 解析 `map/provinces.bmp`、`map/definition.csv`、`history/states/*.txt`、`common/countries/colors.txt`（兼容 RGB/HSV）、`localisation/` 中文/英文州名与地堡要塞等级，将同州省份合并为州级多边形，通过**三重点固定共享边平滑算法 + Douglas-Peucker 抽稀**生成 100% 水密的 `src/data/map_europe_1936.json` 与精确共享边界段 `borders`。
-- [generate_fallback_europe.py](scripts/generate_fallback_europe.py)：生成仓库内置的 55 州 / 24 国 1936 欧洲平滑水密回退地图（含马奇诺防线、苏台德要塞与 1936 三大阵营）。
+### 1. 纯 1936 凯撒世界欧洲剧本（`scripts/` & `src/data/`）
+- **真实 KR 1936 欧洲版图**：55 个平滑水密州级地块、27 个国家、106 条精确共享国界与 12 条跨海登陆航线（4 大海域：英吉利海峡、北海、波罗的海、地中海）。
+- **五大阵营格局**：
+  - **帝国公约（Reichspakt）**：德意志帝国（含阿尔萨斯-洛林与西普鲁士）、佛兰德-瓦隆、波兰王国、乌克兰、白鲁塞尼亚、波罗的海联合公国、芬兰。
+  - **第三国际（Third Internationale）**：法兰西公社、不列颠联盟、意大利社会主义共和国。
+  - **莫斯科协定（Moscow Accord）**：萨文科夫统治下的俄罗斯国。
+  - **多瑙河邦联（Donau-Adriabund）**：卡尔一世统治下的奥匈帝国。
+  - **协约国（Entente）** 与 **奥斯曼帝国** 等地中海/巴尔干势力。
+- **本地只读提取管线**（[scripts/extract_hoi4.py](scripts/extract_hoi4.py)）：
+  - 自动探测本地 Steam / Xbox / Paradox 安装目录，并支持 `--mod-dir <KR_MOD目录>` 叠加提取凯撒世界原版国旗、兵牌、界面图标与领袖头像，**对原版与 Mod 目录全程只读**。
+  - 自动转码 `.dds` / `.tga` 为轻量 `.webp` / `.png` 至 `public/assets/hoi4/`（已列入 `.gitignore`），缺失资源自动记录并在前端无缝回退为 KR 矢量国旗与 Canvas 图标。
+  - [scripts/generate_kr_europe.py](scripts/generate_kr_europe.py) 可随时重建内置 55 州 1936 凯撒世界水密地图与清单。
 
-### 2. 纯 TypeScript 模拟引擎（`src/engine/`，零 React/DOM 依赖）
+### 2. 纯 TypeScript 立体战模拟引擎（`src/engine/`，零 React/DOM 依赖）
 - **分层时钟结算**：
-  - **每小时**：部队行军、多方向包夹陆战、陆地要塞与工兵破防、支援连属性加成、组织度恢复、战壕构筑、占领/投降判定与陆军经验获取。
-  - **每日 `00:00`**：民用工厂建造队列（民厂/军厂/基建/陆地要塞）、军工装备产出与部队补员、国策树推进与奖励、新师整编部署、前线作战计划自动填线与总攻、历史/战时事件触发、以及全 AI 战略与战术决策。
-- **核心战略系统**：
-  - **一键前线作战计划**（`battlePlan.ts`）：自动将部队均匀填补至敌方边境并在总攻模式下协同突击，手动微操始终保持最高优先级。
-  - **征兵与经济法案**：消耗政治点数颁布 `志愿兵制 → 全民动员`、`民用经济 → 总动员`。
-  - **陆军经验与编制支援连**：战斗积累陆军经验，为步兵/装甲/摩步/山地编制加装支援炮兵连、工兵连、侦察连、反坦克炮连。
-  - **三大阵营与同盟协防**：同盟国（英法）、轴心国（德）、共产国际（苏），宣战自动触发同盟协防，外交面板支持邀请入盟。
-  - **JSON 存档/读档**（v2 Schema，向下兼容 v1 存档）与位掩码 `DirtyFlags` 按需同步。
+  - **每小时**：陆军行军、多方向包夹战斗、要塞与工兵破防、战区制空权（±15%）与 CAS 俯冲轰炸组织度打击、跨海制海权两栖登陆惩罚、历史名将攻防加成与经验升级、断补包围损耗、占领与投降判定。
+  - **每日 `00:00`**：民用工厂建造队列、军工装备与战机产线、部队补员与空军联队补充、科研树进度、KR 国家国策推进、新师整编、前线作战计划自动填线与总攻、KR 历史事件（黑色星期一、二战动员、阿尔萨斯最后通牒、东欧危机）、BFS 首都补给树重算、每日列强国力快照与全 AI 战略决策。
+- **深度大战略系统**：
+  - **12 节点科技树与互斥陆军学说**（`tech.ts`）：3 个科研槽，涵盖步兵武器、装甲突击、工业产线，以及永久三选一互斥学说（机动战 / 优势火力 / 大纵深）。
+  - **战区空海协同**（`airNaval.ts`）：战斗机与 CAS 生产、机场州部署/转场/自动补给、四大海域制海权巡航与扩建主力舰队。
+  - **凯撒世界历史名将**（`generals.ts`）：古德里安、曼施坦因、隆美尔、马赫诺、甘末林、弗兰格尔、邓尼金、欧根大公、凯末尔等，可任命至各前线作战计划并随战斗晋升。
+  - **首都补给线网络与包围歼灭**：BFS 追溯首都/盟友陆上补给树，切断补给后触发 `!断补` 警告与每小时组织度损耗，无路可退则全歼敌师。
+  - **交互式战后和平会议**：敌国投降自动弹出和会，可逐州选择「吞并 / 建立傀儡国 / 保留独立」，一键重划欧洲秩序。
+  - **JSON v3 存档/读档**（向下兼容 v1/v2 存档自动迁移）与细粒度 `DirtyFlags` 按需同步。
 
-### 3. Canvas 2D 渲染器与移动端军工 UI（`src/renderer/` & `src/ui/`）
-- `Path2D` 缓存 + AABB 视口裁剪（Viewport Culling）、海岸暗边、**四级动态共享边界**（州界 / 粗国界 / 脉动交战红线 / 作战计划虚线）、占领斜纹、多向包夹进攻箭头、要塞徽章（`F1`–`F5`）、兵牌、战斗气泡与平滑镜头插值。
-- 统一 Pointer Events 触控：单指平移、双指捏合锚点缩放、点击兵牌自动进入高亮目标选择、支持底部抽屉内点击师团标签分兵微操。
+### 3. 移动端 Canvas 2D 渲染、手势突击、音效与 PWA（`src/renderer/`、`src/audio/`、`src/ui/`）
+- **单指手势划定突击矛头**：选中师团后点击「画突击箭头」，单指在地图上连续划过多个州即可实时预览金黄突击矛头路径，松手下达多跳纵深突击命令（同时保留双指捏合锚点缩放）。
+- **四级动态国界与补给视图**：视口裁剪（Viewport Culling）、海岸暗边、州界/粗国界/交战红线/作战计划虚线、补给视图下流动的首都补给动脉、空军联队徽标、要塞盾牌与断补脉冲徽标。
+- **战损统计与列强国力 SVG 曲线图**：零第三方图表依赖，实时对比列强工厂与师团演变曲线及伤亡台账。
+- **零素材 Web Audio 战术音效与 PWA 离线支持**：内置合成点击、行军、宣战号角、竣工与急电音效（支持顶部一键静音），配备 `manifest.webmanifest` 与 `sw.js` 支持手机端添加到主屏幕离线运行。
 
 ## 快速启动
 
@@ -33,13 +42,15 @@ npm install
 npm run dev
 ```
 
-### 在本机提取真实 HOI4 素材与地图（可选）
+### 在本机提取真实 HOI4 / Kaiserreich 素材（可选，全程只读）
 
 ```bash
 pip install pillow
 python scripts/extract_hoi4.py
-# 手动指定目录：
-python scripts/extract_hoi4.py --hoi4-dir "D:/SteamLibrary/steamapps/common/Hearts of Iron IV"
+# 叠加本地 Kaiserreich Mod 目录：
+python scripts/extract_hoi4.py \
+  --hoi4-dir "D:/SteamLibrary/steamapps/common/Hearts of Iron IV" \
+  --mod-dir "D:/SteamLibrary/steamapps/workshop/content/394360/1521695605"
 ```
 
 更多参数详见 [scripts/README.md](scripts/README.md)。
@@ -47,7 +58,7 @@ python scripts/extract_hoi4.py --hoi4-dir "D:/SteamLibrary/steamapps/common/Hear
 ## 测试与构建
 
 ```bash
-npm test                                                    # 13 项 Vitest 引擎与解耦单元测试
+npm test                                                    # 14 项 Vitest 引擎与解耦单元测试
 npm run lint                                                # oxlint 静态检查
 npm run build                                               # TypeScript 严格检查与 Vite 生产打包
 python3 -m unittest discover -s scripts -p "test_*.py" -v   # HOI4 提取脚本端到端测试

@@ -2,15 +2,17 @@ import {
   Factory,
   Flame,
   Flag,
+  FlaskConical,
   Landmark,
   Pause,
   Play,
-  Save,
   Scale,
   Shield,
   Sparkles,
   Swords,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { getFocusById } from '../engine';
 import type { GameSpeed } from '../engine';
@@ -27,6 +29,7 @@ export function TopHud() {
   useGameStore((s) => s.clockRev);
   useGameStore((s) => s.countryRev);
   useGameStore((s) => s.focusRev);
+  useGameStore((s) => s.techRev);
   useGameStore((s) => s.diplomacyRev);
   useGameStore((s) => s.productionRev);
 
@@ -34,6 +37,8 @@ export function TopHud() {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const togglePaused = useGameStore((s) => s.togglePaused);
   const setSpeed = useGameStore((s) => s.setSpeed);
+  const audioMuted = useGameStore((s) => s.audioMuted);
+  const toggleAudioMuted = useGameStore((s) => s.toggleAudioMuted);
 
   const world = gameEngine.getWorld();
   const country = world.countries[world.playerTag];
@@ -45,6 +50,7 @@ export function TopHud() {
   const activeFocusDef = country.activeFocus
     ? getFocusById(country.tag, country.activeFocus.focusId)
     : undefined;
+  const freeResearchSlots = Math.max(0, country.researchSlots - country.activeResearch.length);
 
   const toggleModal = (id: typeof activeModal) => {
     setActiveModal(activeModal === id ? 'none' : id);
@@ -52,7 +58,7 @@ export function TopHud() {
 
   return (
     <header className="pointer-events-none fixed top-0 inset-x-0 z-20 flex flex-col gap-1 p-1.5 sm:p-2">
-      {/* Row 1: Flag + Core Resources + Clock & Speed */}
+      {/* Row 1: Flag + Core Resources + Clock, Speed & Sound */}
       <div className="pointer-events-auto hoi-panel rounded-md px-2 py-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -60,7 +66,7 @@ export function TopHud() {
             type="button"
             onClick={() => toggleModal('laws')}
             className="flex items-center gap-1.5 pr-1.5 border-r border-[#2d3946] cursor-pointer"
-            title="打开内政与法案面板"
+            title="打开内政与国家法案"
           >
             <FlagBadge tag={country.tag} color={country.color} width={28} height={18} />
             <span className="font-serif-military font-bold text-xs sm:text-sm text-[#f2ead8] truncate max-w-[76px] sm:max-w-[116px]">
@@ -83,7 +89,10 @@ export function TopHud() {
                 {summary.availableCiv}/{summary.milFactories}
               </span>
             </span>
-            <span className="hidden md:flex items-center gap-1 text-[#8fd9a4]" title="陆军经验 (用于升级编制支援连)">
+            <span
+              className="hidden md:flex items-center gap-1 text-[#8fd9a4]"
+              title="陆军经验 (用于升级编制支援连)"
+            >
               <Shield className="w-3.5 h-3.5 shrink-0" />
               <span className="font-semibold">{Math.floor(country.armyXp)}</span>
             </span>
@@ -94,7 +103,7 @@ export function TopHud() {
           </div>
         </div>
 
-        {/* Right: Layered Clock & Speed Controls */}
+        {/* Right: Layered Clock, Speed & Sound Toggle */}
         <div className="flex items-center gap-1.5 ml-auto">
           <button
             id="btn-clock-toggle"
@@ -135,10 +144,25 @@ export function TopHud() {
               </button>
             ))}
           </div>
+
+          <button
+            id="btn-audio-toggle"
+            type="button"
+            onClick={toggleAudioMuted}
+            className="w-7 h-7 rounded bg-[#10161c] border border-[#2b3745] flex items-center justify-center text-[#c9a556] hover:bg-white/10 cursor-pointer shrink-0"
+            title={audioMuted ? '开启战术音效' : '静音战术音效'}
+            aria-label={audioMuted ? '开启战术音效' : '静音战术音效'}
+          >
+            {audioMuted ? (
+              <VolumeX className="w-3.5 h-3.5 text-[#7f8a96]" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5 text-[#d5b15c]" />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Row 2: Compact 6-Button Mobile Grid / Desktop Toolbar (Zero Overflow) */}
+      {/* Row 2: Compact 6-Button Mobile Grid / Desktop Toolbar (Zero Overflow on 390px) */}
       <div className="pointer-events-auto grid grid-cols-6 sm:flex sm:w-fit items-center gap-1 sm:gap-1.5">
         <button
           id="nav-focus"
@@ -176,6 +200,24 @@ export function TopHud() {
         </button>
 
         <button
+          id="nav-tech"
+          type="button"
+          onClick={() => toggleModal('tech')}
+          className={`hoi-btn whitespace-nowrap px-1 sm:px-2.5 py-1.5 rounded text-[11px] sm:text-xs font-medium flex items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer ${
+            activeModal === 'tech' ? 'border-[#d5b15c] text-[#f6d98a]' : ''
+          }`}
+        >
+          <FlaskConical className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6ec2f7] shrink-0" />
+          <span className="sm:hidden">科研</span>
+          <span className="hidden sm:inline">
+            科研树 ({country.activeResearch.length}/{country.researchSlots})
+          </span>
+          {freeResearchSlots > 0 && (
+            <span className="w-1.5 h-1.5 rounded-full bg-[#6ec2f7] shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
+        <button
           id="nav-production"
           type="button"
           onClick={() => toggleModal('production')}
@@ -185,7 +227,7 @@ export function TopHud() {
         >
           <Factory className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c9a556] shrink-0" />
           <span className="sm:hidden">生产</span>
-          <span className="hidden sm:inline">生产与建造</span>
+          <span className="hidden sm:inline">生产建造</span>
           {summary.freeMil > 0 && (
             <span className="px-1 rounded bg-[#a6853c] text-[#11161c] text-[10px] font-bold">
               {summary.freeMil}
@@ -203,7 +245,7 @@ export function TopHud() {
         >
           <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7cc994] shrink-0" />
           <span className="sm:hidden">陆军</span>
-          <span className="hidden sm:inline">陆军与战线 ({summary.divisionCount})</span>
+          <span className="hidden sm:inline">陆军将领 ({summary.divisionCount})</span>
         </button>
 
         <button
@@ -238,19 +280,6 @@ export function TopHud() {
               {country.atWarWith.length}
             </span>
           )}
-        </button>
-
-        <button
-          id="nav-save"
-          type="button"
-          onClick={() => toggleModal('save')}
-          className={`hoi-btn whitespace-nowrap px-1 sm:px-2.5 py-1.5 rounded text-[11px] sm:text-xs font-medium flex items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer ${
-            activeModal === 'save' ? 'border-[#d5b15c] text-[#f6d98a]' : ''
-          }`}
-        >
-          <Save className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#a8a194] shrink-0" />
-          <span className="sm:hidden">存档</span>
-          <span className="hidden sm:inline">存读档</span>
         </button>
       </div>
     </header>

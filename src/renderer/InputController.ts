@@ -3,6 +3,10 @@ import type { Camera } from './Camera';
 export interface InputCallbacks {
   onTap: (screenX: number, screenY: number) => void;
   onSecondaryTap?: (screenX: number, screenY: number) => void;
+  isSpearheadDrawActive?: () => boolean;
+  onSpearheadStart?: (screenX: number, screenY: number) => void;
+  onSpearheadMove?: (screenX: number, screenY: number) => void;
+  onSpearheadEnd?: () => void;
   onCameraChange?: () => void;
 }
 
@@ -12,8 +16,8 @@ interface PointerPos {
 }
 
 /**
- * Unified mobile touch + desktop mouse gesture controller for the map canvas:
- *  - 1-finger drag: pan with tap deadzone
+ * Unified mobile touch + desktop mouse gesture controller:
+ *  - 1-finger drag: pan (OR draw Spearhead Assault Path when spearhead mode is armed!)
  *  - 2-finger pinch: continuous midpoint-anchored zoom + pan
  *  - Single tap: select state / unit / battle / move target
  *  - Desktop wheel: cursor-anchored zoom
@@ -29,6 +33,7 @@ export class InputController {
   private downPos: PointerPos | null = null;
   private lastPanPos: PointerPos | null = null;
   private movedBeyondTap = false;
+  private drawingSpearhead = false;
   private lastPinchDist = 0;
   private lastPinchMid: PointerPos | null = null;
 
@@ -48,7 +53,6 @@ export class InputController {
   }
 
   private handlePointerDown = (e: PointerEvent): void => {
-    // Ignore right-click here (handled in contextmenu)
     if (e.pointerType === 'mouse' && e.button === 2) return;
 
     this.element.setPointerCapture(e.pointerId);
@@ -62,8 +66,19 @@ export class InputController {
       this.movedBeyondTap = false;
       this.lastPinchDist = 0;
       this.lastPinchMid = null;
+
+      if (this.callbacks.isSpearheadDrawActive?.()) {
+        this.drawingSpearhead = true;
+        this.callbacks.onSpearheadStart?.(pt.x, pt.y);
+      } else {
+        this.drawingSpearhead = false;
+      }
     } else if (this.pointers.size === 2) {
       this.movedBeyondTap = true;
+      if (this.drawingSpearhead) {
+        this.drawingSpearhead = false;
+        this.callbacks.onSpearheadEnd?.();
+      }
       const [p1, p2] = Array.from(this.pointers.values());
       this.lastPinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
       this.lastPinchMid = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
@@ -75,11 +90,23 @@ export class InputController {
     const pt = this.getLocalPoint(e);
     this.pointers.set(e.pointerId, pt);
 
-    if (this.pointers.size === 1 && e.pointerId === this.primaryPointerId && this.lastPanPos && this.downPos) {
+    if (
+      this.pointers.size === 1 &&
+      e.pointerId === this.primaryPointerId &&
+      this.lastPanPos &&
+      this.downPos
+    ) {
       const distFromDown = Math.hypot(pt.x - this.downPos.x, pt.y - this.downPos.y);
       if (distFromDown > 7) {
         this.movedBeyondTap = true;
       }
+
+      if (this.drawingSpearhead) {
+        this.callbacks.onSpearheadMove?.(pt.x, pt.y);
+        this.lastPanPos = pt;
+        return;
+      }
+
       if (this.movedBeyondTap) {
         const dx = pt.x - this.lastPanPos.x;
         const dy = pt.y - this.lastPanPos.y;
@@ -112,7 +139,10 @@ export class InputController {
     const wasPrimary = e.pointerId === this.primaryPointerId;
     this.pointers.delete(e.pointerId);
 
-    if (wasPrimary && !this.movedBeyondTap && this.pointers.size === 0) {
+    if (wasPrimary && this.drawingSpearhead) {
+      this.drawingSpearhead = false;
+      this.callbacks.onSpearheadEnd?.();
+    } else if (wasPrimary && !this.movedBeyondTap && this.pointers.size === 0) {
       this.callbacks.onTap(pt.x, pt.y);
     }
 

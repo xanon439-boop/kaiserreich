@@ -8,6 +8,7 @@ import { ManagementModals } from './ui/ManagementModals';
 import { MapCanvas } from './ui/MapCanvas';
 import type { MapCanvasHandle } from './ui/MapCanvas';
 import { MapOverlayControls } from './ui/MapOverlayControls';
+import { PeaceConferenceModal } from './ui/PeaceConferenceModal';
 import { TopHud } from './ui/TopHud';
 
 export function App() {
@@ -30,7 +31,9 @@ export function App() {
         e.preventDefault();
         store.togglePaused();
       } else if (e.key === 'Escape') {
-        if (store.activeModal !== 'none') {
+        if (store.spearheadDrawMode) {
+          store.setSpearheadDrawMode(false);
+        } else if (store.activeModal !== 'none') {
           store.setActiveModal('none');
         } else {
           store.clearSelection();
@@ -59,6 +62,7 @@ export function App() {
           <BottomDrawer />
           <ManagementModals />
           <EventModal />
+          <PeaceConferenceModal />
         </main>
       )}
     </div>

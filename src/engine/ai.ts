@@ -1,10 +1,13 @@
 import { getFocusTreeForCountry } from './focuses';
 import { findShortestStatePath } from './pathfinding';
+import { TECH_TREE } from './tech';
 import { DIVISION_TEMPLATES, DirtyFlags } from './types';
 import type { Division, DivisionArchetype, EquipmentType, GameWorldState } from './types';
 
 export interface AiCallbacks {
   startFocus: (tag: string, focusId: string) => boolean;
+  startResearch: (tag: string, techId: string) => boolean;
+  deployAirWing: (tag: string, stateId: string, fighters: number, cas: number) => boolean;
   queueTraining: (tag: string, archetype: DivisionArchetype, deployStateId: string) => boolean;
   declareWar: (attackerTag: string, defenderTag: string) => boolean;
   orderMove: (divisionIds: string[], targetStateId: string) => boolean;
@@ -13,10 +16,12 @@ export interface AiCallbacks {
 /**
  * Daily 00:00 strategic AI settlement for all non-player countries:
  *  1. Pick National Focus if idle
- *  2. Balance Military Factories across equipment lines
- *  3. Train new divisions when manpower & equipment allow
- *  4. Trigger war if holding a war goal and ready
- *  5. Reinforce frontline borders and launch attacks with local superiority
+ *  2. Fill empty Research Tech slots
+ *  3. Balance Military Factories across land & air equipment lines
+ *  4. Deploy Air Wings to active war frontlines
+ *  5. Train new divisions when manpower & equipment allow
+ *  6. Trigger war if holding a war goal and ready
+ *  7. Reinforce frontline borders and launch coordinated attacks
  */
 export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks): number {
   let dirty: number = DirtyFlags.NONE;
@@ -39,7 +44,24 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
       }
     }
 
-    // 2. Balance Military Factories automatically
+    // 2. Research slots
+    if (country.activeResearch.length < country.researchSlots) {
+      const inProgress = new Set(country.activeResearch.map((r) => r.techId));
+      const nextTech = TECH_TREE.find(
+        (t) =>
+          !country.completedTechs.includes(t.id) &&
+          !inProgress.has(t.id) &&
+          t.prerequisites.every((p) => country.completedTechs.includes(p)) &&
+          !(t.exclusiveWith ?? []).some(
+            (ex) => country.completedTechs.includes(ex) || inProgress.has(ex),
+          ),
+      );
+      if (nextTech && actions.startResearch(country.tag, nextTech.id)) {
+        dirty |= DirtyFlags.TECH;
+      }
+    }
+
+    // 3. Balance Military Factories across land & air lines
     let totalMil = 0;
     const controlledStates = [];
     for (const st of Object.values(world.states)) {
@@ -53,10 +75,12 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
     const assignedSum = country.productionLines.reduce((acc, l) => acc + l.assignedMil, 0);
     if (assignedSum !== totalMil && country.productionLines.length > 0) {
       const weights: Record<EquipmentType, number> = {
-        infantry_eq: 0.45,
-        artillery: 0.2,
-        medium_tank: country.tag === 'GER' || country.tag === 'SOV' ? 0.22 : 0.15,
-        support_eq: 0.2,
+        infantry_eq: 0.36,
+        artillery: 0.14,
+        medium_tank: country.tag === 'GER' || country.tag === 'COF' || country.tag === 'RUS' ? 0.18 : 0.12,
+        support_eq: 0.14,
+        fighter: 0.12,
+        cas: 0.08,
       };
       let remaining = totalMil;
       for (let i = 0; i < country.productionLines.length; i++) {
@@ -72,7 +96,7 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
       dirty |= DirtyFlags.PRODUCTION;
     }
 
-    // 3. Train new divisions if queue has room and resources permit
+    // 4. Train new divisions if queue has room
     const ownDivisions = Object.values(world.divisions).filter((d) => d.owner === country.tag);
     const desiredCap = Math.min(28, controlledStates.length * 3 + 4);
     if (
@@ -83,7 +107,7 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
       const wantArmor =
         country.stockpile.medium_tank >= 70 &&
         country.stockpile.infantry_eq >= 80 &&
-        (country.tag === 'GER' || country.tag === 'SOV' || country.tag === 'FRA' || country.tag === 'ENG');
+        (country.tag === 'GER' || country.tag === 'COF' || country.tag === 'RUS' || country.tag === 'UOB');
       const arch: DivisionArchetype = wantArmor ? 'armor' : 'infantry';
       const deployId =
         world.states[country.capitalStateId]?.controller === country.tag
@@ -94,8 +118,12 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
       }
     }
 
-    // 4. Act on war goals if not already overwhelmed
-    if (country.warGoalsAgainst.length > 0 && country.atWarWith.length === 0 && ownDivisions.length >= 4) {
+    // 5. Act on war goals
+    if (
+      country.warGoalsAgainst.length > 0 &&
+      country.atWarWith.length === 0 &&
+      ownDivisions.length >= 4
+    ) {
       const targetTag = country.warGoalsAgainst[0];
       const targetCountry = world.countries[targetTag];
       if (targetCountry && !targetCountry.capitulated) {
@@ -105,7 +133,7 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
       }
     }
 
-    // 5. Frontline deployment & wartime tactical orders
+    // 6. Frontline air deployment & wartime land tactics
     if (country.atWarWith.length > 0) {
       const frontlineStates: string[] = [];
       for (const st of controlledStates) {
@@ -120,20 +148,27 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
 
       if (frontlineStates.length === 0) continue;
 
+      // Deploy spare fighters / CAS onto frontline airbase
+      if (country.stockpile.fighter >= 30 || country.stockpile.cas >= 20) {
+        const fCount = Math.min(60, Math.floor(country.stockpile.fighter));
+        const cCount = Math.min(40, Math.floor(country.stockpile.cas));
+        if (actions.deployAirWing(country.tag, frontlineStates[0], fCount, cCount)) {
+          dirty |= DirtyFlags.AIR_NAVY | DirtyFlags.PRODUCTION;
+        }
+      }
+
       const idleDivs = ownDivisions.filter((d) => !d.inBattleId && !d.order);
       const divsByState: Record<string, Division[]> = {};
       for (const d of ownDivisions) {
         (divsByState[d.stateId] ??= []).push(d);
       }
 
-      // 5a. Move rear-area idle divisions to weakest frontline states
       for (const div of idleDivs) {
         if (frontlineStates.includes(div.stateId)) continue;
-        // Pick frontline state with fewest friendly divisions
         let targetFront = frontlineStates[0];
         let minCount = Infinity;
         for (const fid of frontlineStates) {
-          const c = (divsByState[fid]?.length ?? 0);
+          const c = divsByState[fid]?.length ?? 0;
           if (c < minCount) {
             minCount = c;
             targetFront = fid;
@@ -145,15 +180,16 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
         }
       }
 
-      // 5b. Evaluate attacks from frontline states with healthy org
       for (const fid of frontlineStates) {
         const st = world.states[fid];
         const readyDivs = (divsByState[fid] ?? []).filter(
-          (d) => !d.inBattleId && !d.order && d.org >= DIVISION_TEMPLATES[d.archetype].maxOrg * 0.58,
+          (d) =>
+            !d.inBattleId &&
+            !d.order &&
+            d.org >= DIVISION_TEMPLATES[d.archetype].maxOrg * 0.58,
         );
         if (readyDivs.length === 0) continue;
 
-        // Check enemy neighbors
         let bestTarget: string | null = null;
         let bestAdvantage = -1;
 
@@ -164,7 +200,6 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
             (d) => d.stateId === nid && d.owner === nst.controller,
           ).length;
 
-          // Walk right into empty enemy states, or attack with >= 1.25x advantage
           if (enemyCount === 0) {
             bestTarget = nid;
             bestAdvantage = 100;
@@ -178,7 +213,6 @@ export function runDailyAiDecisions(world: GameWorldState, actions: AiCallbacks)
         }
 
         if (bestTarget) {
-          // Leave 1 defender if attacking with >= 3 divisions to avoid leaving gaps
           const commit = readyDivs.length >= 3 ? readyDivs.slice(0, readyDivs.length - 1) : readyDivs;
           if (actions.orderMove(commit.map((d) => d.id), bestTarget)) {
             dirty |= DirtyFlags.UNITS;

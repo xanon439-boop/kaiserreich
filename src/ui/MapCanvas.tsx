@@ -15,6 +15,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cameraRef = useRef<Camera | null>(null);
   const rendererRef = useRef<MapRenderer | null>(null);
+  const spearheadDraftRef = useRef<string[]>([]);
+  const spearheadDrawMode = useGameStore((s) => s.spearheadDrawMode);
 
   useImperativeHandle(ref, () => ({
     zoomIn: () => {
@@ -127,9 +129,56 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
       }
     };
 
+    const sampleSpearheadPoint = (sx: number, sy: number, reset: boolean) => {
+      const world = gameEngine.getWorld();
+      const stateId = renderer.hitTestStateOnly(sx, sy, camera, world);
+      if (reset) {
+        const store = useGameStore.getState();
+        const firstDivState =
+          store.selectedDivisionIds.length > 0
+            ? world.divisions[store.selectedDivisionIds[0]]?.stateId
+            : undefined;
+        if (stateId) {
+          spearheadDraftRef.current =
+            firstDivState && firstDivState !== stateId ? [firstDivState, stateId] : [stateId];
+        } else if (firstDivState) {
+          spearheadDraftRef.current = [firstDivState];
+        } else {
+          spearheadDraftRef.current = [];
+        }
+        return;
+      }
+      if (!stateId) return;
+      const draft = spearheadDraftRef.current;
+      if (draft[draft.length - 1] === stateId) return;
+      const backIdx = draft.indexOf(stateId);
+      if (backIdx >= 0) {
+        spearheadDraftRef.current = draft.slice(0, backIdx + 1);
+      } else {
+        spearheadDraftRef.current = [...draft, stateId];
+      }
+    };
+
     const input = new InputController(canvas, camera, {
       onTap: (sx, sy) => handleTapAt(sx, sy, false),
       onSecondaryTap: (sx, sy) => handleTapAt(sx, sy, true),
+      isSpearheadDrawActive: () => {
+        const st = useGameStore.getState();
+        return st.spearheadDrawMode && st.selectedDivisionIds.length > 0;
+      },
+      onSpearheadStart: (sx, sy) => sampleSpearheadPoint(sx, sy, true),
+      onSpearheadMove: (sx, sy) => sampleSpearheadPoint(sx, sy, false),
+      onSpearheadEnd: () => {
+        const draft = spearheadDraftRef.current;
+        spearheadDraftRef.current = [];
+        const st = useGameStore.getState();
+        if (draft.length >= 2) {
+          st.commitSpearheadOrder(draft);
+        } else {
+          st.setSpearheadDrawMode(false);
+          st.showToast('请单指连续划过至少 2 个州以建立突击矛头');
+        }
+      },
     });
 
     let rafId = 0;
@@ -162,6 +211,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
           selectedStateId: ui.selectedStateId,
           selectedDivisionIds: ui.selectedDivisionIds,
           selectedBattleId: ui.selectedBattleId,
+          spearheadDraftStateIds: ui.spearheadDrawMode ? spearheadDraftRef.current : undefined,
         },
         now,
       );
@@ -182,7 +232,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle>(function MapCanvas(_props, 
     <canvas
       ref={canvasRef}
       id="strategy-map-canvas"
-      className="block w-full h-full touch-none cursor-grab active:cursor-grabbing"
+      className={`block w-full h-full touch-none ${
+        spearheadDrawMode ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
+      }`}
     />
   );
 });

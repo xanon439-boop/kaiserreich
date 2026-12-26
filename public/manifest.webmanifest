@@ -1,0 +1,18 @@
+{
+  "name": "凯撒帝国 · 1936 欧洲大战略",
+  "short_name": "凯撒帝国 KR",
+  "description": "移动端流畅游玩的《凯撒世界（Kaiserreich）》1936 欧洲大战略游戏。",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1217",
+  "theme_color": "#11161c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

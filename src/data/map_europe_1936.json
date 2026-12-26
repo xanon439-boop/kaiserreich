@@ -1,21 +1,26 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "procedural_fallback",
-  "scenario": "1936_europe",
+  "scenario": "1936_kaiserreich_europe",
+  "scenarioTitle": "凯撒世界 · 1936 世界大战的遗产",
   "startDate": "1936-01-01T00:00:00Z",
   "worldWidth": 1200.0,
   "worldHeight": 800.0,
   "straitLinks": [
     [
-      "eng_london",
-      "fra_normandy"
+      "uob_london",
+      "cof_normandy"
     ],
     [
-      "eng_london",
-      "bel_belgium"
+      "uob_london",
+      "bel_flanders"
     ],
     [
-      "eng_midlands",
+      "uob_london",
+      "hol_holland"
+    ],
+    [
+      "uob_midlands",
       "ire_dublin"
     ],
     [
@@ -27,27 +32,117 @@
       "nor_oslo"
     ],
     [
-      "ita_naples",
-      "ita_sicily"
+      "swe_stockholm",
+      "bat_riga"
     ],
     [
-      "gre_athens",
-      "tur_anatolia"
+      "sic_naples",
+      "sic_sicily"
     ],
     [
-      "bul_sofia",
-      "tur_anatolia"
+      "cof_provence",
+      "sic_sicily"
     ],
     [
       "spr_andalusia",
-      "ita_sicily"
+      "sic_sicily"
     ],
     [
-      "fra_provence",
-      "ita_sicily"
+      "gre_athens",
+      "ott_anatolia"
+    ],
+    [
+      "bul_sofia",
+      "ott_anatolia"
     ]
   ],
+  "seaLinks": [
+    {
+      "a": "uob_london",
+      "b": "cof_normandy",
+      "seaZone": "english_channel"
+    },
+    {
+      "a": "uob_london",
+      "b": "bel_flanders",
+      "seaZone": "english_channel"
+    },
+    {
+      "a": "uob_london",
+      "b": "hol_holland",
+      "seaZone": "north_sea"
+    },
+    {
+      "a": "uob_midlands",
+      "b": "ire_dublin",
+      "seaZone": "english_channel"
+    },
+    {
+      "a": "den_jutland",
+      "b": "swe_stockholm",
+      "seaZone": "baltic_sea"
+    },
+    {
+      "a": "den_jutland",
+      "b": "nor_oslo",
+      "seaZone": "north_sea"
+    },
+    {
+      "a": "swe_stockholm",
+      "b": "bat_riga",
+      "seaZone": "baltic_sea"
+    },
+    {
+      "a": "sic_naples",
+      "b": "sic_sicily",
+      "seaZone": "mediterranean"
+    },
+    {
+      "a": "cof_provence",
+      "b": "sic_sicily",
+      "seaZone": "mediterranean"
+    },
+    {
+      "a": "spr_andalusia",
+      "b": "sic_sicily",
+      "seaZone": "mediterranean"
+    },
+    {
+      "a": "gre_athens",
+      "b": "ott_anatolia",
+      "seaZone": "mediterranean"
+    },
+    {
+      "a": "bul_sofia",
+      "b": "ott_anatolia",
+      "seaZone": "mediterranean"
+    }
+  ],
   "borders": [
+    {
+      "a": "ger_rhineland",
+      "b": "ger_alsace",
+      "segments": [
+        [
+          [
+            375.2,
+            376.2
+          ],
+          [
+            404.7,
+            384.7
+          ],
+          [
+            415.8,
+            389.4
+          ],
+          [
+            432.2,
+            398.4
+          ]
+        ]
+      ]
+    },
     {
       "a": "ger_rhineland",
       "b": "ger_hanover",
@@ -78,40 +173,16 @@
       "segments": [
         [
           [
-            430.6,
-            401.6
+            432.2,
+            398.4
+          ],
+          [
+            434.8,
+            396.3
           ],
           [
             463.8,
             352.5
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "ger_rhineland",
-      "b": "fra_alsace",
-      "segments": [
-        [
-          [
-            375.2,
-            376.2
-          ],
-          [
-            384.1,
-            378.4
-          ],
-          [
-            407.4,
-            386.8
-          ],
-          [
-            423.7,
-            395.8
-          ],
-          [
-            430.6,
-            401.6
           ]
         ]
       ]
@@ -142,7 +213,7 @@
     },
     {
       "a": "ger_rhineland",
-      "b": "bel_belgium",
+      "b": "bel_flanders",
       "segments": [
         [
           [
@@ -156,6 +227,102 @@
           [
             375.2,
             376.2
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_alsace",
+      "b": "ger_bavaria",
+      "segments": [
+        [
+          [
+            432.2,
+            398.4
+          ],
+          [
+            432.2,
+            415.8
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_alsace",
+      "b": "cof_paris",
+      "segments": [
+        [
+          [
+            349.8,
+            414.2
+          ],
+          [
+            351.4,
+            407.9
+          ],
+          [
+            351.6,
+            395.5
+          ],
+          [
+            353.0,
+            392.1
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_alsace",
+      "b": "cof_burgundy",
+      "segments": [
+        [
+          [
+            349.8,
+            414.2
+          ],
+          [
+            366.9,
+            430.4
+          ],
+          [
+            392.6,
+            447.5
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_alsace",
+      "b": "bel_flanders",
+      "segments": [
+        [
+          [
+            353.0,
+            392.1
+          ],
+          [
+            375.2,
+            376.2
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_alsace",
+      "b": "swi_alps",
+      "segments": [
+        [
+          [
+            392.6,
+            447.5
+          ],
+          [
+            430.0,
+            418.4
+          ],
+          [
+            432.2,
+            415.8
           ]
         ]
       ]
@@ -274,44 +441,20 @@
     },
     {
       "a": "ger_bavaria",
-      "b": "fra_alsace",
-      "segments": [
-        [
-          [
-            430.6,
-            401.6
-          ],
-          [
-            431.7,
-            412.7
-          ],
-          [
-            430.6,
-            415.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "ger_bavaria",
       "b": "swi_alps",
       "segments": [
         [
           [
-            430.6,
+            432.2,
             415.8
           ],
           [
-            434.1,
-            417.1
+            442.8,
+            424.2
           ],
           [
-            443.6,
-            424.9
-          ],
-          [
-            456.3,
-            437.7
+            455.5,
+            436.8
           ],
           [
             465.4,
@@ -322,7 +465,7 @@
     },
     {
       "a": "ger_bavaria",
-      "b": "ita_lombardy",
+      "b": "sri_piedmont",
       "segments": [
         [
           [
@@ -362,7 +505,7 @@
     },
     {
       "a": "ger_bavaria",
-      "b": "cze_bohemia",
+      "b": "aus_bohemia",
       "segments": [
         [
           [
@@ -418,7 +561,7 @@
     },
     {
       "a": "ger_brandenburg",
-      "b": "cze_bohemia",
+      "b": "aus_bohemia",
       "segments": [
         [
           [
@@ -432,6 +575,30 @@
           [
             557.2,
             339.8
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_pomerania",
+      "b": "ger_west_prussia",
+      "segments": [
+        [
+          [
+            611.1,
+            298.7
+          ],
+          [
+            609.6,
+            290.7
+          ],
+          [
+            609.6,
+            265.5
+          ],
+          [
+            612.7,
+            252.8
           ]
         ]
       ]
@@ -457,8 +624,8 @@
       ]
     },
     {
-      "a": "ger_pomerania",
-      "b": "pol_danzig",
+      "a": "ger_west_prussia",
+      "b": "ger_silesia",
       "segments": [
         [
           [
@@ -466,23 +633,59 @@
             298.7
           ],
           [
-            609.6,
-            290.7
+            627.5,
+            306.0
           ],
           [
-            609.6,
-            265.5
+            636.4,
+            308.2
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_west_prussia",
+      "b": "ger_east_prussia",
+      "segments": [
+        [
+          [
+            650.7,
+            248.0
           ],
           [
-            612.7,
-            252.8
+            663.3,
+            279.7
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "ger_west_prussia",
+      "b": "pol_warsaw",
+      "segments": [
+        [
+          [
+            636.4,
+            308.2
+          ],
+          [
+            650.3,
+            295.1
+          ],
+          [
+            659.8,
+            282.5
+          ],
+          [
+            663.3,
+            279.7
           ]
         ]
       ]
     },
     {
       "a": "ger_silesia",
-      "b": "cze_bohemia",
+      "b": "aus_bohemia",
       "segments": [
         [
           [
@@ -514,7 +717,7 @@
     },
     {
       "a": "ger_silesia",
-      "b": "cze_slovakia",
+      "b": "aus_slovakia",
       "segments": [
         [
           [
@@ -536,26 +739,6 @@
           [
             639.6,
             365.2
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "ger_silesia",
-      "b": "pol_danzig",
-      "segments": [
-        [
-          [
-            611.1,
-            298.7
-          ],
-          [
-            627.5,
-            306.0
-          ],
-          [
-            636.4,
-            308.2
           ]
         ]
       ]
@@ -592,22 +775,6 @@
           [
             645.9,
             344.6
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "ger_east_prussia",
-      "b": "pol_danzig",
-      "segments": [
-        [
-          [
-            650.7,
-            248.0
-          ],
-          [
-            663.3,
-            279.7
           ]
         ]
       ]
@@ -662,7 +829,7 @@
     },
     {
       "a": "ger_east_prussia",
-      "b": "sov_baltics",
+      "b": "bat_riga",
       "segments": [
         [
           [
@@ -689,8 +856,8 @@
       ]
     },
     {
-      "a": "fra_paris",
-      "b": "fra_normandy",
+      "a": "cof_paris",
+      "b": "cof_normandy",
       "segments": [
         [
           [
@@ -721,32 +888,8 @@
       ]
     },
     {
-      "a": "fra_paris",
-      "b": "fra_alsace",
-      "segments": [
-        [
-          [
-            349.8,
-            415.8
-          ],
-          [
-            349.9,
-            403.2
-          ],
-          [
-            351.4,
-            396.8
-          ],
-          [
-            351.4,
-            390.5
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "fra_paris",
-      "b": "fra_burgundy",
+      "a": "cof_paris",
+      "b": "cof_burgundy",
       "segments": [
         [
           [
@@ -758,15 +901,19 @@
             454.4
           ],
           [
+            347.7,
+            416.8
+          ],
+          [
             349.8,
-            415.8
+            414.2
           ]
         ]
       ]
     },
     {
-      "a": "fra_paris",
-      "b": "fra_aquitaine",
+      "a": "cof_paris",
+      "b": "cof_aquitaine",
       "segments": [
         [
           [
@@ -781,8 +928,8 @@
       ]
     },
     {
-      "a": "fra_paris",
-      "b": "bel_belgium",
+      "a": "cof_paris",
+      "b": "bel_flanders",
       "segments": [
         [
           [
@@ -802,23 +949,19 @@
             373.4
           ],
           [
-            339.3,
-            383.6
+            338.4,
+            382.9
           ],
           [
-            348.9,
-            389.9
-          ],
-          [
-            351.4,
-            390.5
+            353.0,
+            392.1
           ]
         ]
       ]
     },
     {
-      "a": "fra_normandy",
-      "b": "fra_aquitaine",
+      "a": "cof_normandy",
+      "b": "cof_aquitaine",
       "segments": [
         [
           [
@@ -833,80 +976,8 @@
       ]
     },
     {
-      "a": "fra_alsace",
-      "b": "fra_burgundy",
-      "segments": [
-        [
-          [
-            349.8,
-            415.8
-          ],
-          [
-            363.7,
-            428.8
-          ],
-          [
-            371.0,
-            434.3
-          ],
-          [
-            387.8,
-            444.3
-          ],
-          [
-            392.6,
-            445.9
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "fra_alsace",
-      "b": "bel_belgium",
-      "segments": [
-        [
-          [
-            351.4,
-            390.5
-          ],
-          [
-            361.9,
-            385.2
-          ],
-          [
-            375.2,
-            376.2
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "fra_alsace",
-      "b": "swi_alps",
-      "segments": [
-        [
-          [
-            392.6,
-            445.9
-          ],
-          [
-            397.7,
-            443.1
-          ],
-          [
-            404.9,
-            436.1
-          ],
-          [
-            430.6,
-            415.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "fra_burgundy",
-      "b": "fra_aquitaine",
+      "a": "cof_burgundy",
+      "b": "cof_aquitaine",
       "segments": [
         [
           [
@@ -929,8 +1000,8 @@
       ]
     },
     {
-      "a": "fra_burgundy",
-      "b": "fra_provence",
+      "a": "cof_burgundy",
+      "b": "cof_provence",
       "segments": [
         [
           [
@@ -949,13 +1020,13 @@
       ]
     },
     {
-      "a": "fra_burgundy",
+      "a": "cof_burgundy",
       "b": "swi_alps",
       "segments": [
         [
           [
             392.6,
-            445.9
+            447.5
           ],
           [
             392.6,
@@ -969,8 +1040,8 @@
       ]
     },
     {
-      "a": "fra_aquitaine",
-      "b": "fra_provence",
+      "a": "cof_aquitaine",
+      "b": "cof_provence",
       "segments": [
         [
           [
@@ -993,7 +1064,7 @@
       ]
     },
     {
-      "a": "fra_aquitaine",
+      "a": "cof_aquitaine",
       "b": "spr_madrid",
       "segments": [
         [
@@ -1013,7 +1084,7 @@
       ]
     },
     {
-      "a": "fra_aquitaine",
+      "a": "cof_aquitaine",
       "b": "spr_catalonia",
       "segments": [
         [
@@ -1037,7 +1108,7 @@
       ]
     },
     {
-      "a": "fra_provence",
+      "a": "cof_provence",
       "b": "swi_alps",
       "segments": [
         [
@@ -1057,7 +1128,7 @@
       ]
     },
     {
-      "a": "fra_provence",
+      "a": "cof_provence",
       "b": "spr_catalonia",
       "segments": [
         [
@@ -1077,8 +1148,8 @@
       ]
     },
     {
-      "a": "fra_provence",
-      "b": "ita_lombardy",
+      "a": "cof_provence",
+      "b": "sri_piedmont",
       "segments": [
         [
           [
@@ -1097,8 +1168,8 @@
       ]
     },
     {
-      "a": "eng_london",
-      "b": "eng_midlands",
+      "a": "uob_london",
+      "b": "uob_midlands",
       "segments": [
         [
           [
@@ -1117,8 +1188,8 @@
       ]
     },
     {
-      "a": "eng_midlands",
-      "b": "eng_scotland",
+      "a": "uob_midlands",
+      "b": "uob_scotland",
       "segments": [
         [
           [
@@ -1142,7 +1213,7 @@
     },
     {
       "a": "hol_holland",
-      "b": "bel_belgium",
+      "b": "bel_flanders",
       "segments": [
         [
           [
@@ -1162,7 +1233,7 @@
     },
     {
       "a": "swi_alps",
-      "b": "ita_lombardy",
+      "b": "sri_piedmont",
       "segments": [
         [
           [
@@ -1325,8 +1396,8 @@
       ]
     },
     {
-      "a": "ita_lombardy",
-      "b": "ita_rome",
+      "a": "sri_piedmont",
+      "b": "ita_lazio",
       "segments": [
         [
           [
@@ -1349,7 +1420,7 @@
       ]
     },
     {
-      "a": "ita_lombardy",
+      "a": "sri_piedmont",
       "b": "aus_vienna",
       "segments": [
         [
@@ -1369,8 +1440,8 @@
       ]
     },
     {
-      "a": "ita_rome",
-      "b": "ita_naples",
+      "a": "ita_lazio",
+      "b": "sic_naples",
       "segments": [
         [
           [
@@ -1390,7 +1461,7 @@
     },
     {
       "a": "aus_vienna",
-      "b": "cze_bohemia",
+      "b": "aus_bohemia",
       "segments": [
         [
           [
@@ -1410,7 +1481,7 @@
     },
     {
       "a": "aus_vienna",
-      "b": "cze_slovakia",
+      "b": "aus_slovakia",
       "segments": [
         [
           [
@@ -1426,7 +1497,7 @@
     },
     {
       "a": "aus_vienna",
-      "b": "hun_budapest",
+      "b": "aus_hungary",
       "segments": [
         [
           [
@@ -1446,7 +1517,7 @@
     },
     {
       "a": "aus_vienna",
-      "b": "yug_belgrade",
+      "b": "aus_illyria",
       "segments": [
         [
           [
@@ -1469,8 +1540,8 @@
       ]
     },
     {
-      "a": "cze_bohemia",
-      "b": "cze_slovakia",
+      "a": "aus_bohemia",
+      "b": "aus_slovakia",
       "segments": [
         [
           [
@@ -1485,8 +1556,8 @@
       ]
     },
     {
-      "a": "cze_slovakia",
-      "b": "hun_budapest",
+      "a": "aus_slovakia",
+      "b": "aus_hungary",
       "segments": [
         [
           [
@@ -1533,7 +1604,7 @@
       ]
     },
     {
-      "a": "cze_slovakia",
+      "a": "aus_slovakia",
       "b": "pol_krakow",
       "segments": [
         [
@@ -1561,24 +1632,8 @@
       ]
     },
     {
-      "a": "hun_budapest",
-      "b": "pol_krakow",
-      "segments": [
-        [
-          [
-            707.7,
-            419.0
-          ],
-          [
-            712.4,
-            420.6
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "hun_budapest",
-      "b": "yug_belgrade",
+      "a": "aus_hungary",
+      "b": "aus_illyria",
       "segments": [
         [
           [
@@ -1609,7 +1664,23 @@
       ]
     },
     {
-      "a": "hun_budapest",
+      "a": "aus_hungary",
+      "b": "pol_krakow",
+      "segments": [
+        [
+          [
+            707.7,
+            419.0
+          ],
+          [
+            712.4,
+            420.6
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "aus_hungary",
       "b": "rom_bucharest",
       "segments": [
         [
@@ -1629,8 +1700,8 @@
       ]
     },
     {
-      "a": "hun_budapest",
-      "b": "rom_transylvania",
+      "a": "aus_hungary",
+      "b": "rom_moldavia",
       "segments": [
         [
           [
@@ -1665,25 +1736,53 @@
       ]
     },
     {
-      "a": "pol_danzig",
-      "b": "pol_warsaw",
+      "a": "aus_illyria",
+      "b": "ser_belgrade",
       "segments": [
         [
           [
             636.4,
-            308.2
+            583.7
           ],
           [
-            650.3,
-            295.1
+            638.4,
+            579.3
           ],
           [
-            659.8,
-            282.5
+            655.8,
+            561.9
           ],
           [
-            663.3,
-            279.7
+            660.5,
+            558.7
+          ],
+          [
+            669.3,
+            550.1
+          ],
+          [
+            710.8,
+            518.8
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "aus_illyria",
+      "b": "rom_bucharest",
+      "segments": [
+        [
+          [
+            707.7,
+            495.0
+          ],
+          [
+            709.0,
+            498.4
+          ],
+          [
+            710.8,
+            518.8
           ]
         ]
       ]
@@ -1774,7 +1873,7 @@
     },
     {
       "a": "pol_krakow",
-      "b": "rom_transylvania",
+      "b": "rom_moldavia",
       "segments": [
         [
           [
@@ -1802,7 +1901,7 @@
     },
     {
       "a": "pol_east",
-      "b": "rom_transylvania",
+      "b": "rom_moldavia",
       "segments": [
         [
           [
@@ -1822,7 +1921,7 @@
     },
     {
       "a": "pol_east",
-      "b": "sov_baltics",
+      "b": "bat_riga",
       "segments": [
         [
           [
@@ -1846,7 +1945,7 @@
     },
     {
       "a": "pol_east",
-      "b": "sov_minsk",
+      "b": "whr_minsk",
       "segments": [
         [
           [
@@ -1870,7 +1969,7 @@
     },
     {
       "a": "pol_east",
-      "b": "sov_kiev",
+      "b": "ukr_kiev",
       "segments": [
         [
           [
@@ -1889,59 +1988,7 @@
       ]
     },
     {
-      "a": "yug_belgrade",
-      "b": "yug_bosnia",
-      "segments": [
-        [
-          [
-            636.4,
-            583.7
-          ],
-          [
-            638.4,
-            579.3
-          ],
-          [
-            655.8,
-            561.9
-          ],
-          [
-            660.5,
-            558.7
-          ],
-          [
-            669.3,
-            550.1
-          ],
-          [
-            710.8,
-            518.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "yug_belgrade",
-      "b": "rom_bucharest",
-      "segments": [
-        [
-          [
-            707.7,
-            495.0
-          ],
-          [
-            709.0,
-            498.4
-          ],
-          [
-            710.8,
-            518.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "yug_bosnia",
+      "a": "ser_belgrade",
       "b": "rom_bucharest",
       "segments": [
         [
@@ -1957,7 +2004,7 @@
       ]
     },
     {
-      "a": "yug_bosnia",
+      "a": "ser_belgrade",
       "b": "bul_sofia",
       "segments": [
         [
@@ -1981,7 +2028,7 @@
       ]
     },
     {
-      "a": "yug_bosnia",
+      "a": "ser_belgrade",
       "b": "gre_athens",
       "segments": [
         [
@@ -2002,7 +2049,7 @@
     },
     {
       "a": "rom_bucharest",
-      "b": "rom_transylvania",
+      "b": "rom_moldavia",
       "segments": [
         [
           [
@@ -2090,7 +2137,7 @@
     },
     {
       "a": "rom_bucharest",
-      "b": "sov_kiev",
+      "b": "ukr_kiev",
       "segments": [
         [
           [
@@ -2105,8 +2152,8 @@
       ]
     },
     {
-      "a": "rom_transylvania",
-      "b": "sov_kiev",
+      "a": "rom_moldavia",
+      "b": "ukr_kiev",
       "segments": [
         [
           [
@@ -2186,7 +2233,7 @@
     },
     {
       "a": "fin_helsinki",
-      "b": "sov_leningrad",
+      "b": "rus_petrograd",
       "segments": [
         [
           [
@@ -2201,28 +2248,8 @@
       ]
     },
     {
-      "a": "sov_baltics",
-      "b": "sov_leningrad",
-      "segments": [
-        [
-          [
-            826.4,
-            111.8
-          ],
-          [
-            839.1,
-            134.0
-          ],
-          [
-            859.7,
-            176.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "sov_baltics",
-      "b": "sov_minsk",
+      "a": "bat_riga",
+      "b": "whr_minsk",
       "segments": [
         [
           [
@@ -2241,84 +2268,28 @@
       ]
     },
     {
-      "a": "sov_leningrad",
-      "b": "sov_minsk",
+      "a": "bat_riga",
+      "b": "rus_petrograd",
       "segments": [
         [
+          [
+            826.4,
+            111.8
+          ],
+          [
+            839.1,
+            134.0
+          ],
           [
             859.7,
             176.8
-          ],
-          [
-            873.9,
-            183.1
           ]
         ]
       ]
     },
     {
-      "a": "sov_leningrad",
-      "b": "sov_smolensk",
-      "segments": [
-        [
-          [
-            873.9,
-            183.1
-          ],
-          [
-            912.1,
-            173.8
-          ],
-          [
-            951.7,
-            167.5
-          ],
-          [
-            976.6,
-            165.4
-          ],
-          [
-            980.0,
-            164.1
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "sov_leningrad",
-      "b": "sov_moscow",
-      "segments": [
-        [
-          [
-            980.0,
-            164.1
-          ],
-          [
-            987.3,
-            154.0
-          ],
-          [
-            1001.6,
-            130.3
-          ],
-          [
-            1021.7,
-            90.2
-          ],
-          [
-            1033.3,
-            62.2
-          ],
-          [
-            1046.5,
-            21.6
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "sov_minsk",
-      "b": "sov_kiev",
+      "a": "whr_minsk",
+      "b": "ukr_kiev",
       "segments": [
         [
           [
@@ -2345,8 +2316,24 @@
       ]
     },
     {
-      "a": "sov_minsk",
-      "b": "sov_smolensk",
+      "a": "whr_minsk",
+      "b": "rus_petrograd",
+      "segments": [
+        [
+          [
+            859.7,
+            176.8
+          ],
+          [
+            873.9,
+            183.1
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "whr_minsk",
+      "b": "rus_smolensk",
       "segments": [
         [
           [
@@ -2361,28 +2348,8 @@
       ]
     },
     {
-      "a": "sov_kiev",
-      "b": "sov_smolensk",
-      "segments": [
-        [
-          [
-            916.7,
-            300.2
-          ],
-          [
-            949.7,
-            311.6
-          ],
-          [
-            951.5,
-            312.9
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "sov_kiev",
-      "b": "sov_kharkov",
+      "a": "ukr_kiev",
+      "b": "ukr_kharkov",
       "segments": [
         [
           [
@@ -2441,40 +2408,28 @@
       ]
     },
     {
-      "a": "sov_smolensk",
-      "b": "sov_moscow",
+      "a": "ukr_kiev",
+      "b": "rus_smolensk",
       "segments": [
         [
           [
-            980.0,
-            164.1
+            916.7,
+            300.2
           ],
           [
-            996.4,
-            195.2
+            949.7,
+            311.6
           ],
           [
-            1006.3,
-            221.7
-          ],
-          [
-            1014.6,
-            256.1
-          ],
-          [
-            1016.4,
-            268.6
-          ],
-          [
-            1016.4,
-            281.2
+            951.5,
+            312.9
           ]
         ]
       ]
     },
     {
-      "a": "sov_smolensk",
-      "b": "sov_kharkov",
+      "a": "ukr_kharkov",
+      "b": "rus_smolensk",
       "segments": [
         [
           [
@@ -2497,8 +2452,8 @@
       ]
     },
     {
-      "a": "sov_moscow",
-      "b": "sov_kharkov",
+      "a": "ukr_kharkov",
+      "b": "rus_moscow",
       "segments": [
         [
           [
@@ -2525,24 +2480,8 @@
       ]
     },
     {
-      "a": "sov_moscow",
-      "b": "sov_stalingrad",
-      "segments": [
-        [
-          [
-            1155.8,
-            322.4
-          ],
-          [
-            1165.2,
-            320.8
-          ]
-        ]
-      ]
-    },
-    {
-      "a": "sov_kharkov",
-      "b": "sov_stalingrad",
+      "a": "ukr_kharkov",
+      "b": "rus_tsaritsyn",
       "segments": [
         [
           [
@@ -2597,344 +2536,521 @@
           ]
         ]
       ]
+    },
+    {
+      "a": "rus_petrograd",
+      "b": "rus_smolensk",
+      "segments": [
+        [
+          [
+            873.9,
+            183.1
+          ],
+          [
+            912.1,
+            173.8
+          ],
+          [
+            951.7,
+            167.5
+          ],
+          [
+            976.6,
+            165.4
+          ],
+          [
+            980.0,
+            164.1
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "rus_petrograd",
+      "b": "rus_moscow",
+      "segments": [
+        [
+          [
+            980.0,
+            164.1
+          ],
+          [
+            987.3,
+            154.0
+          ],
+          [
+            1001.6,
+            130.3
+          ],
+          [
+            1021.7,
+            90.2
+          ],
+          [
+            1033.3,
+            62.2
+          ],
+          [
+            1046.5,
+            21.6
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "rus_smolensk",
+      "b": "rus_moscow",
+      "segments": [
+        [
+          [
+            980.0,
+            164.1
+          ],
+          [
+            996.4,
+            195.2
+          ],
+          [
+            1006.3,
+            221.7
+          ],
+          [
+            1014.6,
+            256.1
+          ],
+          [
+            1016.4,
+            268.6
+          ],
+          [
+            1016.4,
+            281.2
+          ]
+        ]
+      ]
+    },
+    {
+      "a": "rus_moscow",
+      "b": "rus_tsaritsyn",
+      "segments": [
+        [
+          [
+            1155.8,
+            322.4
+          ],
+          [
+            1165.2,
+            320.8
+          ]
+        ]
+      ]
     }
   ],
   "countries": {
     "AUS": {
       "tag": "AUS",
-      "name": "奥地利",
-      "color": "#b8b1a4",
-      "ideology": "neutrality",
-      "leaderName": "库尔特·舒施尼格",
+      "name": "奥匈帝国",
+      "color": "#d4cbc0",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "卡尔一世",
       "capitalStateId": "aus_vienna",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 75,
+      "startingManpower": 445000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": true,
+      "faction": "donau",
+      "navalPower": 48
+    },
+    "BAT": {
+      "tag": "BAT",
+      "name": "波罗的海公国",
+      "color": "#64768a",
+      "ideology": "paternal_autocrat",
+      "leaderName": "阿道夫·弗里德里希",
+      "capitalStateId": "bat_riga",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": "reichspakt",
+      "navalPower": 12
     },
     "BEL": {
       "tag": "BEL",
-      "name": "比利时",
-      "color": "#c2a85b",
-      "ideology": "democratic",
-      "leaderName": "于贝尔·皮埃洛",
-      "capitalStateId": "bel_belgium",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "name": "佛兰德-瓦隆",
+      "color": "#b39952",
+      "ideology": "paternal_autocrat",
+      "leaderName": "阿达尔伯特一世",
+      "capitalStateId": "bel_flanders",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": "reichspakt",
+      "navalPower": 10
     },
     "BUL": {
       "tag": "BUL",
-      "name": "保加利亚",
-      "color": "#5b7d5e",
-      "ideology": "neutrality",
+      "name": "保加利亚沙皇国",
+      "color": "#587d5b",
+      "ideology": "paternal_autocrat",
       "leaderName": "鲍里斯三世",
       "capitalStateId": "bul_sofia",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 18
     },
-    "CZE": {
-      "tag": "CZE",
-      "name": "捷克斯洛伐克",
-      "color": "#4d8a9c",
-      "ideology": "democratic",
-      "leaderName": "爱德华·贝奈斯",
-      "capitalStateId": "cze_bohemia",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
-      "playable": false,
-      "faction": null
+    "COF": {
+      "tag": "COF",
+      "name": "法兰西公社",
+      "color": "#a83333",
+      "ideology": "syndicalist",
+      "leaderName": "塞巴斯蒂安·富尔",
+      "capitalStateId": "cof_paris",
+      "startingPoliticalPower": 75,
+      "startingManpower": 430000,
+      "stability": 0.58,
+      "warSupport": 0.68,
+      "playable": true,
+      "faction": "internationale",
+      "navalPower": 75
     },
     "DEN": {
       "tag": "DEN",
-      "name": "丹麦",
+      "name": "丹麦王国",
       "color": "#a85c5c",
-      "ideology": "democratic",
-      "leaderName": "索瓦尔德·斯陶宁",
+      "ideology": "social_democrat",
+      "leaderName": "克里斯蒂安十世",
       "capitalStateId": "den_jutland",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
-    },
-    "ENG": {
-      "tag": "ENG",
-      "name": "联合王国",
-      "color": "#b96a68",
-      "ideology": "democratic",
-      "leaderName": "斯坦利·鲍德温",
-      "capitalStateId": "eng_london",
-      "startingPoliticalPower": 75,
-      "startingManpower": 330000,
-      "stability": 0.72,
-      "warSupport": 0.35,
-      "playable": true,
-      "faction": "allies"
+      "faction": null,
+      "navalPower": 18
     },
     "FIN": {
       "tag": "FIN",
-      "name": "芬兰",
-      "color": "#cfd6df",
-      "ideology": "neutrality",
-      "leaderName": "佩尔·埃温德·斯温胡武德",
+      "name": "芬兰王国",
+      "color": "#cbd4de",
+      "ideology": "paternal_autocrat",
+      "leaderName": "弗里德里希·卡尔",
       "capitalStateId": "fin_helsinki",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
-    },
-    "FRA": {
-      "tag": "FRA",
-      "name": "法兰西共和国",
-      "color": "#3c699c",
-      "ideology": "democratic",
-      "leaderName": "爱德华·达拉第",
-      "capitalStateId": "fra_paris",
-      "startingPoliticalPower": 75,
-      "startingManpower": 467500,
-      "stability": 0.62,
-      "warSupport": 0.35,
-      "playable": true,
-      "faction": "allies"
+      "faction": "reichspakt",
+      "navalPower": 14
     },
     "GER": {
       "tag": "GER",
-      "name": "德意志国",
-      "color": "#5a6368",
-      "ideology": "fascism",
-      "leaderName": "阿道夫·希特勒",
+      "name": "德意志帝国",
+      "color": "#556066",
+      "ideology": "paternal_autocrat",
+      "leaderName": "威廉二世",
       "capitalStateId": "ger_brandenburg",
       "startingPoliticalPower": 75,
-      "startingManpower": 607500,
-      "stability": 0.62,
-      "warSupport": 0.65,
+      "startingManpower": 740000,
+      "stability": 0.68,
+      "warSupport": 0.45,
       "playable": true,
-      "faction": "axis"
+      "faction": "reichspakt",
+      "navalPower": 115
     },
     "GRE": {
       "tag": "GRE",
-      "name": "希腊",
-      "color": "#5c92b8",
-      "ideology": "neutrality",
-      "leaderName": "扬尼斯·梅塔克萨斯",
+      "name": "希腊王国",
+      "color": "#5a91b8",
+      "ideology": "social_democrat",
+      "leaderName": "亚历山大一世",
       "capitalStateId": "gre_athens",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 24
     },
     "HOL": {
       "tag": "HOL",
-      "name": "荷兰",
+      "name": "荷兰王国",
       "color": "#d17e3c",
-      "ideology": "democratic",
-      "leaderName": "亨德里库斯·科莱因",
+      "ideology": "social_democrat",
+      "leaderName": "威廉明娜女王",
       "capitalStateId": "hol_holland",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
-    },
-    "HUN": {
-      "tag": "HUN",
-      "name": "匈牙利王国",
-      "color": "#a36842",
-      "ideology": "neutrality",
-      "leaderName": "米克洛什·霍尔蒂",
-      "capitalStateId": "hun_budapest",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
-      "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 32
     },
     "IRE": {
       "tag": "IRE",
-      "name": "爱尔兰",
-      "color": "#5e8f54",
-      "ideology": "democratic",
-      "leaderName": "埃蒙·德瓦莱拉",
+      "name": "爱尔兰共和国",
+      "color": "#5b8f54",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "迈克尔·柯林斯",
       "capitalStateId": "ire_dublin",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 14
     },
     "ITA": {
       "tag": "ITA",
-      "name": "意大利王国",
-      "color": "#4f7c4a",
-      "ideology": "fascism",
-      "leaderName": "贝尼托·墨索里尼",
-      "capitalStateId": "ita_rome",
-      "startingPoliticalPower": 75,
-      "startingManpower": 357500,
-      "stability": 0.62,
-      "warSupport": 0.65,
-      "playable": true,
-      "faction": null
+      "name": "意大利共和国",
+      "color": "#4f8254",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "伊塔洛·巴尔博",
+      "capitalStateId": "ita_lazio",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": false,
+      "faction": null,
+      "navalPower": 35
     },
     "NOR": {
       "tag": "NOR",
-      "name": "挪威",
+      "name": "挪威王国",
       "color": "#7b6c8d",
-      "ideology": "democratic",
-      "leaderName": "约翰·尼高斯沃尔",
+      "ideology": "social_democrat",
+      "leaderName": "哈康七世",
       "capitalStateId": "nor_oslo",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 22
+    },
+    "OTT": {
+      "tag": "OTT",
+      "name": "奥斯曼帝国",
+      "color": "#4d7d63",
+      "ideology": "paternal_autocrat",
+      "leaderName": "阿卜杜勒迈吉德二世",
+      "capitalStateId": "ott_anatolia",
+      "startingPoliticalPower": 55,
+      "startingManpower": 160000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": true,
+      "faction": null,
+      "navalPower": 40
     },
     "POL": {
       "tag": "POL",
-      "name": "波兰共和国",
-      "color": "#c77d8f",
-      "ideology": "neutrality",
-      "leaderName": "伊格纳齐·莫希奇茨基",
+      "name": "波兰王国",
+      "color": "#c47c8e",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "奥古斯特四世",
       "capitalStateId": "pol_warsaw",
-      "startingPoliticalPower": 50,
-      "startingManpower": 325000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 275000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": true,
-      "faction": null
+      "faction": "reichspakt",
+      "navalPower": 8
     },
     "POR": {
       "tag": "POR",
-      "name": "葡萄牙",
-      "color": "#3f6e4a",
-      "ideology": "neutrality",
-      "leaderName": "安东尼奥·萨拉查",
+      "name": "葡萄牙王国",
+      "color": "#3d6e4a",
+      "ideology": "paternal_autocrat",
+      "leaderName": "杜阿尔特二世",
       "capitalStateId": "por_lisbon",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": "entente",
+      "navalPower": 26
     },
     "ROM": {
       "tag": "ROM",
       "name": "罗马尼亚王国",
       "color": "#b89c46",
-      "ideology": "neutrality",
-      "leaderName": "卡罗尔二世",
+      "ideology": "national_populist",
+      "leaderName": "科尔内留·科德里亚努",
       "capitalStateId": "rom_bucharest",
-      "startingPoliticalPower": 50,
+      "startingPoliticalPower": 55,
       "startingManpower": 200000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 16
     },
-    "SOV": {
-      "tag": "SOV",
-      "name": "苏联",
-      "color": "#9e3b33",
-      "ideology": "communism",
-      "leaderName": "约瑟夫·斯大林",
-      "capitalStateId": "sov_moscow",
+    "RUS": {
+      "tag": "RUS",
+      "name": "俄罗斯国",
+      "color": "#3d6b47",
+      "ideology": "national_populist",
+      "leaderName": "鲍里斯·萨文科夫",
+      "capitalStateId": "rus_moscow",
       "startingPoliticalPower": 75,
-      "startingManpower": 1085000,
-      "stability": 0.62,
-      "warSupport": 0.55,
+      "startingManpower": 665000,
+      "stability": 0.58,
+      "warSupport": 0.68,
       "playable": true,
-      "faction": "comintern"
+      "faction": "moscow_accord",
+      "navalPower": 55
+    },
+    "SER": {
+      "tag": "SER",
+      "name": "塞尔维亚王国",
+      "color": "#6f649c",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "彼得二世",
+      "capitalStateId": "ser_belgrade",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": false,
+      "faction": null,
+      "navalPower": 5
+    },
+    "SIC": {
+      "tag": "SIC",
+      "name": "两西西里王国",
+      "color": "#5d8fa6",
+      "ideology": "paternal_autocrat",
+      "leaderName": "费迪南多三世",
+      "capitalStateId": "sic_naples",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": false,
+      "faction": "entente",
+      "navalPower": 38
     },
     "SPR": {
       "tag": "SPR",
-      "name": "西班牙共和国",
+      "name": "西班牙王国",
       "color": "#c99b3c",
-      "ideology": "democratic",
-      "leaderName": "曼努埃尔·阿萨尼亚",
+      "ideology": "paternal_autocrat",
+      "leaderName": "阿方索十三世",
       "capitalStateId": "spr_madrid",
-      "startingPoliticalPower": 50,
+      "startingPoliticalPower": 55,
       "startingManpower": 255000,
-      "stability": 0.62,
-      "warSupport": 0.35,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": true,
-      "faction": null
+      "faction": null,
+      "navalPower": 36
+    },
+    "SRI": {
+      "tag": "SRI",
+      "name": "意大利社共",
+      "color": "#c95340",
+      "ideology": "syndicalist",
+      "leaderName": "帕尔米罗·陶里亚蒂",
+      "capitalStateId": "sri_piedmont",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.68,
+      "playable": true,
+      "faction": "internationale",
+      "navalPower": 42
     },
     "SWE": {
       "tag": "SWE",
-      "name": "瑞典",
-      "color": "#4a73a3",
-      "ideology": "democratic",
-      "leaderName": "佩尔·阿尔宾·汉松",
+      "name": "瑞典王国",
+      "color": "#4872a3",
+      "ideology": "social_democrat",
+      "leaderName": "古斯塔夫五世",
       "capitalStateId": "swe_stockholm",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.72,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.68,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 28
     },
     "SWI": {
       "tag": "SWI",
-      "name": "瑞士",
-      "color": "#b84646",
-      "ideology": "democratic",
+      "name": "瑞士联邦",
+      "color": "#b54848",
+      "ideology": "social_democrat",
       "leaderName": "瑞士联邦委员会",
       "capitalStateId": "swi_alps",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.72,
-      "warSupport": 0.35,
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.68,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": null,
+      "navalPower": 0
     },
-    "TUR": {
-      "tag": "TUR",
-      "name": "土耳其",
-      "color": "#a85258",
-      "ideology": "neutrality",
-      "leaderName": "穆斯塔法·凯末尔",
-      "capitalStateId": "tur_anatolia",
-      "startingPoliticalPower": 50,
-      "startingManpower": 140000,
-      "stability": 0.62,
-      "warSupport": 0.35,
-      "playable": false,
-      "faction": null
+    "UKR": {
+      "tag": "UKR",
+      "name": "乌克兰国",
+      "color": "#c9a642",
+      "ideology": "paternal_autocrat",
+      "leaderName": "帕夫洛·斯科罗帕茨基",
+      "capitalStateId": "ukr_kiev",
+      "startingPoliticalPower": 55,
+      "startingManpower": 307500,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": true,
+      "faction": "reichspakt",
+      "navalPower": 18
     },
-    "YUG": {
-      "tag": "YUG",
-      "name": "南斯拉夫",
-      "color": "#6c629c",
-      "ideology": "neutrality",
-      "leaderName": "保罗亲王",
-      "capitalStateId": "yug_belgrade",
-      "startingPoliticalPower": 50,
-      "startingManpower": 177500,
-      "stability": 0.62,
-      "warSupport": 0.35,
+    "UOB": {
+      "tag": "UOB",
+      "name": "不列颠联盟",
+      "color": "#bf4a45",
+      "ideology": "syndicalist",
+      "leaderName": "菲利普·斯诺登",
+      "capitalStateId": "uob_london",
+      "startingPoliticalPower": 75,
+      "startingManpower": 340000,
+      "stability": 0.58,
+      "warSupport": 0.45,
+      "playable": true,
+      "faction": "internationale",
+      "navalPower": 125
+    },
+    "WHR": {
+      "tag": "WHR",
+      "name": "白鲁塞尼亚",
+      "color": "#7b9c87",
+      "ideology": "authoritarian_democrat",
+      "leaderName": "弗拉基米尔一世",
+      "capitalStateId": "whr_minsk",
+      "startingPoliticalPower": 55,
+      "startingManpower": 150000,
+      "stability": 0.58,
+      "warSupport": 0.45,
       "playable": false,
-      "faction": null
+      "faction": "reichspakt",
+      "navalPower": 5
     }
   },
   "states": [
@@ -2948,12 +3064,12 @@
         "GER"
       ],
       "terrain": "hills",
-      "infrastructure": 7,
-      "civFactories": 5,
-      "milFactories": 3,
-      "fortLevel": 0,
-      "manpower": 4200000,
-      "victoryPoints": 15,
+      "infrastructure": 8,
+      "civFactories": 6,
+      "milFactories": 4,
+      "fortLevel": 2,
+      "manpower": 4400000,
+      "victoryPoints": 18,
       "isCoastal": false,
       "center": [
         414.0,
@@ -2966,20 +3082,20 @@
             352.5
           ],
           [
-            430.6,
-            401.6
+            434.8,
+            396.3
           ],
           [
-            423.7,
-            395.8
+            432.2,
+            398.4
           ],
           [
-            407.4,
-            386.8
+            415.8,
+            389.4
           ],
           [
-            384.1,
-            378.4
+            404.7,
+            384.7
           ],
           [
             375.2,
@@ -3016,13 +3132,100 @@
         ]
       ],
       "neighbors": [
-        "bel_belgium",
-        "fra_alsace",
+        "bel_flanders",
+        "ger_alsace",
         "ger_bavaria",
         "ger_hanover",
         "hol_holland"
       ],
       "initialDivisions": [
+        "infantry",
+        "infantry"
+      ]
+    },
+    {
+      "id": "ger_alsace",
+      "hoi4StateId": 28,
+      "name": "帝国领阿尔萨斯-洛林",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "hills",
+      "infrastructure": 8,
+      "civFactories": 3,
+      "milFactories": 3,
+      "fortLevel": 3,
+      "manpower": 2500000,
+      "victoryPoints": 15,
+      "isCoastal": false,
+      "center": [
+        390.2,
+        408.7
+      ],
+      "polygons": [
+        [
+          [
+            432.2,
+            398.4
+          ],
+          [
+            432.2,
+            415.8
+          ],
+          [
+            430.0,
+            418.4
+          ],
+          [
+            392.6,
+            447.5
+          ],
+          [
+            366.9,
+            430.4
+          ],
+          [
+            349.8,
+            414.2
+          ],
+          [
+            351.4,
+            407.9
+          ],
+          [
+            351.6,
+            395.5
+          ],
+          [
+            353.0,
+            392.1
+          ],
+          [
+            375.2,
+            376.2
+          ],
+          [
+            404.7,
+            384.7
+          ],
+          [
+            415.8,
+            389.4
+          ]
+        ]
+      ],
+      "neighbors": [
+        "bel_flanders",
+        "cof_burgundy",
+        "cof_paris",
+        "ger_bavaria",
+        "ger_rhineland",
+        "swi_alps"
+      ],
+      "initialDivisions": [
+        "infantry",
         "infantry",
         "infantry"
       ]
@@ -3184,28 +3387,24 @@
             450.7
           ],
           [
-            456.3,
-            437.7
+            455.5,
+            436.8
           ],
           [
-            443.6,
-            424.9
+            442.8,
+            424.2
           ],
           [
-            434.1,
-            417.1
-          ],
-          [
-            430.6,
+            432.2,
             415.8
           ],
           [
-            431.7,
-            412.7
+            432.2,
+            398.4
           ],
           [
-            430.6,
-            401.6
+            434.8,
+            396.3
           ],
           [
             463.8,
@@ -3246,13 +3445,13 @@
         ]
       ],
       "neighbors": [
+        "aus_bohemia",
         "aus_vienna",
-        "cze_bohemia",
-        "fra_alsace",
+        "ger_alsace",
         "ger_brandenburg",
         "ger_hanover",
         "ger_rhineland",
-        "ita_lombardy",
+        "sri_piedmont",
         "swi_alps"
       ],
       "initialDivisions": [
@@ -3263,18 +3462,18 @@
     {
       "id": "ger_brandenburg",
       "hoi4StateId": 64,
-      "name": "勃兰登堡",
+      "name": "勃兰登堡-柏林",
       "owner": "GER",
       "controller": "GER",
       "cores": [
         "GER"
       ],
       "terrain": "urban",
-      "infrastructure": 8,
-      "civFactories": 6,
+      "infrastructure": 9,
+      "civFactories": 7,
       "milFactories": 5,
       "fortLevel": 0,
-      "manpower": 5800000,
+      "manpower": 6000000,
       "victoryPoints": 50,
       "isCoastal": true,
       "center": [
@@ -3338,7 +3537,7 @@
         ]
       ],
       "neighbors": [
-        "cze_bohemia",
+        "aus_bohemia",
         "ger_bavaria",
         "ger_hanover",
         "ger_pomerania",
@@ -3360,7 +3559,7 @@
         "GER"
       ],
       "terrain": "plains",
-      "infrastructure": 6,
+      "infrastructure": 7,
       "civFactories": 2,
       "milFactories": 2,
       "fortLevel": 0,
@@ -3418,7 +3617,86 @@
       "neighbors": [
         "ger_brandenburg",
         "ger_silesia",
-        "pol_danzig"
+        "ger_west_prussia"
+      ],
+      "initialDivisions": [
+        "infantry"
+      ]
+    },
+    {
+      "id": "ger_west_prussia",
+      "hoi4StateId": 85,
+      "name": "西普鲁士-但泽",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "plains",
+      "infrastructure": 7,
+      "civFactories": 3,
+      "milFactories": 2,
+      "fortLevel": 0,
+      "manpower": 2200000,
+      "victoryPoints": 12,
+      "isCoastal": true,
+      "center": [
+        634.0,
+        277.3
+      ],
+      "polygons": [
+        [
+          [
+            611.1,
+            298.7
+          ],
+          [
+            609.6,
+            290.7
+          ],
+          [
+            609.6,
+            265.5
+          ],
+          [
+            612.7,
+            252.8
+          ],
+          [
+            639.4,
+            250.9
+          ],
+          [
+            650.7,
+            248.0
+          ],
+          [
+            663.3,
+            279.7
+          ],
+          [
+            659.8,
+            282.5
+          ],
+          [
+            650.3,
+            295.1
+          ],
+          [
+            636.4,
+            308.2
+          ],
+          [
+            627.5,
+            306.0
+          ]
+        ]
+      ],
+      "neighbors": [
+        "ger_east_prussia",
+        "ger_pomerania",
+        "ger_silesia",
+        "pol_warsaw"
       ],
       "initialDivisions": [
         "infantry",
@@ -3439,8 +3717,8 @@
       "civFactories": 4,
       "milFactories": 3,
       "fortLevel": 0,
-      "manpower": 3100000,
-      "victoryPoints": 10,
+      "manpower": 3200000,
+      "victoryPoints": 12,
       "isCoastal": false,
       "center": [
         605.5,
@@ -3523,11 +3801,11 @@
         ]
       ],
       "neighbors": [
-        "cze_bohemia",
-        "cze_slovakia",
+        "aus_bohemia",
+        "aus_slovakia",
         "ger_brandenburg",
         "ger_pomerania",
-        "pol_danzig",
+        "ger_west_prussia",
         "pol_krakow",
         "pol_warsaw"
       ],
@@ -3546,11 +3824,11 @@
         "GER"
       ],
       "terrain": "forest",
-      "infrastructure": 6,
+      "infrastructure": 7,
       "civFactories": 2,
       "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 1800000,
+      "fortLevel": 1,
+      "manpower": 1900000,
       "victoryPoints": 10,
       "isCoastal": true,
       "center": [
@@ -3622,10 +3900,10 @@
         ]
       ],
       "neighbors": [
-        "pol_danzig",
+        "bat_riga",
+        "ger_west_prussia",
         "pol_east",
-        "pol_warsaw",
-        "sov_baltics"
+        "pol_warsaw"
       ],
       "initialDivisions": [
         "infantry",
@@ -3633,24 +3911,24 @@
       ]
     },
     {
-      "id": "fra_paris",
+      "id": "cof_paris",
       "hoi4StateId": 16,
-      "name": "法兰西岛",
-      "owner": "FRA",
-      "controller": "FRA",
+      "name": "巴黎公社核心区",
+      "owner": "COF",
+      "controller": "COF",
       "cores": [
-        "FRA"
+        "COF"
       ],
       "terrain": "urban",
       "infrastructure": 8,
-      "civFactories": 6,
-      "milFactories": 4,
-      "fortLevel": 0,
-      "manpower": 5400000,
+      "civFactories": 7,
+      "milFactories": 6,
+      "fortLevel": 1,
+      "manpower": 5800000,
       "victoryPoints": 50,
       "isCoastal": true,
       "center": [
-        301.5,
+        303.1,
         399.2
       ],
       "polygons": [
@@ -3672,28 +3950,28 @@
             373.4
           ],
           [
-            339.3,
-            383.6
+            338.4,
+            382.9
           ],
           [
-            348.9,
-            389.9
+            353.0,
+            392.1
+          ],
+          [
+            351.6,
+            395.5
           ],
           [
             351.4,
-            390.5
-          ],
-          [
-            351.4,
-            396.8
-          ],
-          [
-            349.9,
-            403.2
+            407.9
           ],
           [
             349.8,
-            415.8
+            414.2
+          ],
+          [
+            347.7,
+            416.8
           ],
           [
             291.8,
@@ -3734,33 +4012,34 @@
         ]
       ],
       "neighbors": [
-        "bel_belgium",
-        "fra_alsace",
-        "fra_aquitaine",
-        "fra_burgundy",
-        "fra_normandy"
+        "bel_flanders",
+        "cof_aquitaine",
+        "cof_burgundy",
+        "cof_normandy",
+        "ger_alsace"
       ],
       "initialDivisions": [
+        "armor",
         "infantry",
-        "armor"
+        "infantry"
       ]
     },
     {
-      "id": "fra_normandy",
+      "id": "cof_normandy",
       "hoi4StateId": 15,
       "name": "诺曼底与布列塔尼",
-      "owner": "FRA",
-      "controller": "FRA",
+      "owner": "COF",
+      "controller": "COF",
       "cores": [
-        "FRA"
+        "COF"
       ],
       "terrain": "plains",
-      "infrastructure": 6,
+      "infrastructure": 7,
       "civFactories": 3,
       "milFactories": 2,
       "fortLevel": 0,
       "manpower": 3100000,
-      "victoryPoints": 10,
+      "victoryPoints": 12,
       "isCoastal": true,
       "center": [
         230.3,
@@ -3815,141 +4094,31 @@
         ]
       ],
       "neighbors": [
-        "eng_london",
-        "fra_aquitaine",
-        "fra_paris"
-      ],
-      "initialDivisions": [
-        "infantry"
-      ]
-    },
-    {
-      "id": "fra_alsace",
-      "hoi4StateId": 28,
-      "name": "阿尔萨斯-洛林",
-      "owner": "FRA",
-      "controller": "FRA",
-      "cores": [
-        "FRA"
-      ],
-      "terrain": "hills",
-      "infrastructure": 7,
-      "civFactories": 3,
-      "milFactories": 3,
-      "fortLevel": 4,
-      "manpower": 2400000,
-      "victoryPoints": 12,
-      "isCoastal": false,
-      "center": [
-        388.6,
-        408.7
-      ],
-      "polygons": [
-        [
-          [
-            349.8,
-            415.8
-          ],
-          [
-            349.9,
-            403.2
-          ],
-          [
-            351.4,
-            396.8
-          ],
-          [
-            351.4,
-            390.5
-          ],
-          [
-            361.9,
-            385.2
-          ],
-          [
-            375.2,
-            376.2
-          ],
-          [
-            384.1,
-            378.4
-          ],
-          [
-            407.4,
-            386.8
-          ],
-          [
-            423.7,
-            395.8
-          ],
-          [
-            430.6,
-            401.6
-          ],
-          [
-            431.7,
-            412.7
-          ],
-          [
-            430.6,
-            415.8
-          ],
-          [
-            404.9,
-            436.1
-          ],
-          [
-            397.7,
-            443.1
-          ],
-          [
-            392.6,
-            445.9
-          ],
-          [
-            387.8,
-            444.3
-          ],
-          [
-            371.0,
-            434.3
-          ],
-          [
-            363.7,
-            428.8
-          ]
-        ]
-      ],
-      "neighbors": [
-        "bel_belgium",
-        "fra_burgundy",
-        "fra_paris",
-        "ger_bavaria",
-        "ger_rhineland",
-        "swi_alps"
+        "cof_aquitaine",
+        "cof_paris",
+        "uob_london"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry",
-        "infantry"
+        "motorized"
       ]
     },
     {
-      "id": "fra_burgundy",
+      "id": "cof_burgundy",
       "hoi4StateId": 27,
-      "name": "勃艮第",
-      "owner": "FRA",
-      "controller": "FRA",
+      "name": "勃艮第与香槟",
+      "owner": "COF",
+      "controller": "COF",
       "cores": [
-        "FRA"
+        "COF"
       ],
       "terrain": "forest",
-      "infrastructure": 6,
-      "civFactories": 3,
-      "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 2700000,
-      "victoryPoints": 8,
+      "infrastructure": 7,
+      "civFactories": 4,
+      "milFactories": 4,
+      "fortLevel": 2,
+      "manpower": 3000000,
+      "victoryPoints": 12,
       "isCoastal": false,
       "center": [
         342.7,
@@ -3959,7 +4128,7 @@
         [
           [
             392.6,
-            445.9
+            447.5
           ],
           [
             392.6,
@@ -3994,50 +4163,47 @@
             454.4
           ],
           [
+            347.7,
+            416.8
+          ],
+          [
             349.8,
-            415.8
+            414.2
           ],
           [
-            363.7,
-            428.8
-          ],
-          [
-            371.0,
-            434.3
-          ],
-          [
-            387.8,
-            444.3
+            366.9,
+            430.4
           ]
         ]
       ],
       "neighbors": [
-        "fra_alsace",
-        "fra_aquitaine",
-        "fra_paris",
-        "fra_provence",
+        "cof_aquitaine",
+        "cof_paris",
+        "cof_provence",
+        "ger_alsace",
         "swi_alps"
       ],
       "initialDivisions": [
         "infantry",
-        "motorized"
+        "infantry",
+        "armor"
       ]
     },
     {
-      "id": "fra_aquitaine",
+      "id": "cof_aquitaine",
       "hoi4StateId": 19,
       "name": "阿基坦",
-      "owner": "FRA",
-      "controller": "FRA",
+      "owner": "COF",
+      "controller": "COF",
       "cores": [
-        "FRA"
+        "COF"
       ],
       "terrain": "plains",
       "infrastructure": 6,
       "civFactories": 3,
-      "milFactories": 1,
+      "milFactories": 2,
       "fortLevel": 0,
-      "manpower": 2600000,
+      "manpower": 2700000,
       "victoryPoints": 10,
       "isCoastal": true,
       "center": [
@@ -4121,10 +4287,10 @@
         ]
       ],
       "neighbors": [
-        "fra_burgundy",
-        "fra_normandy",
-        "fra_paris",
-        "fra_provence",
+        "cof_burgundy",
+        "cof_normandy",
+        "cof_paris",
+        "cof_provence",
         "spr_catalonia",
         "spr_madrid"
       ],
@@ -4133,21 +4299,21 @@
       ]
     },
     {
-      "id": "fra_provence",
+      "id": "cof_provence",
       "hoi4StateId": 21,
-      "name": "普罗旺斯",
-      "owner": "FRA",
-      "controller": "FRA",
+      "name": "马赛与普罗旺斯",
+      "owner": "COF",
+      "controller": "COF",
       "cores": [
-        "FRA"
+        "COF"
       ],
       "terrain": "mountain",
       "infrastructure": 6,
       "civFactories": 3,
       "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 2500000,
-      "victoryPoints": 12,
+      "fortLevel": 1,
+      "manpower": 2600000,
+      "victoryPoints": 15,
       "isCoastal": true,
       "center": [
         366.5,
@@ -4218,11 +4384,11 @@
         ]
       ],
       "neighbors": [
-        "fra_aquitaine",
-        "fra_burgundy",
-        "ita_lombardy",
-        "ita_sicily",
+        "cof_aquitaine",
+        "cof_burgundy",
+        "sic_sicily",
         "spr_catalonia",
+        "sri_piedmont",
         "swi_alps"
       ],
       "initialDivisions": [
@@ -4231,20 +4397,20 @@
       ]
     },
     {
-      "id": "eng_london",
+      "id": "uob_london",
       "hoi4StateId": 126,
-      "name": "大伦敦与英格兰南部",
-      "owner": "ENG",
-      "controller": "ENG",
+      "name": "伦敦公社与英格兰南",
+      "owner": "UOB",
+      "controller": "UOB",
       "cores": [
-        "ENG"
+        "UOB"
       ],
       "terrain": "urban",
       "infrastructure": 8,
       "civFactories": 7,
-      "milFactories": 5,
+      "milFactories": 6,
       "fortLevel": 1,
-      "manpower": 6200000,
+      "manpower": 6400000,
       "victoryPoints": 50,
       "isCoastal": true,
       "center": [
@@ -4316,31 +4482,32 @@
         ]
       ],
       "neighbors": [
-        "bel_belgium",
-        "eng_midlands",
-        "fra_normandy"
+        "bel_flanders",
+        "cof_normandy",
+        "hol_holland",
+        "uob_midlands"
       ],
       "initialDivisions": [
-        "infantry",
+        "armor",
         "motorized",
-        "armor"
+        "infantry"
       ]
     },
     {
-      "id": "eng_midlands",
+      "id": "uob_midlands",
       "hoi4StateId": 130,
-      "name": "英格兰北部",
-      "owner": "ENG",
-      "controller": "ENG",
+      "name": "曼彻斯特工业带",
+      "owner": "UOB",
+      "controller": "UOB",
       "cores": [
-        "ENG"
+        "UOB"
       ],
       "terrain": "hills",
       "infrastructure": 7,
       "civFactories": 5,
       "milFactories": 4,
       "fortLevel": 0,
-      "manpower": 4800000,
+      "manpower": 4900000,
       "victoryPoints": 20,
       "isCoastal": true,
       "center": [
@@ -4408,9 +4575,9 @@
         ]
       ],
       "neighbors": [
-        "eng_london",
-        "eng_scotland",
-        "ire_dublin"
+        "ire_dublin",
+        "uob_london",
+        "uob_scotland"
       ],
       "initialDivisions": [
         "infantry",
@@ -4418,20 +4585,20 @@
       ]
     },
     {
-      "id": "eng_scotland",
+      "id": "uob_scotland",
       "hoi4StateId": 121,
       "name": "苏格兰",
-      "owner": "ENG",
-      "controller": "ENG",
+      "owner": "UOB",
+      "controller": "UOB",
       "cores": [
-        "ENG"
+        "UOB"
       ],
       "terrain": "mountain",
       "infrastructure": 6,
       "civFactories": 2,
       "milFactories": 2,
       "fortLevel": 0,
-      "manpower": 2200000,
+      "manpower": 2300000,
       "victoryPoints": 10,
       "isCoastal": true,
       "center": [
@@ -4499,7 +4666,7 @@
         ]
       ],
       "neighbors": [
-        "eng_midlands"
+        "uob_midlands"
       ],
       "initialDivisions": [
         "infantry"
@@ -4519,8 +4686,8 @@
       "civFactories": 2,
       "milFactories": 1,
       "fortLevel": 0,
-      "manpower": 1800000,
-      "victoryPoints": 10,
+      "manpower": 1900000,
+      "victoryPoints": 12,
       "isCoastal": true,
       "center": [
         94.1,
@@ -4595,9 +4762,10 @@
         ]
       ],
       "neighbors": [
-        "eng_midlands"
+        "uob_midlands"
       ],
       "initialDivisions": [
+        "infantry",
         "infantry"
       ]
     },
@@ -4614,7 +4782,7 @@
       "infrastructure": 7,
       "civFactories": 4,
       "milFactories": 2,
-      "fortLevel": 0,
+      "fortLevel": 1,
       "manpower": 2800000,
       "victoryPoints": 15,
       "isCoastal": true,
@@ -4667,9 +4835,10 @@
         ]
       ],
       "neighbors": [
-        "bel_belgium",
+        "bel_flanders",
         "ger_hanover",
-        "ger_rhineland"
+        "ger_rhineland",
+        "uob_london"
       ],
       "initialDivisions": [
         "infantry",
@@ -4677,9 +4846,9 @@
       ]
     },
     {
-      "id": "bel_belgium",
+      "id": "bel_flanders",
       "hoi4StateId": 6,
-      "name": "比利时",
+      "name": "佛兰德-瓦隆",
       "owner": "BEL",
       "controller": "BEL",
       "cores": [
@@ -4689,8 +4858,8 @@
       "infrastructure": 7,
       "civFactories": 4,
       "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 2900000,
+      "fortLevel": 1,
+      "manpower": 3000000,
       "victoryPoints": 15,
       "isCoastal": true,
       "center": [
@@ -4732,20 +4901,12 @@
             376.2
           ],
           [
-            361.9,
-            385.2
+            353.0,
+            392.1
           ],
           [
-            351.4,
-            390.5
-          ],
-          [
-            348.9,
-            389.9
-          ],
-          [
-            339.3,
-            383.6
+            338.4,
+            382.9
           ],
           [
             327.4,
@@ -4762,11 +4923,11 @@
         ]
       ],
       "neighbors": [
-        "eng_london",
-        "fra_alsace",
-        "fra_paris",
+        "cof_paris",
+        "ger_alsace",
         "ger_rhineland",
-        "hol_holland"
+        "hol_holland",
+        "uob_london"
       ],
       "initialDivisions": [
         "infantry",
@@ -4792,53 +4953,21 @@
       "isCoastal": false,
       "center": [
         425.0,
-        456.2
+        457.8
       ],
       "polygons": [
         [
           [
-            413.2,
-            496.6
-          ],
-          [
-            401.7,
-            489.0
-          ],
-          [
-            394.2,
-            482.3
-          ],
-          [
-            392.6,
-            472.8
-          ],
-          [
-            392.6,
-            445.9
-          ],
-          [
-            397.7,
-            443.1
-          ],
-          [
-            404.9,
-            436.1
-          ],
-          [
-            430.6,
+            432.2,
             415.8
           ],
           [
-            434.1,
-            417.1
+            442.8,
+            424.2
           ],
           [
-            443.6,
-            424.9
-          ],
-          [
-            456.3,
-            437.7
+            455.5,
+            436.8
           ],
           [
             465.4,
@@ -4859,15 +4988,39 @@
           [
             417.9,
             495.0
+          ],
+          [
+            413.2,
+            496.6
+          ],
+          [
+            401.7,
+            489.0
+          ],
+          [
+            394.2,
+            482.3
+          ],
+          [
+            392.6,
+            472.8
+          ],
+          [
+            392.6,
+            447.5
+          ],
+          [
+            430.0,
+            418.4
           ]
         ]
       ],
       "neighbors": [
-        "fra_alsace",
-        "fra_burgundy",
-        "fra_provence",
+        "cof_burgundy",
+        "cof_provence",
+        "ger_alsace",
         "ger_bavaria",
-        "ita_lombardy"
+        "sri_piedmont"
       ],
       "initialDivisions": [
         "mountain",
@@ -4976,7 +5129,7 @@
         ]
       ],
       "neighbors": [
-        "fra_aquitaine",
+        "cof_aquitaine",
         "por_lisbon",
         "spr_andalusia",
         "spr_catalonia"
@@ -5068,8 +5221,8 @@
         ]
       ],
       "neighbors": [
-        "fra_aquitaine",
-        "fra_provence",
+        "cof_aquitaine",
+        "cof_provence",
         "spr_andalusia",
         "spr_madrid"
       ],
@@ -5163,8 +5316,8 @@
         ]
       ],
       "neighbors": [
-        "ita_sicily",
         "por_lisbon",
+        "sic_sicily",
         "spr_catalonia",
         "spr_madrid"
       ],
@@ -5184,10 +5337,10 @@
       "terrain": "hills",
       "infrastructure": 5,
       "civFactories": 2,
-      "milFactories": 1,
+      "milFactories": 2,
       "fortLevel": 0,
       "manpower": 2400000,
-      "victoryPoints": 12,
+      "victoryPoints": 15,
       "isCoastal": true,
       "center": [
         92.5,
@@ -5270,25 +5423,26 @@
         "spr_madrid"
       ],
       "initialDivisions": [
+        "infantry",
         "infantry"
       ]
     },
     {
-      "id": "ita_lombardy",
+      "id": "sri_piedmont",
       "hoi4StateId": 159,
-      "name": "伦巴第与皮埃蒙特",
-      "owner": "ITA",
-      "controller": "ITA",
+      "name": "都灵与皮埃蒙特",
+      "owner": "SRI",
+      "controller": "SRI",
       "cores": [
-        "ITA"
+        "SRI"
       ],
       "terrain": "mountain",
       "infrastructure": 7,
       "civFactories": 5,
       "milFactories": 4,
-      "fortLevel": 0,
-      "manpower": 4600000,
-      "victoryPoints": 20,
+      "fortLevel": 1,
+      "manpower": 4800000,
+      "victoryPoints": 30,
       "isCoastal": true,
       "center": [
         471.0,
@@ -5368,9 +5522,9 @@
       ],
       "neighbors": [
         "aus_vienna",
-        "fra_provence",
+        "cof_provence",
         "ger_bavaria",
-        "ita_rome",
+        "ita_lazio",
         "swi_alps"
       ],
       "initialDivisions": [
@@ -5380,9 +5534,9 @@
       ]
     },
     {
-      "id": "ita_rome",
+      "id": "ita_lazio",
       "hoi4StateId": 2,
-      "name": "拉齐奥与托斯卡纳",
+      "name": "罗马与中意大利",
       "owner": "ITA",
       "controller": "ITA",
       "cores": [
@@ -5392,9 +5546,9 @@
       "infrastructure": 7,
       "civFactories": 4,
       "milFactories": 3,
-      "fortLevel": 0,
-      "manpower": 4100000,
-      "victoryPoints": 40,
+      "fortLevel": 1,
+      "manpower": 4000000,
+      "victoryPoints": 30,
       "isCoastal": true,
       "center": [
         521.6,
@@ -5445,8 +5599,8 @@
         ]
       ],
       "neighbors": [
-        "ita_lombardy",
-        "ita_naples"
+        "sic_naples",
+        "sri_piedmont"
       ],
       "initialDivisions": [
         "infantry",
@@ -5454,13 +5608,13 @@
       ]
     },
     {
-      "id": "ita_naples",
+      "id": "sic_naples",
       "hoi4StateId": 117,
-      "name": "那不勒斯与卡拉布里亚",
-      "owner": "ITA",
-      "controller": "ITA",
+      "name": "那不勒斯",
+      "owner": "SIC",
+      "controller": "SIC",
       "cores": [
-        "ITA"
+        "SIC"
       ],
       "terrain": "hills",
       "infrastructure": 6,
@@ -5468,7 +5622,7 @@
       "milFactories": 2,
       "fortLevel": 0,
       "manpower": 3400000,
-      "victoryPoints": 15,
+      "victoryPoints": 20,
       "isCoastal": true,
       "center": [
         586.5,
@@ -5539,29 +5693,30 @@
         ]
       ],
       "neighbors": [
-        "ita_rome",
-        "ita_sicily"
+        "ita_lazio",
+        "sic_sicily"
       ],
       "initialDivisions": [
+        "infantry",
         "infantry"
       ]
     },
     {
-      "id": "ita_sicily",
+      "id": "sic_sicily",
       "hoi4StateId": 115,
       "name": "西西里与撒丁",
-      "owner": "ITA",
-      "controller": "ITA",
+      "owner": "SIC",
+      "controller": "SIC",
       "cores": [
-        "ITA"
+        "SIC"
       ],
       "terrain": "hills",
       "infrastructure": 5,
       "civFactories": 2,
-      "milFactories": 1,
+      "milFactories": 2,
       "fortLevel": 0,
-      "manpower": 2200000,
-      "victoryPoints": 10,
+      "manpower": 2400000,
+      "victoryPoints": 12,
       "isCoastal": true,
       "center": [
         458.3,
@@ -5712,8 +5867,8 @@
         ]
       ],
       "neighbors": [
-        "fra_provence",
-        "ita_naples",
+        "cof_provence",
+        "sic_naples",
         "spr_andalusia"
       ],
       "initialDivisions": [
@@ -5723,19 +5878,19 @@
     {
       "id": "aus_vienna",
       "hoi4StateId": 4,
-      "name": "奥地利",
+      "name": "维也纳与奥地利",
       "owner": "AUS",
       "controller": "AUS",
       "cores": [
         "AUS"
       ],
       "terrain": "mountain",
-      "infrastructure": 6,
-      "civFactories": 3,
-      "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 2800000,
-      "victoryPoints": 20,
+      "infrastructure": 7,
+      "civFactories": 5,
+      "milFactories": 4,
+      "fortLevel": 1,
+      "manpower": 3800000,
+      "victoryPoints": 45,
       "isCoastal": true,
       "center": [
         558.0,
@@ -5810,33 +5965,34 @@
         ]
       ],
       "neighbors": [
-        "cze_bohemia",
-        "cze_slovakia",
+        "aus_bohemia",
+        "aus_hungary",
+        "aus_illyria",
+        "aus_slovakia",
         "ger_bavaria",
-        "hun_budapest",
-        "ita_lombardy",
-        "yug_belgrade"
+        "sri_piedmont"
       ],
       "initialDivisions": [
         "infantry",
-        "mountain"
+        "mountain",
+        "armor"
       ]
     },
     {
-      "id": "cze_bohemia",
+      "id": "aus_bohemia",
       "hoi4StateId": 9,
-      "name": "波希米亚",
-      "owner": "CZE",
-      "controller": "CZE",
+      "name": "波希米亚王国",
+      "owner": "AUS",
+      "controller": "AUS",
       "cores": [
-        "CZE"
+        "AUS"
       ],
       "terrain": "hills",
       "infrastructure": 7,
       "civFactories": 4,
       "milFactories": 4,
-      "fortLevel": 2,
-      "manpower": 3600000,
+      "fortLevel": 1,
+      "manpower": 3800000,
       "victoryPoints": 25,
       "isCoastal": false,
       "center": [
@@ -5896,33 +6052,32 @@
         ]
       ],
       "neighbors": [
+        "aus_slovakia",
         "aus_vienna",
-        "cze_slovakia",
         "ger_bavaria",
         "ger_brandenburg",
         "ger_silesia"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry",
-        "armor"
+        "infantry"
       ]
     },
     {
-      "id": "cze_slovakia",
+      "id": "aus_slovakia",
       "hoi4StateId": 70,
-      "name": "斯洛伐克",
-      "owner": "CZE",
-      "controller": "CZE",
+      "name": "上匈牙利",
+      "owner": "AUS",
+      "controller": "AUS",
       "cores": [
-        "CZE"
+        "AUS"
       ],
       "terrain": "mountain",
       "infrastructure": 5,
       "civFactories": 2,
       "milFactories": 1,
       "fortLevel": 0,
-      "manpower": 1900000,
+      "manpower": 2100000,
       "victoryPoints": 8,
       "isCoastal": false,
       "center": [
@@ -6010,10 +6165,10 @@
         ]
       ],
       "neighbors": [
+        "aus_bohemia",
+        "aus_hungary",
         "aus_vienna",
-        "cze_bohemia",
         "ger_silesia",
-        "hun_budapest",
         "pol_krakow"
       ],
       "initialDivisions": [
@@ -6021,21 +6176,21 @@
       ]
     },
     {
-      "id": "hun_budapest",
+      "id": "aus_hungary",
       "hoi4StateId": 43,
-      "name": "匈牙利",
-      "owner": "HUN",
-      "controller": "HUN",
+      "name": "匈牙利王国",
+      "owner": "AUS",
+      "controller": "AUS",
       "cores": [
-        "HUN"
+        "AUS"
       ],
       "terrain": "plains",
       "infrastructure": 6,
-      "civFactories": 3,
-      "milFactories": 2,
+      "civFactories": 4,
+      "milFactories": 3,
       "fortLevel": 0,
-      "manpower": 3200000,
-      "victoryPoints": 20,
+      "manpower": 4200000,
+      "victoryPoints": 25,
       "isCoastal": false,
       "center": [
         664.1,
@@ -6146,102 +6301,134 @@
         ]
       ],
       "neighbors": [
+        "aus_illyria",
+        "aus_slovakia",
         "aus_vienna",
-        "cze_slovakia",
         "pol_krakow",
         "rom_bucharest",
-        "rom_transylvania",
-        "yug_belgrade"
+        "rom_moldavia"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry"
+        "motorized"
       ]
     },
     {
-      "id": "pol_danzig",
-      "hoi4StateId": 85,
-      "name": "但泽与波美拉尼亚",
-      "owner": "POL",
-      "controller": "POL",
+      "id": "aus_illyria",
+      "hoi4StateId": 107,
+      "name": "伊利里亚王国",
+      "owner": "AUS",
+      "controller": "AUS",
       "cores": [
-        "POL"
+        "AUS"
       ],
-      "terrain": "plains",
-      "infrastructure": 6,
-      "civFactories": 2,
-      "milFactories": 1,
+      "terrain": "hills",
+      "infrastructure": 5,
+      "civFactories": 3,
+      "milFactories": 2,
       "fortLevel": 0,
-      "manpower": 2100000,
-      "victoryPoints": 12,
+      "manpower": 3900000,
+      "victoryPoints": 15,
       "isCoastal": true,
       "center": [
-        634.0,
-        277.3
+        630.9,
+        518.0
       ],
       "polygons": [
         [
           [
-            611.1,
-            298.7
+            707.7,
+            495.0
           ],
           [
-            609.6,
-            290.7
+            709.0,
+            498.4
           ],
           [
-            609.6,
-            265.5
+            710.8,
+            518.8
           ],
           [
-            612.7,
-            252.8
+            669.3,
+            550.1
           ],
           [
-            639.4,
-            250.9
+            660.5,
+            558.7
           ],
           [
-            650.7,
-            248.0
+            655.8,
+            561.9
           ],
           [
-            663.3,
-            279.7
-          ],
-          [
-            659.8,
-            282.5
-          ],
-          [
-            650.3,
-            295.1
+            638.4,
+            579.3
           ],
           [
             636.4,
-            308.2
+            583.7
           ],
           [
-            627.5,
-            306.0
+            630.4,
+            575.4
+          ],
+          [
+            578.2,
+            534.2
+          ],
+          [
+            556.9,
+            509.6
+          ],
+          [
+            554.1,
+            504.5
+          ],
+          [
+            556.2,
+            501.9
+          ],
+          [
+            578.2,
+            485.8
+          ],
+          [
+            600.0,
+            464.9
+          ],
+          [
+            629.1,
+            478.6
+          ],
+          [
+            658.8,
+            488.4
+          ],
+          [
+            671.5,
+            491.6
+          ],
+          [
+            692.1,
+            494.8
           ]
         ]
       ],
       "neighbors": [
-        "ger_east_prussia",
-        "ger_pomerania",
-        "ger_silesia",
-        "pol_warsaw"
+        "aus_hungary",
+        "aus_vienna",
+        "rom_bucharest",
+        "ser_belgrade"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry"
+        "mountain"
       ]
     },
     {
       "id": "pol_warsaw",
       "hoi4StateId": 10,
-      "name": "华沙与大波兰",
+      "name": "华沙与马佐夫舍",
       "owner": "POL",
       "controller": "POL",
       "cores": [
@@ -6252,7 +6439,7 @@
       "civFactories": 4,
       "milFactories": 3,
       "fortLevel": 0,
-      "manpower": 4600000,
+      "manpower": 4800000,
       "victoryPoints": 35,
       "isCoastal": false,
       "center": [
@@ -6334,7 +6521,7 @@
       "neighbors": [
         "ger_east_prussia",
         "ger_silesia",
-        "pol_danzig",
+        "ger_west_prussia",
         "pol_east",
         "pol_krakow"
       ],
@@ -6442,12 +6629,12 @@
         ]
       ],
       "neighbors": [
-        "cze_slovakia",
+        "aus_hungary",
+        "aus_slovakia",
         "ger_silesia",
-        "hun_budapest",
         "pol_east",
         "pol_warsaw",
-        "rom_transylvania"
+        "rom_moldavia"
       ],
       "initialDivisions": [
         "infantry",
@@ -6457,18 +6644,18 @@
     {
       "id": "pol_east",
       "hoi4StateId": 96,
-      "name": "东波兰",
+      "name": "布列斯特与波德拉谢",
       "owner": "POL",
       "controller": "POL",
       "cores": [
         "POL"
       ],
       "terrain": "marsh",
-      "infrastructure": 4,
+      "infrastructure": 5,
       "civFactories": 2,
       "milFactories": 1,
       "fortLevel": 0,
-      "manpower": 2900000,
+      "manpower": 2800000,
       "victoryPoints": 10,
       "isCoastal": false,
       "center": [
@@ -6560,146 +6747,34 @@
         ]
       ],
       "neighbors": [
+        "bat_riga",
         "ger_east_prussia",
         "pol_krakow",
         "pol_warsaw",
-        "rom_transylvania",
-        "sov_baltics",
-        "sov_kiev",
-        "sov_minsk"
+        "rom_moldavia",
+        "ukr_kiev",
+        "whr_minsk"
       ],
       "initialDivisions": [
         "infantry"
       ]
     },
     {
-      "id": "yug_belgrade",
-      "hoi4StateId": 107,
-      "name": "塞尔维亚与克罗地亚",
-      "owner": "YUG",
-      "controller": "YUG",
-      "cores": [
-        "YUG"
-      ],
-      "terrain": "hills",
-      "infrastructure": 5,
-      "civFactories": 3,
-      "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 4500000,
-      "victoryPoints": 20,
-      "isCoastal": true,
-      "center": [
-        630.9,
-        518.0
-      ],
-      "polygons": [
-        [
-          [
-            707.7,
-            495.0
-          ],
-          [
-            709.0,
-            498.4
-          ],
-          [
-            710.8,
-            518.8
-          ],
-          [
-            669.3,
-            550.1
-          ],
-          [
-            660.5,
-            558.7
-          ],
-          [
-            655.8,
-            561.9
-          ],
-          [
-            638.4,
-            579.3
-          ],
-          [
-            636.4,
-            583.7
-          ],
-          [
-            630.4,
-            575.4
-          ],
-          [
-            578.2,
-            534.2
-          ],
-          [
-            556.9,
-            509.6
-          ],
-          [
-            554.1,
-            504.5
-          ],
-          [
-            556.2,
-            501.9
-          ],
-          [
-            578.2,
-            485.8
-          ],
-          [
-            600.0,
-            464.9
-          ],
-          [
-            629.1,
-            478.6
-          ],
-          [
-            658.8,
-            488.4
-          ],
-          [
-            671.5,
-            491.6
-          ],
-          [
-            692.1,
-            494.8
-          ]
-        ]
-      ],
-      "neighbors": [
-        "aus_vienna",
-        "hun_budapest",
-        "rom_bucharest",
-        "yug_bosnia"
-      ],
-      "initialDivisions": [
-        "infantry",
-        "infantry"
-      ]
-    },
-    {
-      "id": "yug_bosnia",
+      "id": "ser_belgrade",
       "hoi4StateId": 104,
-      "name": "亚得里亚与波斯尼亚",
-      "owner": "YUG",
-      "controller": "YUG",
+      "name": "贝尔格莱德与塞尔维亚",
+      "owner": "SER",
+      "controller": "SER",
       "cores": [
-        "YUG"
+        "SER"
       ],
       "terrain": "mountain",
-      "infrastructure": 4,
+      "infrastructure": 5,
       "civFactories": 2,
-      "milFactories": 1,
-      "fortLevel": 0,
-      "manpower": 2600000,
-      "victoryPoints": 8,
+      "milFactories": 2,
+      "fortLevel": 1,
+      "manpower": 3200000,
+      "victoryPoints": 20,
       "isCoastal": true,
       "center": [
         692.6,
@@ -6762,13 +6837,14 @@
         ]
       ],
       "neighbors": [
+        "aus_illyria",
         "bul_sofia",
         "gre_athens",
-        "rom_bucharest",
-        "yug_belgrade"
+        "rom_bucharest"
       ],
       "initialDivisions": [
-        "mountain"
+        "mountain",
+        "infantry"
       ]
     },
     {
@@ -6897,12 +6973,12 @@
         ]
       ],
       "neighbors": [
+        "aus_hungary",
+        "aus_illyria",
         "bul_sofia",
-        "hun_budapest",
-        "rom_transylvania",
-        "sov_kiev",
-        "yug_belgrade",
-        "yug_bosnia"
+        "rom_moldavia",
+        "ser_belgrade",
+        "ukr_kiev"
       ],
       "initialDivisions": [
         "infantry",
@@ -6910,18 +6986,18 @@
       ]
     },
     {
-      "id": "rom_transylvania",
+      "id": "rom_moldavia",
       "hoi4StateId": 84,
-      "name": "特兰西瓦尼亚与摩尔达维亚",
+      "name": "摩尔达维亚",
       "owner": "ROM",
       "controller": "ROM",
       "cores": [
         "ROM"
       ],
-      "terrain": "mountain",
+      "terrain": "hills",
       "infrastructure": 5,
       "civFactories": 2,
-      "milFactories": 1,
+      "milFactories": 2,
       "fortLevel": 0,
       "manpower": 3200000,
       "victoryPoints": 10,
@@ -7023,11 +7099,11 @@
         ]
       ],
       "neighbors": [
-        "hun_budapest",
+        "aus_hungary",
         "pol_east",
         "pol_krakow",
         "rom_bucharest",
-        "sov_kiev"
+        "ukr_kiev"
       ],
       "initialDivisions": [
         "infantry"
@@ -7036,19 +7112,19 @@
     {
       "id": "bul_sofia",
       "hoi4StateId": 48,
-      "name": "保加利亚",
+      "name": "保加利亚帝国",
       "owner": "BUL",
       "controller": "BUL",
       "cores": [
         "BUL"
       ],
       "terrain": "hills",
-      "infrastructure": 5,
-      "civFactories": 2,
-      "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 2600000,
-      "victoryPoints": 15,
+      "infrastructure": 6,
+      "civFactories": 3,
+      "milFactories": 3,
+      "fortLevel": 1,
+      "manpower": 3200000,
+      "victoryPoints": 20,
       "isCoastal": true,
       "center": [
         790.8,
@@ -7132,13 +7208,14 @@
       ],
       "neighbors": [
         "gre_athens",
+        "ott_anatolia",
         "rom_bucharest",
-        "tur_anatolia",
-        "yug_bosnia"
+        "ser_belgrade"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry"
+        "infantry",
+        "mountain"
       ]
     },
     {
@@ -7153,7 +7230,7 @@
       "terrain": "mountain",
       "infrastructure": 5,
       "civFactories": 2,
-      "milFactories": 1,
+      "milFactories": 2,
       "fortLevel": 0,
       "manpower": 2700000,
       "victoryPoints": 15,
@@ -7216,8 +7293,8 @@
       ],
       "neighbors": [
         "bul_sofia",
-        "tur_anatolia",
-        "yug_bosnia"
+        "ott_anatolia",
+        "ser_belgrade"
       ],
       "initialDivisions": [
         "mountain",
@@ -7225,21 +7302,21 @@
       ]
     },
     {
-      "id": "tur_anatolia",
+      "id": "ott_anatolia",
       "hoi4StateId": 49,
-      "name": "安纳托利亚",
-      "owner": "TUR",
-      "controller": "TUR",
+      "name": "君士坦丁堡与安纳托利亚",
+      "owner": "OTT",
+      "controller": "OTT",
       "cores": [
-        "TUR"
+        "OTT"
       ],
       "terrain": "hills",
       "infrastructure": 5,
-      "civFactories": 3,
-      "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 5200000,
-      "victoryPoints": 20,
+      "civFactories": 4,
+      "milFactories": 3,
+      "fortLevel": 1,
+      "manpower": 6400000,
+      "victoryPoints": 35,
       "isCoastal": true,
       "center": [
         990.3,
@@ -7471,7 +7548,8 @@
       ],
       "initialDivisions": [
         "infantry",
-        "infantry"
+        "infantry",
+        "mountain"
       ]
     },
     {
@@ -7679,7 +7757,7 @@
       "civFactories": 4,
       "milFactories": 2,
       "fortLevel": 0,
-      "manpower": 2800000,
+      "manpower": 2900000,
       "victoryPoints": 18,
       "isCoastal": true,
       "center": [
@@ -7763,6 +7841,7 @@
         ]
       ],
       "neighbors": [
+        "bat_riga",
         "den_jutland",
         "nor_oslo"
       ],
@@ -7774,7 +7853,7 @@
     {
       "id": "fin_helsinki",
       "hoi4StateId": 111,
-      "name": "芬兰",
+      "name": "芬兰王国",
       "owner": "FIN",
       "controller": "FIN",
       "cores": [
@@ -7784,8 +7863,8 @@
       "infrastructure": 5,
       "civFactories": 2,
       "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 1800000,
+      "fortLevel": 1,
+      "manpower": 1900000,
       "victoryPoints": 15,
       "isCoastal": true,
       "center": [
@@ -7849,7 +7928,7 @@
         ]
       ],
       "neighbors": [
-        "sov_leningrad"
+        "rus_petrograd"
       ],
       "initialDivisions": [
         "infantry",
@@ -7857,21 +7936,21 @@
       ]
     },
     {
-      "id": "sov_baltics",
+      "id": "bat_riga",
       "hoi4StateId": 11,
-      "name": "波罗的海诸省",
-      "owner": "SOV",
-      "controller": "SOV",
+      "name": "里加与波罗的海公国",
+      "owner": "BAT",
+      "controller": "BAT",
       "cores": [
-        "SOV"
+        "BAT"
       ],
       "terrain": "forest",
-      "infrastructure": 5,
+      "infrastructure": 6,
       "civFactories": 3,
       "milFactories": 2,
-      "fortLevel": 0,
-      "manpower": 3200000,
-      "victoryPoints": 15,
+      "fortLevel": 1,
+      "manpower": 3000000,
+      "victoryPoints": 18,
       "isCoastal": true,
       "center": [
         784.5,
@@ -7964,8 +8043,9 @@
       "neighbors": [
         "ger_east_prussia",
         "pol_east",
-        "sov_leningrad",
-        "sov_minsk"
+        "rus_petrograd",
+        "swe_stockholm",
+        "whr_minsk"
       ],
       "initialDivisions": [
         "infantry",
@@ -7973,131 +8053,21 @@
       ]
     },
     {
-      "id": "sov_leningrad",
-      "hoi4StateId": 195,
-      "name": "列宁格勒",
-      "owner": "SOV",
-      "controller": "SOV",
-      "cores": [
-        "SOV"
-      ],
-      "terrain": "urban",
-      "infrastructure": 7,
-      "civFactories": 5,
-      "milFactories": 4,
-      "fortLevel": 1,
-      "manpower": 5200000,
-      "victoryPoints": 35,
-      "isCoastal": true,
-      "center": [
-        938.0,
-        96.8
-      ],
-      "polygons": [
-        [
-          [
-            980.0,
-            164.1
-          ],
-          [
-            976.6,
-            165.4
-          ],
-          [
-            951.7,
-            167.5
-          ],
-          [
-            912.1,
-            173.8
-          ],
-          [
-            873.9,
-            183.1
-          ],
-          [
-            859.7,
-            176.8
-          ],
-          [
-            839.1,
-            134.0
-          ],
-          [
-            826.4,
-            111.8
-          ],
-          [
-            835.3,
-            111.3
-          ],
-          [
-            873.1,
-            96.7
-          ],
-          [
-            875.3,
-            91.0
-          ],
-          [
-            885.0,
-            31.1
-          ],
-          [
-            889.8,
-            21.6
-          ],
-          [
-            1046.5,
-            21.6
-          ],
-          [
-            1033.3,
-            62.2
-          ],
-          [
-            1021.7,
-            90.2
-          ],
-          [
-            1001.6,
-            130.3
-          ],
-          [
-            987.3,
-            154.0
-          ]
-        ]
-      ],
-      "neighbors": [
-        "fin_helsinki",
-        "sov_baltics",
-        "sov_minsk",
-        "sov_moscow",
-        "sov_smolensk"
-      ],
-      "initialDivisions": [
-        "infantry",
-        "infantry",
-        "armor"
-      ]
-    },
-    {
-      "id": "sov_minsk",
+      "id": "whr_minsk",
       "hoi4StateId": 206,
-      "name": "白俄罗斯",
-      "owner": "SOV",
-      "controller": "SOV",
+      "name": "明斯克与白鲁塞尼亚",
+      "owner": "WHR",
+      "controller": "WHR",
       "cores": [
-        "SOV"
+        "WHR"
       ],
       "terrain": "marsh",
       "infrastructure": 5,
       "civFactories": 3,
       "milFactories": 2,
       "fortLevel": 1,
-      "manpower": 4600000,
-      "victoryPoints": 15,
+      "manpower": 4400000,
+      "victoryPoints": 18,
       "isCoastal": false,
       "center": [
         851.0,
@@ -8152,33 +8122,32 @@
         ]
       ],
       "neighbors": [
+        "bat_riga",
         "pol_east",
-        "sov_baltics",
-        "sov_kiev",
-        "sov_leningrad",
-        "sov_smolensk"
+        "rus_petrograd",
+        "rus_smolensk",
+        "ukr_kiev"
       ],
       "initialDivisions": [
-        "infantry",
         "infantry",
         "infantry"
       ]
     },
     {
-      "id": "sov_kiev",
+      "id": "ukr_kiev",
       "hoi4StateId": 202,
-      "name": "基辅与西乌克兰",
-      "owner": "SOV",
-      "controller": "SOV",
+      "name": "基辅与右岸乌克兰",
+      "owner": "UKR",
+      "controller": "UKR",
       "cores": [
-        "SOV"
+        "UKR"
       ],
       "terrain": "plains",
       "infrastructure": 6,
       "civFactories": 5,
-      "milFactories": 4,
+      "milFactories": 3,
       "fortLevel": 0,
-      "manpower": 6400000,
+      "manpower": 6500000,
       "victoryPoints": 30,
       "isCoastal": true,
       "center": [
@@ -8308,235 +8277,25 @@
       "neighbors": [
         "pol_east",
         "rom_bucharest",
-        "rom_transylvania",
-        "sov_kharkov",
-        "sov_minsk",
-        "sov_smolensk"
+        "rom_moldavia",
+        "rus_smolensk",
+        "ukr_kharkov",
+        "whr_minsk"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry",
-        "armor"
-      ]
-    },
-    {
-      "id": "sov_smolensk",
-      "hoi4StateId": 242,
-      "name": "斯摩棱斯克",
-      "owner": "SOV",
-      "controller": "SOV",
-      "cores": [
-        "SOV"
-      ],
-      "terrain": "forest",
-      "infrastructure": 6,
-      "civFactories": 3,
-      "milFactories": 3,
-      "fortLevel": 0,
-      "manpower": 4200000,
-      "victoryPoints": 15,
-      "isCoastal": false,
-      "center": [
-        950.7,
-        234.5
-      ],
-      "polygons": [
-        [
-          [
-            873.9,
-            183.1
-          ],
-          [
-            912.1,
-            173.8
-          ],
-          [
-            951.7,
-            167.5
-          ],
-          [
-            976.6,
-            165.4
-          ],
-          [
-            980.0,
-            164.1
-          ],
-          [
-            996.4,
-            195.2
-          ],
-          [
-            1006.3,
-            221.7
-          ],
-          [
-            1014.6,
-            256.1
-          ],
-          [
-            1016.4,
-            268.6
-          ],
-          [
-            1016.4,
-            281.2
-          ],
-          [
-            1013.2,
-            284.4
-          ],
-          [
-            980.5,
-            300.8
-          ],
-          [
-            951.5,
-            312.9
-          ],
-          [
-            949.7,
-            311.6
-          ],
-          [
-            916.7,
-            300.2
-          ]
-        ]
-      ],
-      "neighbors": [
-        "sov_kharkov",
-        "sov_kiev",
-        "sov_leningrad",
-        "sov_minsk",
-        "sov_moscow"
-      ],
-      "initialDivisions": [
         "infantry",
         "motorized"
       ]
     },
     {
-      "id": "sov_moscow",
-      "hoi4StateId": 219,
-      "name": "莫斯科",
-      "owner": "SOV",
-      "controller": "SOV",
-      "cores": [
-        "SOV"
-      ],
-      "terrain": "urban",
-      "infrastructure": 8,
-      "civFactories": 8,
-      "milFactories": 6,
-      "fortLevel": 0,
-      "manpower": 8800000,
-      "victoryPoints": 50,
-      "isCoastal": true,
-      "center": [
-        1090.0,
-        166.5
-      ],
-      "polygons": [
-        [
-          [
-            1165.2,
-            320.8
-          ],
-          [
-            1155.8,
-            322.4
-          ],
-          [
-            1150.4,
-            319.8
-          ],
-          [
-            1117.2,
-            308.7
-          ],
-          [
-            1085.5,
-            299.2
-          ],
-          [
-            1016.4,
-            281.2
-          ],
-          [
-            1016.4,
-            268.6
-          ],
-          [
-            1014.6,
-            256.1
-          ],
-          [
-            1006.3,
-            221.7
-          ],
-          [
-            996.4,
-            195.2
-          ],
-          [
-            980.0,
-            164.1
-          ],
-          [
-            987.3,
-            154.0
-          ],
-          [
-            1001.6,
-            130.3
-          ],
-          [
-            1021.7,
-            90.2
-          ],
-          [
-            1033.3,
-            62.2
-          ],
-          [
-            1046.5,
-            21.6
-          ],
-          [
-            1160.5,
-            21.6
-          ],
-          [
-            1163.4,
-            21.9
-          ],
-          [
-            1165.0,
-            23.5
-          ]
-        ]
-      ],
-      "neighbors": [
-        "sov_kharkov",
-        "sov_leningrad",
-        "sov_smolensk",
-        "sov_stalingrad"
-      ],
-      "initialDivisions": [
-        "armor",
-        "infantry",
-        "infantry"
-      ]
-    },
-    {
-      "id": "sov_kharkov",
+      "id": "ukr_kharkov",
       "hoi4StateId": 221,
       "name": "哈尔科夫与顿巴斯",
-      "owner": "SOV",
-      "controller": "SOV",
+      "owner": "UKR",
+      "controller": "UKR",
       "cores": [
-        "SOV"
+        "UKR"
       ],
       "terrain": "plains",
       "infrastructure": 6,
@@ -8544,7 +8303,7 @@
       "milFactories": 4,
       "fortLevel": 0,
       "manpower": 5800000,
-      "victoryPoints": 20,
+      "victoryPoints": 22,
       "isCoastal": true,
       "center": [
         1026.7,
@@ -8695,10 +8454,10 @@
         ]
       ],
       "neighbors": [
-        "sov_kiev",
-        "sov_moscow",
-        "sov_smolensk",
-        "sov_stalingrad"
+        "rus_moscow",
+        "rus_smolensk",
+        "rus_tsaritsyn",
+        "ukr_kiev"
       ],
       "initialDivisions": [
         "infantry",
@@ -8706,20 +8465,342 @@
       ]
     },
     {
-      "id": "sov_stalingrad",
-      "hoi4StateId": 217,
-      "name": "斯大林格勒与高加索",
-      "owner": "SOV",
-      "controller": "SOV",
+      "id": "rus_petrograd",
+      "hoi4StateId": 195,
+      "name": "彼得格勒",
+      "owner": "RUS",
+      "controller": "RUS",
       "cores": [
-        "SOV"
+        "RUS"
       ],
-      "terrain": "plains",
-      "infrastructure": 5,
+      "terrain": "urban",
+      "infrastructure": 7,
+      "civFactories": 6,
+      "milFactories": 5,
+      "fortLevel": 1,
+      "manpower": 5600000,
+      "victoryPoints": 35,
+      "isCoastal": true,
+      "center": [
+        938.0,
+        96.8
+      ],
+      "polygons": [
+        [
+          [
+            980.0,
+            164.1
+          ],
+          [
+            976.6,
+            165.4
+          ],
+          [
+            951.7,
+            167.5
+          ],
+          [
+            912.1,
+            173.8
+          ],
+          [
+            873.9,
+            183.1
+          ],
+          [
+            859.7,
+            176.8
+          ],
+          [
+            839.1,
+            134.0
+          ],
+          [
+            826.4,
+            111.8
+          ],
+          [
+            835.3,
+            111.3
+          ],
+          [
+            873.1,
+            96.7
+          ],
+          [
+            875.3,
+            91.0
+          ],
+          [
+            885.0,
+            31.1
+          ],
+          [
+            889.8,
+            21.6
+          ],
+          [
+            1046.5,
+            21.6
+          ],
+          [
+            1033.3,
+            62.2
+          ],
+          [
+            1021.7,
+            90.2
+          ],
+          [
+            1001.6,
+            130.3
+          ],
+          [
+            987.3,
+            154.0
+          ]
+        ]
+      ],
+      "neighbors": [
+        "bat_riga",
+        "fin_helsinki",
+        "rus_moscow",
+        "rus_smolensk",
+        "whr_minsk"
+      ],
+      "initialDivisions": [
+        "infantry",
+        "infantry",
+        "armor"
+      ]
+    },
+    {
+      "id": "rus_smolensk",
+      "hoi4StateId": 242,
+      "name": "斯摩棱斯克",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "forest",
+      "infrastructure": 6,
       "civFactories": 4,
       "milFactories": 4,
+      "fortLevel": 1,
+      "manpower": 4800000,
+      "victoryPoints": 18,
+      "isCoastal": false,
+      "center": [
+        950.7,
+        234.5
+      ],
+      "polygons": [
+        [
+          [
+            873.9,
+            183.1
+          ],
+          [
+            912.1,
+            173.8
+          ],
+          [
+            951.7,
+            167.5
+          ],
+          [
+            976.6,
+            165.4
+          ],
+          [
+            980.0,
+            164.1
+          ],
+          [
+            996.4,
+            195.2
+          ],
+          [
+            1006.3,
+            221.7
+          ],
+          [
+            1014.6,
+            256.1
+          ],
+          [
+            1016.4,
+            268.6
+          ],
+          [
+            1016.4,
+            281.2
+          ],
+          [
+            1013.2,
+            284.4
+          ],
+          [
+            980.5,
+            300.8
+          ],
+          [
+            951.5,
+            312.9
+          ],
+          [
+            949.7,
+            311.6
+          ],
+          [
+            916.7,
+            300.2
+          ]
+        ]
+      ],
+      "neighbors": [
+        "rus_moscow",
+        "rus_petrograd",
+        "ukr_kharkov",
+        "ukr_kiev",
+        "whr_minsk"
+      ],
+      "initialDivisions": [
+        "infantry",
+        "infantry",
+        "motorized"
+      ]
+    },
+    {
+      "id": "rus_moscow",
+      "hoi4StateId": 219,
+      "name": "莫斯科",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "urban",
+      "infrastructure": 8,
+      "civFactories": 9,
+      "milFactories": 7,
       "fortLevel": 0,
-      "manpower": 5200000,
+      "manpower": 9800000,
+      "victoryPoints": 50,
+      "isCoastal": true,
+      "center": [
+        1090.0,
+        166.5
+      ],
+      "polygons": [
+        [
+          [
+            1165.2,
+            320.8
+          ],
+          [
+            1155.8,
+            322.4
+          ],
+          [
+            1150.4,
+            319.8
+          ],
+          [
+            1117.2,
+            308.7
+          ],
+          [
+            1085.5,
+            299.2
+          ],
+          [
+            1016.4,
+            281.2
+          ],
+          [
+            1016.4,
+            268.6
+          ],
+          [
+            1014.6,
+            256.1
+          ],
+          [
+            1006.3,
+            221.7
+          ],
+          [
+            996.4,
+            195.2
+          ],
+          [
+            980.0,
+            164.1
+          ],
+          [
+            987.3,
+            154.0
+          ],
+          [
+            1001.6,
+            130.3
+          ],
+          [
+            1021.7,
+            90.2
+          ],
+          [
+            1033.3,
+            62.2
+          ],
+          [
+            1046.5,
+            21.6
+          ],
+          [
+            1160.5,
+            21.6
+          ],
+          [
+            1163.4,
+            21.9
+          ],
+          [
+            1165.0,
+            23.5
+          ]
+        ]
+      ],
+      "neighbors": [
+        "rus_petrograd",
+        "rus_smolensk",
+        "rus_tsaritsyn",
+        "ukr_kharkov"
+      ],
+      "initialDivisions": [
+        "armor",
+        "armor",
+        "infantry",
+        "infantry"
+      ]
+    },
+    {
+      "id": "rus_tsaritsyn",
+      "hoi4StateId": 217,
+      "name": "察里津与顿河",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "plains",
+      "infrastructure": 6,
+      "civFactories": 5,
+      "milFactories": 5,
+      "fortLevel": 0,
+      "manpower": 6400000,
       "victoryPoints": 30,
       "isCoastal": true,
       "center": [
@@ -8827,12 +8908,13 @@
         ]
       ],
       "neighbors": [
-        "sov_kharkov",
-        "sov_moscow"
+        "rus_moscow",
+        "ukr_kharkov"
       ],
       "initialDivisions": [
         "infantry",
-        "infantry"
+        "infantry",
+        "motorized"
       ]
     }
   ]
