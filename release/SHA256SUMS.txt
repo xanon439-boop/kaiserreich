@@ -1,1 +1,6 @@
 68c5b875d597616ac3a3c7331c7b481af17f5261b0ce0476dfbeebf33c047d9a  Kaiserreich-1936-Europe-v1.0.0.apk
+9440603d70b646edcba96812fc00749742006002db2c197a3d5d9c8330fd27e0  KR-1936-Europe-Complete-Dossier-v1.zip
+62513dc97803fe4a4e17b5cf90e7c6f8d1dee9a6cd6e285bb738c32a06448df8  KR-1.7.1-d21f1c7-Existing-Raw-Pack.zip
+90f70fa6c30fa0efb0e44efbe32b9c8995a9c79ec1027992287df51180d2d962  HOI3-Data-1-Rules-Units-Tech-1936.zip
+253586bb6621f36d9147c69495017b59df130e471a538a8ed3b822d2db371525  HOI3-Models-Units-Tech-CSV-UTF8.zip
+9fb7f7b79dd93b489e8bd1e768c62c1ec8c7dffdeb471a053ba2af24e2f6430d  HOI3-Art-4-MajorLeaders-Portraits.zip
