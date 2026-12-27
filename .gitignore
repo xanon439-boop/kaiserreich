@@ -12,8 +12,10 @@ dist
 dist-ssr
 *.local
 
-# Extracted copyrighted HOI4 local assets (never commit to Git)
+# Extracted copyrighted HOI4 / HOI3 local assets (never commit to public Git)
 public/assets/hoi4/
+data-pack/kr_1936_europe/portraits/
+release/*.zip
 
 # Android APK build intermediates & signing keystore
 .android-build/

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packageName": "KR-1936-Europe-Complete-Dossier-v1",
+  "scenario": "1936_kaiserreich_europe",
+  "generatedAt": "2026-12-27T11:32:00.624342+00:00",
+  "sources": {
+    "krBaseScenario": "src/data/map_europe_1936.json",
+    "hoi3UnitsAndOobSchema": "HOI3-Data-1-Rules-Units-Tech-1936.zip",
+    "hoi3LeadersAndPortraits": "HOI3-Art-4-MajorLeaders-Portraits.zip",
+    "hoi3ProvinceTopology": "HOI3-Mobile-MapEngine-Tiles-Topology.zip"
+  },
+  "counts": {
+    "countries": 27,
+    "states": 55,
+    "divisions": 267,
+    "brigades": 1027,
+    "navalUnits": 109,
+    "aircraft": 2630,
+    "activeOfficers": 171,
+    "exiledEntenteReferenceOfficers": 19,
+    "portraitsPackaged": 130
+  },
+  "files": {
+    "kr_1936_regimes_population.json": {
+      "bytes": 92475,
+      "sha256": "fe85eafa722b124a6198e6ae39ae792d15d343543c7f73957114b974b3dc5c2a"
+    },
+    "kr_1936_oob.json": {
+      "bytes": 826863,
+      "sha256": "053334b75636e75e1131d3fb05ee7a8ffa2df4747d9163905a79e8c4a4c6bf0a"
+    },
+    "kr_1936_officers.json": {
+      "bytes": 202282,
+      "sha256": "e4b8c61f250593b00753529b0221e735554f26bd904d2cde50a48e709b6ec2b4"
+    },
+    "DATA_AUDIT_REPORT.md": {
+      "bytes": 5835,
+      "sha256": "307d317745b812560cef2fc999caa2abffe9047adfec3e4b5678ea115832674a"
+    }
+  }
+}
