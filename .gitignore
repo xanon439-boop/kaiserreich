@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Extracted copyrighted HOI4 / HOI3 local assets (never commit to public Git)
+public/assets/hoi4/
+data-pack/kr_1936_europe/portraits/
+release/*.zip
+
+# Android APK build intermediates & signing keystore
+.android-build/
+.android-keystore/
+release/*.idsig
+
+# Python artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

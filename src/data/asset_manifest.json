@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "source": "procedural_fallback",
+  "generatedAt": "2026-12-26T09:39:12.079714+00:00",
+  "imageFormat": "webp",
+  "baseUrl": "/assets/hoi4",
+  "flags": {
+    "GER": {
+      "url": null,
+      "available": false
+    },
+    "COF": {
+      "url": null,
+      "available": false
+    },
+    "UOB": {
+      "url": null,
+      "available": false
+    },
+    "RUS": {
+      "url": null,
+      "available": false
+    },
+    "AUS": {
+      "url": null,
+      "available": false
+    },
+    "SRI": {
+      "url": null,
+      "available": false
+    },
+    "UKR": {
+      "url": null,
+      "available": false
+    },
+    "POL": {
+      "url": null,
+      "available": false
+    },
+    "OTT": {
+      "url": null,
+      "available": false
+    },
+    "BEL": {
+      "url": null,
+      "available": false
+    },
+    "WHR": {
+      "url": null,
+      "available": false
+    },
+    "BAT": {
+      "url": null,
+      "available": false
+    },
+    "ITA": {
+      "url": null,
+      "available": false
+    },
+    "SIC": {
+      "url": null,
+      "available": false
+    },
+    "SPR": {
+      "url": null,
+      "available": false
+    },
+    "POR": {
+      "url": null,
+      "available": false
+    },
+    "HOL": {
+      "url": null,
+      "available": false
+    },
+    "SWI": {
+      "url": null,
+      "available": false
+    },
+    "IRE": {
+      "url": null,
+      "available": false
+    },
+    "ROM": {
+      "url": null,
+      "available": false
+    },
+    "SER": {
+      "url": null,
+      "available": false
+    },
+    "BUL": {
+      "url": null,
+      "available": false
+    },
+    "GRE": {
+      "url": null,
+      "available": false
+    },
+    "DEN": {
+      "url": null,
+      "available": false
+    },
+    "NOR": {
+      "url": null,
+      "available": false
+    },
+    "SWE": {
+      "url": null,
+      "available": false
+    },
+    "FIN": {
+      "url": null,
+      "available": false
+    }
+  },
+  "icons": {
+    "unit_infantry": {
+      "url": null,
+      "available": false
+    },
+    "unit_armor": {
+      "url": null,
+      "available": false
+    },
+    "unit_motorized": {
+      "url": null,
+      "available": false
+    },
+    "unit_mountain": {
+      "url": null,
+      "available": false
+    },
+    "topbar_political_power": {
+      "url": null,
+      "available": false
+    },
+    "topbar_manpower": {
+      "url": null,
+      "available": false
+    },
+    "topbar_civ_factory": {
+      "url": null,
+      "available": false
+    },
+    "topbar_mil_factory": {
+      "url": null,
+      "available": false
+    },
+    "topbar_world_tension": {
+      "url": null,
+      "available": false
+    },
+    "topbar_stability": {
+      "url": null,
+      "available": false
+    },
+    "topbar_war_support": {
+      "url": null,
+      "available": false
+    },
+    "combat_winning": {
+      "url": null,
+      "available": false
+    },
+    "combat_contested": {
+      "url": null,
+      "available": false
+    },
+    "combat_losing": {
+      "url": null,
+      "available": false
+    },
+    "focus_rhineland": {
+      "url": null,
+      "available": false
+    },
+    "focus_industry": {
+      "url": null,
+      "available": false
+    },
+    "focus_army": {
+      "url": null,
+      "available": false
+    },
+    "focus_armor": {
+      "url": null,
+      "available": false
+    },
+    "focus_diplomacy": {
+      "url": null,
+      "available": false
+    },
+    "focus_war": {
+      "url": null,
+      "available": false
+    },
+    "focus_fortress": {
+      "url": null,
+      "available": false
+    }
+  },
+  "leaders": {
+    "GER": {
+      "url": null,
+      "available": false
+    },
+    "COF": {
+      "url": null,
+      "available": false
+    },
+    "UOB": {
+      "url": null,
+      "available": false
+    },
+    "RUS": {
+      "url": null,
+      "available": false
+    },
+    "AUS": {
+      "url": null,
+      "available": false
+    },
+    "SRI": {
+      "url": null,
+      "available": false
+    },
+    "UKR": {
+      "url": null,
+      "available": false
+    },
+    "POL": {
+      "url": null,
+      "available": false
+    },
+    "OTT": {
+      "url": null,
+      "available": false
+    },
+    "SPR": {
+      "url": null,
+      "available": false
+    }
+  },
+  "missing": [],
+  "stats": {
+    "extracted": 0,
+    "missing": 58
+  }
+}

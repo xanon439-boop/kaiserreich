@@ -1,0 +1,3281 @@
+{
+  "schemaVersion": 1,
+  "scenario": "1936_kaiserreich_europe",
+  "startDate": "1936-01-01",
+  "generatedAt": "2026-12-27T11:32:00.567728+00:00",
+  "demographicFormula": "totalRecruitablePool = round(corePopulation * recruitableFactor + nonCorePopulation * recruitableFactor * 0.02); reserveManpower = max(0, totalRecruitablePool - deployedArmyManpower - deployedNavyAirManpower)",
+  "summary": {
+    "countryCount": 27,
+    "stateCount": 55,
+    "europeTheaterTotalPopulation": 509360000,
+    "nationalTotalPopulationIncludingOffMap": 567360000
+  },
+  "regimes": {
+    "AUS": {
+      "tag": "AUS",
+      "name_zh": "奥匈帝国",
+      "name_en": "Austro-Hungarian Empire",
+      "color": "#d4cbc0",
+      "playable": true,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": {
+        "id": "donau",
+        "name_zh": "多瑙河邦联 (Donau-Adriabund)"
+      },
+      "capitalStateId": "aus_vienna",
+      "capitalHoi3ProvinceId": 3026,
+      "leadership": {
+        "headOfState": "卡尔一世",
+        "headOfGovernment": "奥托·恩德尔（帝国首相）",
+        "chiefOfStaff": "欧根大公",
+        "rulingParty": "基督教社会党（哈布斯堡宪政联盟）"
+      },
+      "demographics": {
+        "theaterPopulation": 52800000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 52800000,
+        "corePopulation": 52800000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 1320000,
+        "deployedArmyManpower": 188000,
+        "deployedNavyAirManpower": 7980,
+        "reserveManpower": 1124020,
+        "offMapNote": "涵盖奥地利、波希米亚、斯洛伐克、匈牙利及伊利里亚全境多民族帝国。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 18,
+        "milFactories": 14,
+        "totalFactories": 32,
+        "victoryPoints": 118,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 75
+      },
+      "militaryOverview": {
+        "divisions": 20,
+        "brigades": 78,
+        "navalUnits": 6,
+        "aircraft": 140,
+        "navalPowerScore": 48,
+        "officerCount": 9,
+        "officerPortraitsMatched": 5
+      },
+      "diplomacy": {
+        "rivals": [
+          "SER",
+          "ROM",
+          "SRI",
+          "ITA"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "在一战胜利中得以续存的哈布斯堡二元/多元帝国，卡尔一世正筹备1937年《十年妥协》谈判，在维护帝国统一与应对巴尔干/意大利威胁间寻求平衡。",
+      "stateIds": [
+        "aus_vienna",
+        "aus_bohemia",
+        "aus_slovakia",
+        "aus_hungary",
+        "aus_illyria"
+      ]
+    },
+    "BAT": {
+      "tag": "BAT",
+      "name_zh": "波罗的海公国",
+      "name_en": "United Baltic Duchy",
+      "color": "#64768a",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "bat_riga",
+      "capitalHoi3ProvinceId": 1178,
+      "leadership": {
+        "headOfState": "阿道夫·弗里德里希",
+        "headOfGovernment": "阿道夫·弗里德里希公爵",
+        "chiefOfStaff": "吕迪格·冯·德·戈尔茨",
+        "rulingParty": "波罗的海德意志骑士团贵族院"
+      },
+      "demographics": {
+        "theaterPopulation": 5900000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 5900000,
+        "corePopulation": 5900000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 147500,
+        "deployedArmyManpower": 46800,
+        "deployedNavyAirManpower": 1450,
+        "reserveManpower": 99250,
+        "offMapNote": "覆盖爱沙尼亚、拉脱维亚与库尔兰，由波罗的海德裔贵族主导。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 3,
+        "milFactories": 2,
+        "totalFactories": 5,
+        "victoryPoints": 18,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 5,
+        "brigades": 19,
+        "navalUnits": 2,
+        "aircraft": 25,
+        "navalPowerScore": 12,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "德意志帝国在波罗的海东岸扶植的公国联邦，扼守彼得格勒外围海陆通道，但内部面临爱沙尼亚与拉脱维亚民族分离压力。",
+      "stateIds": [
+        "bat_riga"
+      ]
+    },
+    "BEL": {
+      "tag": "BEL",
+      "name_zh": "佛兰德-瓦隆",
+      "name_en": "Flanders-Wallonia",
+      "color": "#b39952",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "bel_flanders",
+      "capitalHoi3ProvinceId": 2311,
+      "leadership": {
+        "headOfState": "阿达尔伯特一世",
+        "headOfGovernment": "阿达尔伯特一世（普鲁士王子）",
+        "chiefOfStaff": "维克多·范·斯特赖东克",
+        "rulingParty": "天主教保守派执政联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 8300000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 8300000,
+        "corePopulation": 8300000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 207500,
+        "deployedArmyManpower": 56300,
+        "deployedNavyAirManpower": 480,
+        "reserveManpower": 150720,
+        "offMapNote": "位于莱茵兰与巴黎公社之间，是西线施里芬通道核心。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 2,
+        "totalFactories": 6,
+        "victoryPoints": 15,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 6,
+        "brigades": 23,
+        "navalUnits": 0,
+        "aircraft": 40,
+        "navalPowerScore": 10,
+        "officerCount": 3,
+        "officerPortraitsMatched": 3
+      },
+      "diplomacy": {
+        "rivals": [
+          "COF",
+          "UOB"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "一战后由德国重组的低地缓冲王国，重工业发达且紧邻法兰西公社边境，一旦二战爆发必首当其冲。",
+      "stateIds": [
+        "bel_flanders"
+      ]
+    },
+    "BUL": {
+      "tag": "BUL",
+      "name_zh": "保加利亚沙皇国",
+      "name_en": "Tsardom of Bulgaria",
+      "color": "#587d5b",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": null,
+      "capitalStateId": "bul_sofia",
+      "capitalHoi3ProvinceId": 4371,
+      "leadership": {
+        "headOfState": "鲍里斯三世",
+        "headOfGovernment": "格奥尔基·克约塞伊瓦诺夫",
+        "chiefOfStaff": "尼古拉·热科夫",
+        "rulingParty": "沙皇宪政保守派"
+      },
+      "demographics": {
+        "theaterPopulation": 6450000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 6450000,
+        "corePopulation": 6450000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 161250,
+        "deployedArmyManpower": 72000,
+        "deployedNavyAirManpower": 1230,
+        "reserveManpower": 88020,
+        "offMapNote": "一战战胜后称霸巴尔干，占有马其顿、色雷斯与南多布罗加。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 3,
+        "milFactories": 3,
+        "totalFactories": 6,
+        "victoryPoints": 20,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 8,
+        "brigades": 30,
+        "navalUnits": 1,
+        "aircraft": 40,
+        "navalPowerScore": 18,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "SER",
+          "ROM",
+          "GRE",
+          "OTT"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "被称为“巴尔干普鲁士”的一战战胜国，四面环敌（塞、罗、希、奥斯曼），必须依靠精锐山地步兵与要塞线守住战果。",
+      "stateIds": [
+        "bul_sofia"
+      ]
+    },
+    "COF": {
+      "tag": "COF",
+      "name_zh": "法兰西公社",
+      "name_en": "Commune of France",
+      "color": "#a83333",
+      "playable": true,
+      "ideology": {
+        "id": "syndicalist",
+        "name_zh": "工团主义"
+      },
+      "faction": {
+        "id": "internationale",
+        "name_zh": "第三国际 (Third Internationale)"
+      },
+      "capitalStateId": "cof_paris",
+      "capitalHoi3ProvinceId": 2613,
+      "leadership": {
+        "headOfState": "塞巴斯蒂安·富尔",
+        "headOfGovernment": "莱昂·儒奥（总工会执行主席）",
+        "chiefOfStaff": "莫里斯·甘末林",
+        "rulingParty": "法国总工会（CGT · 工团正统派）"
+      },
+      "demographics": {
+        "theaterPopulation": 39800000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 39800000,
+        "corePopulation": 39800000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 995000,
+        "deployedArmyManpower": 214400,
+        "deployedNavyAirManpower": 15400,
+        "reserveManpower": 765200,
+        "offMapNote": "法国原殖民地由阿尔及尔流亡政权（法兰西国民政府）控制，公社仅辖欧洲本土。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 20,
+        "milFactories": 16,
+        "totalFactories": 36,
+        "victoryPoints": 99,
+        "stability": 0.58,
+        "warSupport": 0.68,
+        "startingPoliticalPower": 75
+      },
+      "militaryOverview": {
+        "divisions": 23,
+        "brigades": 89,
+        "navalUnits": 10,
+        "aircraft": 400,
+        "navalPowerScore": 75,
+        "officerCount": 12,
+        "officerPortraitsMatched": 7
+      },
+      "diplomacy": {
+        "rivals": [
+          "GER",
+          "BEL",
+          "AUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "1919年革命诞生的第三国际核心，由各行业公社与总工会共治。1936年正筹备巴黎代表大会并重整机械化红军，誓言收复阿尔萨斯-洛林并向全欧输出革命。",
+      "stateIds": [
+        "cof_paris",
+        "cof_normandy",
+        "cof_burgundy",
+        "cof_aquitaine",
+        "cof_provence"
+      ]
+    },
+    "DEN": {
+      "tag": "DEN",
+      "name_zh": "丹麦王国",
+      "name_en": "Kingdom of Denmark",
+      "color": "#a85c5c",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "den_jutland",
+      "capitalHoi3ProvinceId": 1482,
+      "leadership": {
+        "headOfState": "克里斯蒂安十世",
+        "headOfGovernment": "索瓦尔德·斯陶宁",
+        "chiefOfStaff": "威廉·韦恩·普里奥尔",
+        "rulingParty": "丹麦社会民主党"
+      },
+      "demographics": {
+        "theaterPopulation": 3710000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 3710000,
+        "corePopulation": 3710000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 55650,
+        "deployedArmyManpower": 27200,
+        "deployedNavyAirManpower": 1400,
+        "reserveManpower": 27050,
+        "offMapNote": "扼守波罗的海出入北海的厄勒海峡咽喉。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 3,
+        "milFactories": 1,
+        "totalFactories": 4,
+        "victoryPoints": 12,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 3,
+        "brigades": 11,
+        "navalUnits": 2,
+        "aircraft": 0,
+        "navalPowerScore": 18,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "高度依赖德国贸易的北欧社民王国，在黑色星期一冲击下竭力维持北欧中立与海峡航运安全。",
+      "stateIds": [
+        "den_jutland"
+      ]
+    },
+    "FIN": {
+      "tag": "FIN",
+      "name_zh": "芬兰王国",
+      "name_en": "Kingdom of Finland",
+      "color": "#cbd4de",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "fin_helsinki",
+      "capitalHoi3ProvinceId": 739,
+      "leadership": {
+        "headOfState": "弗里德里希·卡尔",
+        "headOfGovernment": "佩尔·埃温德·斯温胡武德",
+        "chiefOfStaff": "卡尔·古斯塔夫·曼纳海姆",
+        "rulingParty": "芬兰民族联合党（亲德君主派）"
+      },
+      "demographics": {
+        "theaterPopulation": 3600000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 3600000,
+        "corePopulation": 3600000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 90000,
+        "deployedArmyManpower": 55300,
+        "deployedNavyAirManpower": 1720,
+        "reserveManpower": 32980,
+        "offMapNote": "北翼牵制彼得格勒的帝国公约盟友。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 2,
+        "totalFactories": 4,
+        "victoryPoints": 15,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 6,
+        "brigades": 23,
+        "navalUnits": 2,
+        "aircraft": 35,
+        "navalPowerScore": 14,
+        "officerCount": 4,
+        "officerPortraitsMatched": 4
+      },
+      "diplomacy": {
+        "rivals": [
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "在德军介入芬兰内战后建立的亲德王国，由曼纳海姆元帅打造精锐寒带森林防御军，守卫卡累利阿地峡。",
+      "stateIds": [
+        "fin_helsinki"
+      ]
+    },
+    "GER": {
+      "tag": "GER",
+      "name_zh": "德意志帝国",
+      "name_en": "German Empire",
+      "color": "#556066",
+      "playable": true,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "ger_brandenburg",
+      "capitalHoi3ProvinceId": 1861,
+      "leadership": {
+        "headOfState": "威廉二世",
+        "headOfGovernment": "库尔特·冯·施莱谢尔 / 保罗·冯·莱托-福尔贝克（竞逐中）",
+        "chiefOfStaff": "路德维希·贝克",
+        "rulingParty": "德意志中央党-保守派执政联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 68900000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 68900000,
+        "corePopulation": 68900000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 1722500,
+        "deployedArmyManpower": 313500,
+        "deployedNavyAirManpower": 24370,
+        "reserveManpower": 1384630,
+        "offMapNote": "本资料聚焦欧洲本土；德属中非与东亚殖民地另计殖民行政区。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 35,
+        "milFactories": 27,
+        "totalFactories": 62,
+        "victoryPoints": 152,
+        "stability": 0.68,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 75
+      },
+      "militaryOverview": {
+        "divisions": 33,
+        "brigades": 130,
+        "navalUnits": 19,
+        "aircraft": 460,
+        "navalPowerScore": 115,
+        "officerCount": 36,
+        "officerPortraitsMatched": 33
+      },
+      "diplomacy": {
+        "rivals": [
+          "COF",
+          "UOB",
+          "RUS"
+        ],
+        "puppets": [
+          "BAT",
+          "WHR",
+          "BEL"
+        ]
+      },
+      "krLoreSummary_zh": "赢得第一次世界大战后的欧洲霸主，通过布列斯特条约建立东欧卫星国带，统治阿尔萨斯-洛林与西普鲁士。1936年初正面临柏林证交所崩盘（黑色星期一）与西东两线夹击。",
+      "stateIds": [
+        "ger_rhineland",
+        "ger_alsace",
+        "ger_hanover",
+        "ger_bavaria",
+        "ger_brandenburg",
+        "ger_pomerania",
+        "ger_west_prussia",
+        "ger_silesia",
+        "ger_east_prussia"
+      ]
+    },
+    "GRE": {
+      "tag": "GRE",
+      "name_zh": "希腊王国",
+      "name_en": "Kingdom of Greece",
+      "color": "#5a91b8",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "gre_athens",
+      "capitalHoi3ProvinceId": 5076,
+      "leadership": {
+        "headOfState": "亚历山大一世",
+        "headOfGovernment": "扬尼斯·梅塔克萨斯",
+        "chiefOfStaff": "亚历山德罗斯·帕帕戈斯",
+        "rulingParty": "希腊王室保守派"
+      },
+      "demographics": {
+        "theaterPopulation": 6850000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 6850000,
+        "corePopulation": 6850000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 171250,
+        "deployedArmyManpower": 55700,
+        "deployedNavyAirManpower": 2410,
+        "reserveManpower": 113140,
+        "offMapNote": "爱琴海沿岸与塞萨洛尼基防线，垂涎保加利亚西色雷斯与奥斯曼爱琴海岛屿。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 2,
+        "totalFactories": 4,
+        "victoryPoints": 15,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 6,
+        "brigades": 23,
+        "navalUnits": 3,
+        "aircraft": 30,
+        "navalPowerScore": 24,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "BUL",
+          "OTT"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "历经一战挫折的巴尔干海洋王国，正积极扩军并向塞尔维亚、罗马尼亚靠拢以对抗保加利亚霸权。",
+      "stateIds": [
+        "gre_athens"
+      ]
+    },
+    "HOL": {
+      "tag": "HOL",
+      "name_zh": "荷兰王国",
+      "name_en": "Kingdom of the Netherlands",
+      "color": "#d17e3c",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "hol_holland",
+      "capitalHoi3ProvinceId": 1910,
+      "leadership": {
+        "headOfState": "威廉明娜女王",
+        "headOfGovernment": "亨德里库斯·科莱因",
+        "chiefOfStaff": "伊扎克·赖因德斯",
+        "rulingParty": "反革命党-基督教联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 8500000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 8500000,
+        "corePopulation": 8500000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 127500,
+        "deployedArmyManpower": 50000,
+        "deployedNavyAirManpower": 2930,
+        "reserveManpower": 74570,
+        "offMapNote": "欧洲本土850万（荷属东印度殖民地另计）；国内工团暗流与德荷经贸依存并存。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 2,
+        "totalFactories": 6,
+        "victoryPoints": 15,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 5,
+        "brigades": 20,
+        "navalUnits": 4,
+        "aircraft": 40,
+        "navalPowerScore": 32,
+        "officerCount": 3,
+        "officerPortraitsMatched": 3
+      },
+      "diplomacy": {
+        "rivals": [],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "坚守武装中立的低地海上强国，拥有坚固的水道防线与精良轻巡舰队，在德国与不列颠联盟之间如履薄冰。",
+      "stateIds": [
+        "hol_holland"
+      ]
+    },
+    "IRE": {
+      "tag": "IRE",
+      "name_zh": "爱尔兰共和国",
+      "name_en": "Republic of Ireland",
+      "color": "#5b8f54",
+      "playable": false,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": null,
+      "capitalStateId": "ire_dublin",
+      "capitalHoi3ProvinceId": 1563,
+      "leadership": {
+        "headOfState": "迈克尔·柯林斯",
+        "headOfGovernment": "迈克尔·柯林斯（总统）",
+        "chiefOfStaff": "理查德·马尔卡希",
+        "rulingParty": "统一爱尔兰民族党"
+      },
+      "demographics": {
+        "theaterPopulation": 4250000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 4250000,
+        "corePopulation": 4250000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 106250,
+        "deployedArmyManpower": 37500,
+        "deployedNavyAirManpower": 1050,
+        "reserveManpower": 67700,
+        "offMapNote": "1921年后实现全岛统一（含阿尔斯特），直面不列颠联盟海上威胁。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 1,
+        "totalFactories": 3,
+        "victoryPoints": 12,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 4,
+        "brigades": 15,
+        "navalUnits": 1,
+        "aircraft": 20,
+        "navalPowerScore": 14,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "UOB"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "在迈克尔·柯林斯强力领导下完成全岛统一的共和国，在大西洋咽喉周旋于德意志帝国与不列颠联盟之间。",
+      "stateIds": [
+        "ire_dublin"
+      ]
+    },
+    "ITA": {
+      "tag": "ITA",
+      "name_zh": "意大利共和国",
+      "name_en": "Italian Republic",
+      "color": "#4f8254",
+      "playable": false,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": null,
+      "capitalStateId": "ita_lazio",
+      "capitalHoi3ProvinceId": 4549,
+      "leadership": {
+        "headOfState": "伊塔洛·巴尔博",
+        "headOfGovernment": "伊塔洛·巴尔博",
+        "chiefOfStaff": "马里奥·罗阿塔",
+        "rulingParty": "国家民族主义阵线"
+      },
+      "demographics": {
+        "theaterPopulation": 13800000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 13800000,
+        "corePopulation": 13800000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 345000,
+        "deployedArmyManpower": 63200,
+        "deployedNavyAirManpower": 5600,
+        "reserveManpower": 276200,
+        "offMapNote": "控制威尼托、伦巴第及中意大利核心地带，受奥匈影响但谋求自主复兴。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 3,
+        "totalFactories": 7,
+        "victoryPoints": 30,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 7,
+        "brigades": 26,
+        "navalUnits": 4,
+        "aircraft": 125,
+        "navalPowerScore": 35,
+        "officerCount": 5,
+        "officerPortraitsMatched": 5
+      },
+      "diplomacy": {
+        "rivals": [
+          "SRI",
+          "AUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "一战解体后在奥匈监护下成立的意大利共和国，民族主义势力在巴尔博领导下迅速膨胀，既敌视北方工团，又企图摆脱维也纳束缚。",
+      "stateIds": [
+        "ita_lazio"
+      ]
+    },
+    "NOR": {
+      "tag": "NOR",
+      "name_zh": "挪威王国",
+      "name_en": "Kingdom of Norway",
+      "color": "#7b6c8d",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "nor_oslo",
+      "capitalHoi3ProvinceId": 812,
+      "leadership": {
+        "headOfState": "哈康七世",
+        "headOfGovernment": "约翰·尼高斯沃尔",
+        "chiefOfStaff": "奥托·鲁格",
+        "rulingParty": "挪威工党（社会民主派）"
+      },
+      "demographics": {
+        "theaterPopulation": 2890000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 2890000,
+        "corePopulation": 2890000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 43350,
+        "deployedArmyManpower": 28000,
+        "deployedNavyAirManpower": 2050,
+        "reserveManpower": 13300,
+        "offMapNote": "掌控大西洋北部深水不冻港与瑞典铁矿外运航线。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 1,
+        "totalFactories": 3,
+        "victoryPoints": 12,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 3,
+        "brigades": 12,
+        "navalUnits": 3,
+        "aircraft": 0,
+        "navalPowerScore": 22,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "北欧海洋王国，国内左翼工运受不列颠联盟影响渐深，战略位置决定北海制海权归属。",
+      "stateIds": [
+        "nor_oslo"
+      ]
+    },
+    "OTT": {
+      "tag": "OTT",
+      "name_zh": "奥斯曼帝国",
+      "name_en": "Ottoman Empire",
+      "color": "#4d7d63",
+      "playable": true,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": null,
+      "capitalStateId": "ott_anatolia",
+      "capitalHoi3ProvinceId": 4503,
+      "leadership": {
+        "headOfState": "阿卜杜勒迈吉德二世",
+        "headOfGovernment": "穆斯塔法·凯末尔帕夏（大维齐尔）",
+        "chiefOfStaff": "费夫齐·恰克马克",
+        "rulingParty": "帝国复兴进步派（凯末尔改革派）"
+      },
+      "demographics": {
+        "theaterPopulation": 16800000,
+        "offMapNationalPopulation": 11400000,
+        "nationalTotalPopulation": 28200000,
+        "corePopulation": 28200000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 705000,
+        "deployedArmyManpower": 92500,
+        "deployedNavyAirManpower": 3850,
+        "reserveManpower": 608650,
+        "offMapNote": "欧洲/安纳托利亚核心1680万，黎凡特/叙利亚/美索不达米亚外省另计1140万，帝国总人口2820万。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 3,
+        "totalFactories": 7,
+        "victoryPoints": 35,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 10,
+        "brigades": 38,
+        "navalUnits": 4,
+        "aircraft": 50,
+        "navalPowerScore": 40,
+        "officerCount": 7,
+        "officerPortraitsMatched": 3
+      },
+      "diplomacy": {
+        "rivals": [
+          "BUL",
+          "GRE",
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "挺过第一次世界大战的奥斯曼帝国正在大维齐尔凯末尔的强力集权改革下艰难续命，扼守博斯普鲁斯海峡并警惕阿拉伯起义与巴尔干动荡。",
+      "stateIds": [
+        "ott_anatolia"
+      ]
+    },
+    "POL": {
+      "tag": "POL",
+      "name_zh": "波兰王国",
+      "name_en": "Kingdom of Poland",
+      "color": "#c47c8e",
+      "playable": true,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "pol_warsaw",
+      "capitalHoi3ProvinceId": 1928,
+      "leadership": {
+        "headOfState": "奥古斯特四世",
+        "headOfGovernment": "瓦迪斯瓦夫·西科尔斯基（军政要员）",
+        "chiefOfStaff": "瓦迪斯瓦夫·西科尔斯基",
+        "rulingParty": "摄政委员会-君主立宪派"
+      },
+      "demographics": {
+        "theaterPopulation": 20400000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 20400000,
+        "corePopulation": 20400000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 510000,
+        "deployedArmyManpower": 112100,
+        "deployedNavyAirManpower": 660,
+        "reserveManpower": 397240,
+        "offMapNote": "辖华沙、小波兰与波德拉谢，西普鲁士与波兹南仍属德意志帝国。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 9,
+        "milFactories": 6,
+        "totalFactories": 15,
+        "victoryPoints": 60,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 12,
+        "brigades": 46,
+        "navalUnits": 0,
+        "aircraft": 55,
+        "navalPowerScore": 8,
+        "officerCount": 6,
+        "officerPortraitsMatched": 6
+      },
+      "diplomacy": {
+        "rivals": [
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "一战后在德奥夹缝中复国的波兰摄政王国，名义上隶属帝国公约，但国内民族主义军官团与共和派始终谋求扩大自主权。",
+      "stateIds": [
+        "pol_warsaw",
+        "pol_krakow",
+        "pol_east"
+      ]
+    },
+    "POR": {
+      "tag": "POR",
+      "name_zh": "葡萄牙王国",
+      "name_en": "Kingdom of Portugal",
+      "color": "#3d6e4a",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "entente",
+        "name_zh": "协约国 (Entente)"
+      },
+      "capitalStateId": "por_lisbon",
+      "capitalHoi3ProvinceId": 4644,
+      "leadership": {
+        "headOfState": "杜阿尔特二世",
+        "headOfGovernment": "安东尼奥·德·奥利维拉·萨拉查",
+        "chiefOfStaff": "何塞·门德斯·诺顿·德·马托斯",
+        "rulingParty": "正统主义君主联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 7300000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 7300000,
+        "corePopulation": 7300000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 109500,
+        "deployedArmyManpower": 44000,
+        "deployedNavyAirManpower": 2100,
+        "reserveManpower": 63400,
+        "offMapNote": "协约国在欧洲大陆的桥头堡（安哥拉/莫桑比克海外领另计）。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 2,
+        "totalFactories": 4,
+        "victoryPoints": 15,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 5,
+        "brigades": 18,
+        "navalUnits": 3,
+        "aircraft": 25,
+        "navalPowerScore": 26,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "COF",
+          "UOB"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "复辟的葡萄牙王国坚定站在协约国一边，为加拿大与流亡法军提供伊比利亚大西洋前进基地。",
+      "stateIds": [
+        "por_lisbon"
+      ]
+    },
+    "ROM": {
+      "tag": "ROM",
+      "name_zh": "罗马尼亚王国",
+      "name_en": "Kingdom of Romania",
+      "color": "#b89c46",
+      "playable": false,
+      "ideology": {
+        "id": "national_populist",
+        "name_zh": "民族民粹"
+      },
+      "faction": null,
+      "capitalStateId": "rom_bucharest",
+      "capitalHoi3ProvinceId": 3917,
+      "leadership": {
+        "headOfState": "科尔内留·科德里亚努",
+        "headOfGovernment": "科尔内留·泽莱亚·科德里亚努",
+        "chiefOfStaff": "扬·安东内斯库",
+        "rulingParty": "铁卫团（民族民粹派）"
+      },
+      "demographics": {
+        "theaterPopulation": 18900000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 18900000,
+        "corePopulation": 18900000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 472500,
+        "deployedArmyManpower": 94800,
+        "deployedNavyAirManpower": 1690,
+        "reserveManpower": 376010,
+        "offMapNote": "拥有普洛耶什蒂核心油田，对奥匈特兰西瓦尼亚与保加利亚多布罗加存有领土诉求。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 6,
+        "milFactories": 5,
+        "totalFactories": 11,
+        "victoryPoints": 35,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 10,
+        "brigades": 39,
+        "navalUnits": 2,
+        "aircraft": 45,
+        "navalPowerScore": 16,
+        "officerCount": 4,
+        "officerPortraitsMatched": 4
+      },
+      "diplomacy": {
+        "rivals": [
+          "AUS",
+          "BUL"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "一战战败丢地后铁卫团上台的复仇主义王国，与塞尔维亚、希腊组成贝尔格莱德条约暗流，伺机收复特兰西瓦尼亚。",
+      "stateIds": [
+        "rom_bucharest",
+        "rom_moldavia"
+      ]
+    },
+    "RUS": {
+      "tag": "RUS",
+      "name_zh": "俄罗斯国",
+      "name_en": "Russian State",
+      "color": "#3d6b47",
+      "playable": true,
+      "ideology": {
+        "id": "national_populist",
+        "name_zh": "民族民粹"
+      },
+      "faction": {
+        "id": "moscow_accord",
+        "name_zh": "莫斯科协定 (Moscow Accord)"
+      },
+      "capitalStateId": "rus_moscow",
+      "capitalHoi3ProvinceId": 1409,
+      "leadership": {
+        "headOfState": "鲍里斯·萨文科夫",
+        "headOfGovernment": "鲍里斯·萨文科夫（俄罗斯民族元首）",
+        "chiefOfStaff": "彼得·弗兰格尔",
+        "rulingParty": "全俄人民共和党（NRPR · 国民民粹派）"
+      },
+      "demographics": {
+        "theaterPopulation": 62400000,
+        "offMapNationalPopulation": 46600000,
+        "nationalTotalPopulation": 109000000,
+        "corePopulation": 109000000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 2725000,
+        "deployedArmyManpower": 244800,
+        "deployedNavyAirManpower": 10570,
+        "reserveManpower": 2469630,
+        "offMapNote": "欧洲战区4州占6240万，乌拉尔/西伯利亚/中亚本土另计4660万，全国总人口1.09亿。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 24,
+        "milFactories": 21,
+        "totalFactories": 45,
+        "victoryPoints": 133,
+        "stability": 0.58,
+        "warSupport": 0.68,
+        "startingPoliticalPower": 75
+      },
+      "militaryOverview": {
+        "divisions": 26,
+        "brigades": 101,
+        "navalUnits": 8,
+        "aircraft": 260,
+        "navalPowerScore": 55,
+        "officerCount": 14,
+        "officerPortraitsMatched": 10
+      },
+      "diplomacy": {
+        "rivals": [
+          "GER",
+          "UKR",
+          "WHR",
+          "BAT",
+          "FIN"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "白军赢得俄国内战后在动荡中崛起的复仇主义强权。萨文科夫掌权后推行铁腕工业化与全军重整，誓言撕毁布列斯特条约、收复乌克兰与东欧故土。",
+      "stateIds": [
+        "rus_petrograd",
+        "rus_smolensk",
+        "rus_moscow",
+        "rus_tsaritsyn"
+      ]
+    },
+    "SER": {
+      "tag": "SER",
+      "name_zh": "塞尔维亚王国",
+      "name_en": "Kingdom of Serbia",
+      "color": "#6f649c",
+      "playable": false,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": null,
+      "capitalStateId": "ser_belgrade",
+      "capitalHoi3ProvinceId": 3912,
+      "leadership": {
+        "headOfState": "彼得二世",
+        "headOfGovernment": "米兰·斯托亚迪诺维奇",
+        "chiefOfStaff": "佩塔尔·博约维奇",
+        "rulingParty": "激进民族统一阵线"
+      },
+      "demographics": {
+        "theaterPopulation": 5600000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 5600000,
+        "corePopulation": 5600000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 140000,
+        "deployedArmyManpower": 54800,
+        "deployedNavyAirManpower": 420,
+        "reserveManpower": 84780,
+        "offMapNote": "领土受保加利亚与奥匈挤压，力图建立贝尔格莱德条约反攻巴尔干。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 2,
+        "milFactories": 2,
+        "totalFactories": 4,
+        "victoryPoints": 20,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 6,
+        "brigades": 23,
+        "navalUnits": 0,
+        "aircraft": 35,
+        "navalPowerScore": 5,
+        "officerCount": 4,
+        "officerPortraitsMatched": 2
+      },
+      "diplomacy": {
+        "rivals": [
+          "BUL",
+          "AUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "虽在一战惨败沦为内陆小国，但塞尔维亚军政界复仇意志极为强烈，是第四次巴尔干战争的主要导火索。",
+      "stateIds": [
+        "ser_belgrade"
+      ]
+    },
+    "SIC": {
+      "tag": "SIC",
+      "name_zh": "两西西里王国",
+      "name_en": "Kingdom of the Two Sicilies",
+      "color": "#5d8fa6",
+      "playable": false,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "entente",
+        "name_zh": "协约国 (Entente)"
+      },
+      "capitalStateId": "sic_naples",
+      "capitalHoi3ProvinceId": 4765,
+      "leadership": {
+        "headOfState": "费迪南多三世",
+        "headOfGovernment": "路易吉·斯图尔佐",
+        "chiefOfStaff": "乔瓦尼·梅塞",
+        "rulingParty": "西西里波旁保守党"
+      },
+      "demographics": {
+        "theaterPopulation": 13600000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 13600000,
+        "corePopulation": 13600000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 204000,
+        "deployedArmyManpower": 65700,
+        "deployedNavyAirManpower": 5040,
+        "reserveManpower": 133260,
+        "offMapNote": "统治南意大利那不勒斯、西西里及撒丁海域要冲。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 5,
+        "milFactories": 4,
+        "totalFactories": 9,
+        "victoryPoints": 32,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 7,
+        "brigades": 27,
+        "navalUnits": 5,
+        "aircraft": 45,
+        "navalPowerScore": 38,
+        "officerCount": 4,
+        "officerPortraitsMatched": 4
+      },
+      "diplomacy": {
+        "rivals": [
+          "SRI"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "波旁王朝复辟建立的南意保守王国，控制地中海中部咽喉，与协约国和教廷保持紧密防务联系，警惕北方的工团南下。",
+      "stateIds": [
+        "sic_naples",
+        "sic_sicily"
+      ]
+    },
+    "SPR": {
+      "tag": "SPR",
+      "name_zh": "西班牙王国",
+      "name_en": "Kingdom of Spain",
+      "color": "#c99b3c",
+      "playable": true,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": null,
+      "capitalStateId": "spr_madrid",
+      "capitalHoi3ProvinceId": 4540,
+      "leadership": {
+        "headOfState": "阿方索十三世",
+        "headOfGovernment": "阿方索十三世（王室危机中）",
+        "chiefOfStaff": "何塞·桑胡尔霍",
+        "rulingParty": "西班牙君主立宪保守联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 24600000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 24600000,
+        "corePopulation": 24600000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 369000,
+        "deployedArmyManpower": 93000,
+        "deployedNavyAirManpower": 4640,
+        "reserveManpower": 271360,
+        "offMapNote": "1936年尚维持形式统一，但卡洛斯派与全国劳工联盟（CNT-FAI）已濒临内战爆发。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 8,
+        "milFactories": 5,
+        "totalFactories": 13,
+        "victoryPoints": 50,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 10,
+        "brigades": 38,
+        "navalUnits": 4,
+        "aircraft": 45,
+        "navalPowerScore": 36,
+        "officerCount": 5,
+        "officerPortraitsMatched": 5
+      },
+      "diplomacy": {
+        "rivals": [
+          "COF"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "一战保持中立的西班牙波旁王国正陷入严重宪政与经济危机，王室派、卡洛斯派与无政府工团主义者随时可能引爆西班牙内战。",
+      "stateIds": [
+        "spr_madrid",
+        "spr_catalonia",
+        "spr_andalusia"
+      ]
+    },
+    "SRI": {
+      "tag": "SRI",
+      "name_zh": "意大利社共",
+      "name_en": "Socialist Republic of Italy",
+      "color": "#c95340",
+      "playable": true,
+      "ideology": {
+        "id": "syndicalist",
+        "name_zh": "工团主义"
+      },
+      "faction": {
+        "id": "internationale",
+        "name_zh": "第三国际 (Third Internationale)"
+      },
+      "capitalStateId": "sri_piedmont",
+      "capitalHoi3ProvinceId": 3827,
+      "leadership": {
+        "headOfState": "帕尔米罗·陶里亚蒂",
+        "headOfGovernment": "帕尔米罗·陶里亚蒂",
+        "chiefOfStaff": "路易吉·隆哥",
+        "rulingParty": "意大利工团联盟（USI）"
+      },
+      "demographics": {
+        "theaterPopulation": 15400000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 15400000,
+        "corePopulation": 15400000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 385000,
+        "deployedArmyManpower": 80700,
+        "deployedNavyAirManpower": 4140,
+        "reserveManpower": 300160,
+        "offMapNote": "掌控皮埃蒙特、热那亚与都灵重工业带，与中意、南意分庭抗礼。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 5,
+        "milFactories": 4,
+        "totalFactories": 9,
+        "victoryPoints": 30,
+        "stability": 0.58,
+        "warSupport": 0.68,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 9,
+        "brigades": 34,
+        "navalUnits": 4,
+        "aircraft": 120,
+        "navalPowerScore": 42,
+        "officerCount": 5,
+        "officerPortraitsMatched": 3
+      },
+      "diplomacy": {
+        "rivals": [
+          "ITA",
+          "SIC",
+          "AUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "扎根意大利北部工业三角区的工团主义政权，依托第三国际援助建立起精锐机械化赤卫军，以武力统一亚平宁半岛为首要目标。",
+      "stateIds": [
+        "sri_piedmont"
+      ]
+    },
+    "SWE": {
+      "tag": "SWE",
+      "name_zh": "瑞典王国",
+      "name_en": "Kingdom of Sweden",
+      "color": "#4872a3",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "swe_stockholm",
+      "capitalHoi3ProvinceId": 862,
+      "leadership": {
+        "headOfState": "古斯塔夫五世",
+        "headOfGovernment": "佩尔·阿尔宾·汉松",
+        "chiefOfStaff": "奥洛夫·特尔内尔",
+        "rulingParty": "瑞典社会民主党"
+      },
+      "demographics": {
+        "theaterPopulation": 6250000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 6250000,
+        "corePopulation": 6250000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "volunteer",
+        "conscriptionLaw_zh": "志愿兵制",
+        "recruitableFactor": 0.015,
+        "totalRecruitablePool": 93750,
+        "deployedArmyManpower": 46200,
+        "deployedNavyAirManpower": 4140,
+        "reserveManpower": 43410,
+        "offMapNote": "欧洲最重要的高品位铁矿与精密军工供应国。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 2,
+        "totalFactories": 6,
+        "victoryPoints": 18,
+        "stability": 0.68,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 5,
+        "brigades": 19,
+        "navalUnits": 5,
+        "aircraft": 45,
+        "navalPowerScore": 28,
+        "officerCount": 4,
+        "officerPortraitsMatched": 4
+      },
+      "diplomacy": {
+        "rivals": [],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "北欧工业与军事中坚，依托博福斯火炮与优质铁矿在帝国公约与第三国际间维持高水平武装中立。",
+      "stateIds": [
+        "swe_stockholm"
+      ]
+    },
+    "SWI": {
+      "tag": "SWI",
+      "name_zh": "瑞士联邦",
+      "name_en": "Swiss Confederation",
+      "color": "#b54848",
+      "playable": false,
+      "ideology": {
+        "id": "social_democrat",
+        "name_zh": "社会民主"
+      },
+      "faction": null,
+      "capitalStateId": "swi_alps",
+      "capitalHoi3ProvinceId": 3422,
+      "leadership": {
+        "headOfState": "瑞士联邦委员会",
+        "headOfGovernment": "瑞士联邦委员会",
+        "chiefOfStaff": "亨利·吉桑",
+        "rulingParty": "自由民主党-联邦共识内阁"
+      },
+      "demographics": {
+        "theaterPopulation": 4160000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 4160000,
+        "corePopulation": 4160000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 104000,
+        "deployedArmyManpower": 49000,
+        "deployedNavyAirManpower": 420,
+        "reserveManpower": 54580,
+        "offMapNote": "阿尔卑斯国家堡垒，全民皆兵体制。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 4,
+        "milFactories": 2,
+        "totalFactories": 6,
+        "victoryPoints": 15,
+        "stability": 0.68,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 5,
+        "brigades": 20,
+        "navalUnits": 0,
+        "aircraft": 35,
+        "navalPowerScore": 0,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "COF"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "武装中立的阿尔卑斯山国，因上萨瓦争议与法兰西公社关系紧张，依托三级山地要塞构成欧洲最难啃的骨头。",
+      "stateIds": [
+        "swi_alps"
+      ]
+    },
+    "UKR": {
+      "tag": "UKR",
+      "name_zh": "乌克兰国",
+      "name_en": "Ukrainian State",
+      "color": "#c9a642",
+      "playable": true,
+      "ideology": {
+        "id": "paternal_autocrat",
+        "name_zh": "专制皇权"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "ukr_kiev",
+      "capitalHoi3ProvinceId": 2223,
+      "leadership": {
+        "headOfState": "帕夫洛·斯科罗帕茨基",
+        "headOfGovernment": "帕夫洛·斯科罗帕茨基（酋长）",
+        "chiefOfStaff": "米哈伊洛·奥梅利亚诺维奇-帕夫连科",
+        "rulingParty": "酋长国保守农地联盟"
+      },
+      "demographics": {
+        "theaterPopulation": 31800000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 31800000,
+        "corePopulation": 31800000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 795000,
+        "deployedArmyManpower": 112000,
+        "deployedNavyAirManpower": 2520,
+        "reserveManpower": 680480,
+        "offMapNote": "德国在东欧最重要的粮仓与工业盾牌。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 10,
+        "milFactories": 7,
+        "totalFactories": 17,
+        "victoryPoints": 52,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 12,
+        "brigades": 46,
+        "navalUnits": 3,
+        "aircraft": 60,
+        "navalPowerScore": 18,
+        "officerCount": 6,
+        "officerPortraitsMatched": 3
+      },
+      "diplomacy": {
+        "rivals": [
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "在德军刺刀下建立的乌克兰酋长国，坐拥黑土粮仓与顿巴斯煤铁基地。既是帝国公约东线支柱，也深受黑色星期一与内部民族/左翼暗流冲击。",
+      "stateIds": [
+        "ukr_kiev",
+        "ukr_kharkov"
+      ]
+    },
+    "UOB": {
+      "tag": "UOB",
+      "name_zh": "不列颠联盟",
+      "name_en": "Union of Britain",
+      "color": "#bf4a45",
+      "playable": true,
+      "ideology": {
+        "id": "syndicalist",
+        "name_zh": "工团主义"
+      },
+      "faction": {
+        "id": "internationale",
+        "name_zh": "第三国际 (Third Internationale)"
+      },
+      "capitalStateId": "uob_london",
+      "capitalHoi3ProvinceId": 1964,
+      "leadership": {
+        "headOfState": "菲利普·斯诺登",
+        "headOfGovernment": "菲利普·斯诺登（即将卸任，奥斯瓦尔德·莫斯利与阿瑟·霍纳竞逐）",
+        "chiefOfStaff": "珀西·霍巴特",
+        "rulingParty": "不列颠工会大会（TUC · 联邦自治派）"
+      },
+      "demographics": {
+        "theaterPopulation": 46800000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 46800000,
+        "corePopulation": 46800000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 1170000,
+        "deployedArmyManpower": 135200,
+        "deployedNavyAirManpower": 21160,
+        "reserveManpower": 1013640,
+        "offMapNote": "原大英帝国自治领已由加拿大王室流亡政府接管，联盟仅辖大不列颠岛。"
+      },
+      "economy": {
+        "economyLaw": "early_mob",
+        "civFactories": 14,
+        "milFactories": 12,
+        "totalFactories": 26,
+        "victoryPoints": 80,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 75
+      },
+      "militaryOverview": {
+        "divisions": 15,
+        "brigades": 57,
+        "navalUnits": 14,
+        "aircraft": 430,
+        "navalPowerScore": 125,
+        "officerCount": 13,
+        "officerPortraitsMatched": 7
+      },
+      "diplomacy": {
+        "rivals": [
+          "GER",
+          "IRE",
+          "POR"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "1925年大罢工革命推翻温莎王朝后建立的工团共和国，继承了强大的不列颠工业基础与共和舰队，在英吉利海峡与北海抗衡德意志公海舰队。",
+      "stateIds": [
+        "uob_london",
+        "uob_midlands",
+        "uob_scotland"
+      ]
+    },
+    "WHR": {
+      "tag": "WHR",
+      "name_zh": "白鲁塞尼亚",
+      "name_en": "White Ruthenia",
+      "color": "#7b9c87",
+      "playable": false,
+      "ideology": {
+        "id": "authoritarian_democrat",
+        "name_zh": "威权民主"
+      },
+      "faction": {
+        "id": "reichspakt",
+        "name_zh": "帝国公约 (Reichspakt)"
+      },
+      "capitalStateId": "whr_minsk",
+      "capitalHoi3ProvinceId": 1694,
+      "leadership": {
+        "headOfState": "弗拉基米尔一世",
+        "headOfGovernment": "瓦茨劳·拉斯托斯基",
+        "chiefOfStaff": "斯坦尼斯劳·布拉克-巴拉霍维奇",
+        "rulingParty": "白俄罗斯社会民主-保守联合政府"
+      },
+      "demographics": {
+        "theaterPopulation": 9600000,
+        "offMapNationalPopulation": 0,
+        "nationalTotalPopulation": 9600000,
+        "corePopulation": 9600000,
+        "nonCorePopulation": 0,
+        "conscriptionLaw": "limited",
+        "conscriptionLaw_zh": "有限征兵",
+        "recruitableFactor": 0.025,
+        "totalRecruitablePool": 240000,
+        "deployedArmyManpower": 54800,
+        "deployedNavyAirManpower": 300,
+        "reserveManpower": 184900,
+        "offMapNote": "扼守明斯克至斯摩棱斯克陆桥，直面莫斯科兵锋。"
+      },
+      "economy": {
+        "economyLaw": "civilian",
+        "civFactories": 3,
+        "milFactories": 2,
+        "totalFactories": 5,
+        "victoryPoints": 18,
+        "stability": 0.58,
+        "warSupport": 0.45,
+        "startingPoliticalPower": 55
+      },
+      "militaryOverview": {
+        "divisions": 6,
+        "brigades": 22,
+        "navalUnits": 0,
+        "aircraft": 25,
+        "navalPowerScore": 5,
+        "officerCount": 3,
+        "officerPortraitsMatched": 0
+      },
+      "diplomacy": {
+        "rivals": [
+          "RUS"
+        ],
+        "puppets": []
+      },
+      "krLoreSummary_zh": "帝国公约在东欧中部设立的缓冲王国，承担迟滞俄军沿明斯克-华沙轴线西进的关键防务任务。",
+      "stateIds": [
+        "whr_minsk"
+      ]
+    }
+  },
+  "states": [
+    {
+      "id": "ger_rhineland",
+      "hoi4StateId": 51,
+      "hoi3ProvinceId": 2257,
+      "name_zh": "莱茵兰",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "hills",
+      "isCoastal": false,
+      "population": 12800000,
+      "civFactories": 6,
+      "milFactories": 4,
+      "infrastructure": 8,
+      "fortLevel": 2,
+      "victoryPoints": 18,
+      "neighbors": [
+        "bel_flanders",
+        "ger_alsace",
+        "ger_bavaria",
+        "ger_hanover",
+        "hol_holland"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_alsace",
+      "hoi4StateId": 28,
+      "hoi3ProvinceId": 2815,
+      "name_zh": "帝国领阿尔萨斯-洛林",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "hills",
+      "isCoastal": false,
+      "population": 2250000,
+      "civFactories": 3,
+      "milFactories": 3,
+      "infrastructure": 8,
+      "fortLevel": 3,
+      "victoryPoints": 15,
+      "neighbors": [
+        "bel_flanders",
+        "cof_burgundy",
+        "cof_paris",
+        "ger_bavaria",
+        "ger_rhineland",
+        "swi_alps"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_hanover",
+      "hoi4StateId": 59,
+      "hoi3ProvinceId": 1857,
+      "name_zh": "汉诺威",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 8600000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "den_jutland",
+        "ger_bavaria",
+        "ger_brandenburg",
+        "ger_rhineland",
+        "hol_holland"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_bavaria",
+      "hoi4StateId": 52,
+      "hoi3ProvinceId": 2952,
+      "name_zh": "巴伐利亚",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "forest",
+      "isCoastal": false,
+      "population": 10400000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "aus_bohemia",
+        "aus_vienna",
+        "ger_alsace",
+        "ger_brandenburg",
+        "ger_hanover",
+        "ger_rhineland",
+        "sri_piedmont",
+        "swi_alps"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_brandenburg",
+      "hoi4StateId": 64,
+      "hoi3ProvinceId": 1861,
+      "name_zh": "勃兰登堡-柏林",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "urban",
+      "isCoastal": true,
+      "population": 13450000,
+      "civFactories": 7,
+      "milFactories": 5,
+      "infrastructure": 9,
+      "fortLevel": 0,
+      "victoryPoints": 50,
+      "neighbors": [
+        "aus_bohemia",
+        "ger_bavaria",
+        "ger_hanover",
+        "ger_pomerania",
+        "ger_silesia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_pomerania",
+      "hoi4StateId": 63,
+      "hoi3ProvinceId": 1742,
+      "name_zh": "波美拉尼亚",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 4100000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 8,
+      "neighbors": [
+        "ger_brandenburg",
+        "ger_silesia",
+        "ger_west_prussia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_west_prussia",
+      "hoi4StateId": 85,
+      "hoi3ProvinceId": 1626,
+      "name_zh": "西普鲁士-但泽",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 4400000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "ger_east_prussia",
+        "ger_pomerania",
+        "ger_silesia",
+        "pol_warsaw"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_silesia",
+      "hoi4StateId": 66,
+      "hoi3ProvinceId": 2153,
+      "name_zh": "西里西亚",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "forest",
+      "isCoastal": false,
+      "population": 9400000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "aus_bohemia",
+        "aus_slovakia",
+        "ger_brandenburg",
+        "ger_pomerania",
+        "ger_west_prussia",
+        "pol_krakow",
+        "pol_warsaw"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ger_east_prussia",
+      "hoi4StateId": 5,
+      "hoi3ProvinceId": 1527,
+      "name_zh": "东普鲁士",
+      "owner": "GER",
+      "controller": "GER",
+      "cores": [
+        "GER"
+      ],
+      "terrain": "forest",
+      "isCoastal": true,
+      "population": 3500000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 10,
+      "neighbors": [
+        "bat_riga",
+        "ger_west_prussia",
+        "pol_east",
+        "pol_warsaw"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "cof_paris",
+      "hoi4StateId": 16,
+      "hoi3ProvinceId": 2613,
+      "name_zh": "巴黎公社核心区",
+      "owner": "COF",
+      "controller": "COF",
+      "cores": [
+        "COF"
+      ],
+      "terrain": "urban",
+      "isCoastal": true,
+      "population": 12600000,
+      "civFactories": 7,
+      "milFactories": 6,
+      "infrastructure": 8,
+      "fortLevel": 1,
+      "victoryPoints": 50,
+      "neighbors": [
+        "bel_flanders",
+        "cof_aquitaine",
+        "cof_burgundy",
+        "cof_normandy",
+        "ger_alsace"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "cof_normandy",
+      "hoi4StateId": 15,
+      "hoi3ProvinceId": 2482,
+      "name_zh": "诺曼底与布列塔尼",
+      "owner": "COF",
+      "controller": "COF",
+      "cores": [
+        "COF"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 7400000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "cof_aquitaine",
+        "cof_paris",
+        "uob_london"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "cof_burgundy",
+      "hoi4StateId": 27,
+      "hoi3ProvinceId": 3214,
+      "name_zh": "勃艮第与香槟",
+      "owner": "COF",
+      "controller": "COF",
+      "cores": [
+        "COF"
+      ],
+      "terrain": "forest",
+      "isCoastal": false,
+      "population": 7100000,
+      "civFactories": 4,
+      "milFactories": 4,
+      "infrastructure": 7,
+      "fortLevel": 2,
+      "victoryPoints": 12,
+      "neighbors": [
+        "cof_aquitaine",
+        "cof_paris",
+        "cof_provence",
+        "ger_alsace",
+        "swi_alps"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "cof_aquitaine",
+      "hoi4StateId": 19,
+      "hoi3ProvinceId": 3479,
+      "name_zh": "阿基坦",
+      "owner": "COF",
+      "controller": "COF",
+      "cores": [
+        "COF"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 6300000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 10,
+      "neighbors": [
+        "cof_burgundy",
+        "cof_normandy",
+        "cof_paris",
+        "cof_provence",
+        "spr_catalonia",
+        "spr_madrid"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "cof_provence",
+      "hoi4StateId": 21,
+      "hoi3ProvinceId": 4229,
+      "name_zh": "马赛与普罗旺斯",
+      "owner": "COF",
+      "controller": "COF",
+      "cores": [
+        "COF"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 6400000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 1,
+      "victoryPoints": 15,
+      "neighbors": [
+        "cof_aquitaine",
+        "cof_burgundy",
+        "sic_sicily",
+        "spr_catalonia",
+        "sri_piedmont",
+        "swi_alps"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "uob_london",
+      "hoi4StateId": 126,
+      "hoi3ProvinceId": 1964,
+      "name_zh": "伦敦公社与英格兰南",
+      "owner": "UOB",
+      "controller": "UOB",
+      "cores": [
+        "UOB"
+      ],
+      "terrain": "urban",
+      "isCoastal": true,
+      "population": 22400000,
+      "civFactories": 7,
+      "milFactories": 6,
+      "infrastructure": 8,
+      "fortLevel": 1,
+      "victoryPoints": 50,
+      "neighbors": [
+        "bel_flanders",
+        "cof_normandy",
+        "hol_holland",
+        "uob_midlands"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "uob_midlands",
+      "hoi4StateId": 130,
+      "hoi3ProvinceId": 1522,
+      "name_zh": "曼彻斯特工业带",
+      "owner": "UOB",
+      "controller": "UOB",
+      "cores": [
+        "UOB"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 19400000,
+      "civFactories": 5,
+      "milFactories": 4,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 20,
+      "neighbors": [
+        "ire_dublin",
+        "uob_london",
+        "uob_scotland"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "uob_scotland",
+      "hoi4StateId": 121,
+      "hoi3ProvinceId": 1128,
+      "name_zh": "苏格兰",
+      "owner": "UOB",
+      "controller": "UOB",
+      "cores": [
+        "UOB"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 5000000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 10,
+      "neighbors": [
+        "uob_midlands"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ire_dublin",
+      "hoi4StateId": 113,
+      "hoi3ProvinceId": 1563,
+      "name_zh": "爱尔兰",
+      "owner": "IRE",
+      "controller": "IRE",
+      "cores": [
+        "IRE"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 4250000,
+      "civFactories": 2,
+      "milFactories": 1,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "uob_midlands"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "hol_holland",
+      "hoi4StateId": 7,
+      "hoi3ProvinceId": 1910,
+      "name_zh": "荷兰",
+      "owner": "HOL",
+      "controller": "HOL",
+      "cores": [
+        "HOL"
+      ],
+      "terrain": "marsh",
+      "isCoastal": true,
+      "population": 8500000,
+      "civFactories": 4,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 15,
+      "neighbors": [
+        "bel_flanders",
+        "ger_hanover",
+        "ger_rhineland",
+        "uob_london"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "bel_flanders",
+      "hoi4StateId": 6,
+      "hoi3ProvinceId": 2311,
+      "name_zh": "佛兰德-瓦隆",
+      "owner": "BEL",
+      "controller": "BEL",
+      "cores": [
+        "BEL"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 8300000,
+      "civFactories": 4,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 15,
+      "neighbors": [
+        "cof_paris",
+        "ger_alsace",
+        "ger_rhineland",
+        "hol_holland",
+        "uob_london"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "swi_alps",
+      "hoi4StateId": 3,
+      "hoi3ProvinceId": 3422,
+      "name_zh": "瑞士",
+      "owner": "SWI",
+      "controller": "SWI",
+      "cores": [
+        "SWI"
+      ],
+      "terrain": "mountain",
+      "isCoastal": false,
+      "population": 4160000,
+      "civFactories": 4,
+      "milFactories": 2,
+      "infrastructure": 7,
+      "fortLevel": 3,
+      "victoryPoints": 15,
+      "neighbors": [
+        "cof_burgundy",
+        "cof_provence",
+        "ger_alsace",
+        "ger_bavaria",
+        "sri_piedmont"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "spr_madrid",
+      "hoi4StateId": 41,
+      "hoi3ProvinceId": 4540,
+      "name_zh": "卡斯蒂利亚",
+      "owner": "SPR",
+      "controller": "SPR",
+      "cores": [
+        "SPR"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 10200000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 25,
+      "neighbors": [
+        "cof_aquitaine",
+        "por_lisbon",
+        "spr_andalusia",
+        "spr_catalonia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "spr_catalonia",
+      "hoi4StateId": 165,
+      "hoi3ProvinceId": 4548,
+      "name_zh": "加泰罗尼亚",
+      "owner": "SPR",
+      "controller": "SPR",
+      "cores": [
+        "SPR"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 6800000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "cof_aquitaine",
+        "cof_provence",
+        "spr_andalusia",
+        "spr_madrid"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "spr_andalusia",
+      "hoi4StateId": 169,
+      "hoi3ProvinceId": 5030,
+      "name_zh": "安达卢西亚",
+      "owner": "SPR",
+      "controller": "SPR",
+      "cores": [
+        "SPR"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 7600000,
+      "civFactories": 2,
+      "milFactories": 1,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 10,
+      "neighbors": [
+        "por_lisbon",
+        "sic_sicily",
+        "spr_catalonia",
+        "spr_madrid"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "por_lisbon",
+      "hoi4StateId": 112,
+      "hoi3ProvinceId": 4644,
+      "name_zh": "葡萄牙",
+      "owner": "POR",
+      "controller": "POR",
+      "cores": [
+        "POR"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 7300000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "spr_andalusia",
+        "spr_madrid"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "sri_piedmont",
+      "hoi4StateId": 159,
+      "hoi3ProvinceId": 3827,
+      "name_zh": "都灵与皮埃蒙特",
+      "owner": "SRI",
+      "controller": "SRI",
+      "cores": [
+        "SRI"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 15400000,
+      "civFactories": 5,
+      "milFactories": 4,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 30,
+      "neighbors": [
+        "aus_vienna",
+        "cof_provence",
+        "ger_bavaria",
+        "ita_lazio",
+        "swi_alps"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ita_lazio",
+      "hoi4StateId": 2,
+      "hoi3ProvinceId": 4549,
+      "name_zh": "罗马与中意大利",
+      "owner": "ITA",
+      "controller": "ITA",
+      "cores": [
+        "ITA"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 13800000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 30,
+      "neighbors": [
+        "sic_naples",
+        "sri_piedmont"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "sic_naples",
+      "hoi4StateId": 117,
+      "hoi3ProvinceId": 4765,
+      "name_zh": "那不勒斯",
+      "owner": "SIC",
+      "controller": "SIC",
+      "cores": [
+        "SIC"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 8600000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 20,
+      "neighbors": [
+        "ita_lazio",
+        "sic_sicily"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "sic_sicily",
+      "hoi4StateId": 115,
+      "hoi3ProvinceId": 5233,
+      "name_zh": "西西里与撒丁",
+      "owner": "SIC",
+      "controller": "SIC",
+      "cores": [
+        "SIC"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 5000000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "cof_provence",
+        "sic_naples",
+        "spr_andalusia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "aus_vienna",
+      "hoi4StateId": 4,
+      "hoi3ProvinceId": 3026,
+      "name_zh": "维也纳与奥地利",
+      "owner": "AUS",
+      "controller": "AUS",
+      "cores": [
+        "AUS"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 9800000,
+      "civFactories": 5,
+      "milFactories": 4,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 45,
+      "neighbors": [
+        "aus_bohemia",
+        "aus_hungary",
+        "aus_illyria",
+        "aus_slovakia",
+        "ger_bavaria",
+        "sri_piedmont"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "aus_bohemia",
+      "hoi4StateId": 9,
+      "hoi3ProvinceId": 2562,
+      "name_zh": "波希米亚王国",
+      "owner": "AUS",
+      "controller": "AUS",
+      "cores": [
+        "AUS"
+      ],
+      "terrain": "hills",
+      "isCoastal": false,
+      "population": 10900000,
+      "civFactories": 4,
+      "milFactories": 4,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 25,
+      "neighbors": [
+        "aus_slovakia",
+        "aus_vienna",
+        "ger_bavaria",
+        "ger_brandenburg",
+        "ger_silesia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "aus_slovakia",
+      "hoi4StateId": 70,
+      "hoi3ProvinceId": 3027,
+      "name_zh": "上匈牙利",
+      "owner": "AUS",
+      "controller": "AUS",
+      "cores": [
+        "AUS"
+      ],
+      "terrain": "mountain",
+      "isCoastal": false,
+      "population": 3600000,
+      "civFactories": 2,
+      "milFactories": 1,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 8,
+      "neighbors": [
+        "aus_bohemia",
+        "aus_hungary",
+        "aus_vienna",
+        "ger_silesia",
+        "pol_krakow"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "aus_hungary",
+      "hoi4StateId": 43,
+      "hoi3ProvinceId": 3164,
+      "name_zh": "匈牙利王国",
+      "owner": "AUS",
+      "controller": "AUS",
+      "cores": [
+        "AUS"
+      ],
+      "terrain": "plains",
+      "isCoastal": false,
+      "population": 15200000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 25,
+      "neighbors": [
+        "aus_illyria",
+        "aus_slovakia",
+        "aus_vienna",
+        "pol_krakow",
+        "rom_bucharest",
+        "rom_moldavia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "aus_illyria",
+      "hoi4StateId": 107,
+      "hoi3ProvinceId": 3633,
+      "name_zh": "伊利里亚王国",
+      "owner": "AUS",
+      "controller": "AUS",
+      "cores": [
+        "AUS"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 13300000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "aus_hungary",
+        "aus_vienna",
+        "rom_bucharest",
+        "ser_belgrade"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "pol_warsaw",
+      "hoi4StateId": 10,
+      "hoi3ProvinceId": 1928,
+      "name_zh": "华沙与马佐夫舍",
+      "owner": "POL",
+      "controller": "POL",
+      "cores": [
+        "POL"
+      ],
+      "terrain": "urban",
+      "isCoastal": false,
+      "population": 8900000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 35,
+      "neighbors": [
+        "ger_east_prussia",
+        "ger_silesia",
+        "ger_west_prussia",
+        "pol_east",
+        "pol_krakow"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "pol_krakow",
+      "hoi4StateId": 88,
+      "hoi3ProvinceId": 2445,
+      "name_zh": "克拉科夫与小波兰",
+      "owner": "POL",
+      "controller": "POL",
+      "cores": [
+        "POL"
+      ],
+      "terrain": "hills",
+      "isCoastal": false,
+      "population": 6800000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "aus_hungary",
+        "aus_slovakia",
+        "ger_silesia",
+        "pol_east",
+        "pol_warsaw",
+        "rom_moldavia"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "pol_east",
+      "hoi4StateId": 96,
+      "hoi3ProvinceId": 1986,
+      "name_zh": "布列斯特与波德拉谢",
+      "owner": "POL",
+      "controller": "POL",
+      "cores": [
+        "POL"
+      ],
+      "terrain": "marsh",
+      "isCoastal": false,
+      "population": 4700000,
+      "civFactories": 2,
+      "milFactories": 1,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 10,
+      "neighbors": [
+        "bat_riga",
+        "ger_east_prussia",
+        "pol_krakow",
+        "pol_warsaw",
+        "rom_moldavia",
+        "ukr_kiev",
+        "whr_minsk"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ser_belgrade",
+      "hoi4StateId": 104,
+      "hoi3ProvinceId": 3912,
+      "name_zh": "贝尔格莱德与塞尔维亚",
+      "owner": "SER",
+      "controller": "SER",
+      "cores": [
+        "SER"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 5600000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 1,
+      "victoryPoints": 20,
+      "neighbors": [
+        "aus_illyria",
+        "bul_sofia",
+        "gre_athens",
+        "rom_bucharest"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rom_bucharest",
+      "hoi4StateId": 46,
+      "hoi3ProvinceId": 3917,
+      "name_zh": "瓦拉几亚与普洛耶什蒂",
+      "owner": "ROM",
+      "controller": "ROM",
+      "cores": [
+        "ROM"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 11600000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 25,
+      "neighbors": [
+        "aus_hungary",
+        "aus_illyria",
+        "bul_sofia",
+        "rom_moldavia",
+        "ser_belgrade",
+        "ukr_kiev"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rom_moldavia",
+      "hoi4StateId": 84,
+      "hoi3ProvinceId": 3306,
+      "name_zh": "摩尔达维亚",
+      "owner": "ROM",
+      "controller": "ROM",
+      "cores": [
+        "ROM"
+      ],
+      "terrain": "hills",
+      "isCoastal": false,
+      "population": 7300000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 10,
+      "neighbors": [
+        "aus_hungary",
+        "pol_east",
+        "pol_krakow",
+        "rom_bucharest",
+        "ukr_kiev"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "bul_sofia",
+      "hoi4StateId": 48,
+      "hoi3ProvinceId": 4371,
+      "name_zh": "保加利亚帝国",
+      "owner": "BUL",
+      "controller": "BUL",
+      "cores": [
+        "BUL"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 6450000,
+      "civFactories": 3,
+      "milFactories": 3,
+      "infrastructure": 6,
+      "fortLevel": 1,
+      "victoryPoints": 20,
+      "neighbors": [
+        "gre_athens",
+        "ott_anatolia",
+        "rom_bucharest",
+        "ser_belgrade"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "gre_athens",
+      "hoi4StateId": 47,
+      "hoi3ProvinceId": 5076,
+      "name_zh": "希腊",
+      "owner": "GRE",
+      "controller": "GRE",
+      "cores": [
+        "GRE"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 6850000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 15,
+      "neighbors": [
+        "bul_sofia",
+        "ott_anatolia",
+        "ser_belgrade"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ott_anatolia",
+      "hoi4StateId": 49,
+      "hoi3ProvinceId": 4503,
+      "name_zh": "君士坦丁堡与安纳托利亚",
+      "owner": "OTT",
+      "controller": "OTT",
+      "cores": [
+        "OTT"
+      ],
+      "terrain": "hills",
+      "isCoastal": true,
+      "population": 16800000,
+      "civFactories": 4,
+      "milFactories": 3,
+      "infrastructure": 5,
+      "fortLevel": 1,
+      "victoryPoints": 35,
+      "neighbors": [
+        "bul_sofia",
+        "gre_athens"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "den_jutland",
+      "hoi4StateId": 37,
+      "hoi3ProvinceId": 1482,
+      "name_zh": "丹麦",
+      "owner": "DEN",
+      "controller": "DEN",
+      "cores": [
+        "DEN"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 3710000,
+      "civFactories": 3,
+      "milFactories": 1,
+      "infrastructure": 7,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "ger_hanover",
+        "nor_oslo",
+        "swe_stockholm"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "nor_oslo",
+      "hoi4StateId": 110,
+      "hoi3ProvinceId": 812,
+      "name_zh": "挪威",
+      "owner": "NOR",
+      "controller": "NOR",
+      "cores": [
+        "NOR"
+      ],
+      "terrain": "mountain",
+      "isCoastal": true,
+      "population": 2890000,
+      "civFactories": 2,
+      "milFactories": 1,
+      "infrastructure": 5,
+      "fortLevel": 0,
+      "victoryPoints": 12,
+      "neighbors": [
+        "den_jutland",
+        "swe_stockholm"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "swe_stockholm",
+      "hoi4StateId": 141,
+      "hoi3ProvinceId": 862,
+      "name_zh": "瑞典",
+      "owner": "SWE",
+      "controller": "SWE",
+      "cores": [
+        "SWE"
+      ],
+      "terrain": "forest",
+      "isCoastal": true,
+      "population": 6250000,
+      "civFactories": 4,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 18,
+      "neighbors": [
+        "bat_riga",
+        "den_jutland",
+        "nor_oslo"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "fin_helsinki",
+      "hoi4StateId": 111,
+      "hoi3ProvinceId": 739,
+      "name_zh": "芬兰王国",
+      "owner": "FIN",
+      "controller": "FIN",
+      "cores": [
+        "FIN"
+      ],
+      "terrain": "forest",
+      "isCoastal": true,
+      "population": 3600000,
+      "civFactories": 2,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 1,
+      "victoryPoints": 15,
+      "neighbors": [
+        "rus_petrograd"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "bat_riga",
+      "hoi4StateId": 11,
+      "hoi3ProvinceId": 1178,
+      "name_zh": "里加与波罗的海公国",
+      "owner": "BAT",
+      "controller": "BAT",
+      "cores": [
+        "BAT"
+      ],
+      "terrain": "forest",
+      "isCoastal": true,
+      "population": 5900000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 6,
+      "fortLevel": 1,
+      "victoryPoints": 18,
+      "neighbors": [
+        "ger_east_prussia",
+        "pol_east",
+        "rus_petrograd",
+        "swe_stockholm",
+        "whr_minsk"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "whr_minsk",
+      "hoi4StateId": 206,
+      "hoi3ProvinceId": 1694,
+      "name_zh": "明斯克与白鲁塞尼亚",
+      "owner": "WHR",
+      "controller": "WHR",
+      "cores": [
+        "WHR"
+      ],
+      "terrain": "marsh",
+      "isCoastal": false,
+      "population": 9600000,
+      "civFactories": 3,
+      "milFactories": 2,
+      "infrastructure": 5,
+      "fortLevel": 1,
+      "victoryPoints": 18,
+      "neighbors": [
+        "bat_riga",
+        "pol_east",
+        "rus_petrograd",
+        "rus_smolensk",
+        "ukr_kiev"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ukr_kiev",
+      "hoi4StateId": 202,
+      "hoi3ProvinceId": 2223,
+      "name_zh": "基辅与右岸乌克兰",
+      "owner": "UKR",
+      "controller": "UKR",
+      "cores": [
+        "UKR"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 17400000,
+      "civFactories": 5,
+      "milFactories": 3,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 30,
+      "neighbors": [
+        "pol_east",
+        "rom_bucharest",
+        "rom_moldavia",
+        "rus_smolensk",
+        "ukr_kharkov",
+        "whr_minsk"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "ukr_kharkov",
+      "hoi4StateId": 221,
+      "hoi3ProvinceId": 2401,
+      "name_zh": "哈尔科夫与顿巴斯",
+      "owner": "UKR",
+      "controller": "UKR",
+      "cores": [
+        "UKR"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 14400000,
+      "civFactories": 5,
+      "milFactories": 4,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 22,
+      "neighbors": [
+        "rus_moscow",
+        "rus_smolensk",
+        "rus_tsaritsyn",
+        "ukr_kiev"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rus_petrograd",
+      "hoi4StateId": 195,
+      "hoi3ProvinceId": 782,
+      "name_zh": "彼得格勒",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "urban",
+      "isCoastal": true,
+      "population": 12800000,
+      "civFactories": 6,
+      "milFactories": 5,
+      "infrastructure": 7,
+      "fortLevel": 1,
+      "victoryPoints": 35,
+      "neighbors": [
+        "bat_riga",
+        "fin_helsinki",
+        "rus_moscow",
+        "rus_smolensk",
+        "whr_minsk"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rus_smolensk",
+      "hoi4StateId": 242,
+      "hoi3ProvinceId": 1536,
+      "name_zh": "斯摩棱斯克",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "forest",
+      "isCoastal": false,
+      "population": 11200000,
+      "civFactories": 4,
+      "milFactories": 4,
+      "infrastructure": 6,
+      "fortLevel": 1,
+      "victoryPoints": 18,
+      "neighbors": [
+        "rus_moscow",
+        "rus_petrograd",
+        "ukr_kharkov",
+        "ukr_kiev",
+        "whr_minsk"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rus_moscow",
+      "hoi4StateId": 219,
+      "hoi3ProvinceId": 1409,
+      "name_zh": "莫斯科",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "urban",
+      "isCoastal": true,
+      "population": 24600000,
+      "civFactories": 9,
+      "milFactories": 7,
+      "infrastructure": 8,
+      "fortLevel": 0,
+      "victoryPoints": 50,
+      "neighbors": [
+        "rus_petrograd",
+        "rus_smolensk",
+        "rus_tsaritsyn",
+        "ukr_kharkov"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    },
+    {
+      "id": "rus_tsaritsyn",
+      "hoi4StateId": 217,
+      "hoi3ProvinceId": 2857,
+      "name_zh": "察里津与顿河",
+      "owner": "RUS",
+      "controller": "RUS",
+      "cores": [
+        "RUS"
+      ],
+      "terrain": "plains",
+      "isCoastal": true,
+      "population": 13800000,
+      "civFactories": 5,
+      "milFactories": 5,
+      "infrastructure": 6,
+      "fortLevel": 0,
+      "victoryPoints": 30,
+      "neighbors": [
+        "rus_moscow",
+        "ukr_kharkov"
+      ],
+      "populationProvenance": "kr_1936_historical_calibrated"
+    }
+  ]
+}
